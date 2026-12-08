@@ -1,0 +1,28 @@
+# Dependencies & Build
+node_modules/
+dist/
+build/
+.next/
+out/
+.turbo/
+
+# Logs & Environment
+*.log
+.env
+.env.*
+!.env.example
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Game Engine / Temp (adjust when engine is finalized)
+*.tmp
+*.bak
+.godot/
+Library/
+Temp/
+Obj/
+Logs/
