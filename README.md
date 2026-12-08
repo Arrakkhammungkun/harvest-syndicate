@@ -29,7 +29,8 @@ harvest-syndicate/
 │   ├── 01-open-questions.md        # 7 จุดที่ยังไม่จบ / ยังไม่กลม สำหรับให้ทีมช่วยวิเคราะห์
 │   ├── 02-hayday-benchmark.md      # วิเคราะห์เทียบ Hay Day (หยิบ / ดัดแปลง / ตัด)
 │   ├── 03-economy-tax-pawn.md      # กลไกตลาดผันผวน ภาษี จำนำ ยึดทรัพย์ ประมูล
-│   └── 04-risk-social-world.md     # สายขาว/มืด Status ทำอาหาร สัตว์เลี้ยง ป่า และเมือง
+│   ├── 04-risk-social-world.md     # สายขาว/มืด Status ทำอาหาร สัตว์เลี้ยง ป่า และเมือง
+│   └── 05-art-controls-ui-spec.md  # ทิศทางการเดิน งานภาพ 2D Pixel Art และ UI แบบ Stardew Valley
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ
