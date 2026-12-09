@@ -24,3 +24,17 @@ export const telemetryEvents = pgTable("telemetry_events", {
   payload: jsonb("payload"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => [index("telemetry_type_idx").on(t.type, t.createdAt)]);
+
+/** กันงานตามรอบ (บิล 24 ชม., ฟื้นราคา) รันซ้ำ/ตกหล่นหลัง restart */
+export const schedulerState = pgTable("scheduler_state", {
+  job: text("job").primaryKey(),
+  lastRunAt: timestamp("last_run_at").notNull(),
+});
+
+/** กัน Client ส่งคำสั่งที่เปลี่ยนทรัพย์สินซ้ำ (ขาย/ซื้อ/โอน) */
+export const idempotencyKeys = pgTable("idempotency_keys", {
+  key: text("key").primaryKey(),
+  playerId: integer("player_id"),
+  result: jsonb("result"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});

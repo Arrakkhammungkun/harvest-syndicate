@@ -4,7 +4,7 @@ try { process.loadEnvFile(); } catch { /* ไม่มี .env — ใช้ค�
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/server/db/schema.ts",
+  schema: "./src/server/db/schema/index.ts",
   out: "./drizzle",
   dbCredentials: { url: process.env.DATABASE_URL ?? "postgres://harvest:harvest@localhost:5432/harvest" },
 });

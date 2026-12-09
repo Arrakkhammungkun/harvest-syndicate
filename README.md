@@ -126,7 +126,7 @@
 ### Domain G: Multiplayer Infrastructure & UX *([`05-art-controls-ui-spec.md`](docs/05-art-controls-ui-spec.md), [`12-tech-stack-and-art-pipeline.md`](docs/12-tech-stack-and-art-pipeline.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
 | :--- | :--- | :--- | :--- |
-| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | 🟢 `ชัดระดับแนวคิด` | Single Node/Colyseus App (20 Hz) + PostgreSQL ก้อนเดียว (In-Memory RAM, No Redis) + No Menu-Pause; ดีไซน์ BE ละเอียดใน [`19`](docs/19-backend-design.md) |
+| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | 🟢 `ชัดระดับแนวคิด` | Single Node/Colyseus App (20 Hz) + PostgreSQL ก้อนเดียว (In-Memory RAM, No Redis) + No Menu-Pause; โครงสร้าง tech กลางใน [`19`](docs/19-tech-foundation.md) |
 | G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | 🟢 `ชัดระดับแนวคิด` | Phaser 3 Pixel-Perfect + Modular Sprites + Hybrid Thai UI Overlay |
 | G3 | Farm Edit Mode / ค้นหาไอเทม / Scenic Mode / ยืนยันธุรกรรมสำคัญ | 🔵 `เสนอเพิ่ม` | QoL จาก Hay Day ช่วยให้จัดการฟาร์มและลดการกดพลาด |
 | G4 | ระบบ Action ตัวละคร, เครื่องมือ & ท่าทาง (Tool Actions, Stamina & Animation States) | 🟢 `ชัดระดับแนวคิด` | ขุดดิน, รดน้ำ, ตัดหญ้า, ตัดต้นไม้, ขุดหิน, ตกปลา, ย่อง, ร่ายขโมย, หวดไล่ |
@@ -184,7 +184,7 @@ harvest-syndicate/
 │   ├── 16-character-actions-and-crafting.md  # ตาราง Action ตัวละคร, Tool Tiers, Animation States & ระบบคราฟของ
 │   ├── 17-dynamic-market-and-economy-spec.md # สเปกสูตรตลาดผันผวน, Bulk Tax, Upkeep, ฤดู 72 ชม. & อาหารสัตว์ (`C1–C3, H2`)
 │   ├── 18-home-and-building-decoration.md    # ตกแต่งบ้าน/เล้าไก่/เล้าหมู/คอกวัว/คอกม้า + ม้า (`E4, H7`, Q10)
-│   └── 19-backend-design.md                  # ดีไซน์ BE MVP: โมดูล, ตาราง DB, Service/Tx, Protocol, ลำดับสร้าง (`G1`)
+│   └── 19-tech-foundation.md                 # โครงสร้าง tech กลาง: core/modules/db schema, วิธีเพิ่มโมดูล Domain, protocol (`G1`)
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ
@@ -192,7 +192,7 @@ harvest-syndicate/
 │   └── pull_request_template.md
 ├── src/                            # Single Unified TS App (ไม่ต้องแยก Deploy FE/BE)
 │   ├── shared/                     # balance-config.ts (ตัวเลขบาลานซ์จุดเดียว), Zod schemas, สูตรเศรษฐกิจ
-│   ├── server/                     # Express + Embedded Colyseus (TownRoom, 20 Hz) + world clock ใน RAM + db/ (Drizzle schema: players, economy_ledger, telemetry_events)
+│   ├── server/                     # core/ (tx, ledger, scheduler, registry) + modules/<domain>/ (เสียบทีละ Domain) + db/schema/ + TownRoom (Colyseus 20 Hz)
 │   └── client/                     # Vite + Phaser 3 + Preact UI Web 2D Client
 ├── package.json                    # โปรเจกต์เดียว รัน dev/build จบในที่เดียว (pnpm)
 ├── docker-compose.yml              # PostgreSQL 16 สำหรับ dev (ไม่มี Redis)
