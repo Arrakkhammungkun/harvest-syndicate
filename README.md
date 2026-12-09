@@ -180,10 +180,13 @@ harvest-syndicate/
 │   │   ├── permission_request.md   # ขออนุญาตใช้งานสำหรับคนที่ไม่ได้ร่วมพัฒนา
 │   │   └── balance_issue.md        # เทมเพลตปรับสมดุลเศรษฐกิจและความเสี่ยง
 │   └── pull_request_template.md
-├── src/                            # Single Unified TS App (ไม่ต้องแยก Deploy FE/BE)
+├── art/                            # ไฟล์ต้นฉบับงานภาพ .aseprite (Git LFS) — ทีม UX/Art
+├── public/game/                    # ไฟล์ที่เกมโหลดจริง: sprites, tilesets, maps (Tiled), audio — เสิร์ฟที่ /game/
+├── scripts/                        # สคริปต์ทีม: seed, รายงาน Meta รายสัปดาห์ (เพิ่มตามเฟส)
+├── src/                            # Single Unified TS App (ไม่ต้องแยก Deploy FE/BE) — แต่ละโฟลเดอร์มี README จองที่ตามเฟส
 │   ├── shared/                     # balance-config.ts (ตัวเลขบาลานซ์จุดเดียว), Zod schemas, สูตรเศรษฐกิจ
-│   ├── server/                     # core/ (config, module, registry) + modules/<domain>/ (เสียบทีละ Domain) + rooms/ (Colyseus 20 Hz) + db/schema/
-│   └── client/                     # Vite + Phaser 3 + Preact UI Web 2D Client
+│   ├── server/                     # core/ (config, module, registry) + modules/<domain>/ (ชื่อโมดูลจองตามเฟสใน modules/README.md) + rooms/ + db/schema/
+│   └── client/                     # Vite + Phaser 3 + Preact — scenes/ net/ ui/ systems/ (สร้างตอนเริ่ม M1)
 ├── package.json                    # โปรเจกต์เดียว รัน dev/build จบในที่เดียว (pnpm)
 ├── docker-compose.yml              # PostgreSQL 16 สำหรับ dev (ไม่มี Redis)
 ├── drizzle/                        # ไฟล์ migration ของ DB (สร้างด้วย pnpm db:generate)
