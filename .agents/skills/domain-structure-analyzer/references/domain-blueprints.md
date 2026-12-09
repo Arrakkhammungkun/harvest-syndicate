@@ -1,6 +1,6 @@
 # Domain Architecture Blueprints (`A–I`)
 
-เอกสารอ้างอิงสำหรับ Skill `domain-structure-analyzer`: สรุปโครงสร้าง ขอบเขต Ownership และจุดที่ยังต้องเคาะของทั้ง **9 Domains (55 ระบบย่อย)** ใน *Harvest Syndicate*
+เอกสารอ้างอิงสำหรับ Skill `domain-structure-analyzer`: สรุปโครงสร้าง ขอบเขต Ownership และจุดที่ยังต้องเคาะของทั้ง **9 Domains (57 ระบบย่อย)** ใน *Harvest Syndicate*
 
 ---
 
@@ -52,7 +52,7 @@
 
 ---
 
-## Domain E: Character Status, Dressing & Forest Quests *(3 ระบบ: `E1–E3`)*
+## Domain E: Character Status, Dressing & Forest Quests *(4 ระบบ: `E1–E4`)*
 - **เอกสารหลัก:** `docs/04-risk-social-world.md`, `docs/05-art-controls-ui-spec.md`, `docs/08-fishing-and-foraging.md`
 - **สถานะปัจจุบัน:** `E2` (แต่งตัว/บ้าน/คฤหาสน์ Modular Sprites) = `ชัดระดับแนวคิด` | **ค้าง:** `E1` (Action Status Progression), `E3` (ของป่าลึก & Secret Quest — `Q6`)
 - **Ownership:**
@@ -86,7 +86,7 @@
 
 ---
 
-## Domain H: Productive Livestock & Companion Pets *(6 ระบบ: `H1–H6`)*
+## Domain H: Productive Livestock & Companion Pets *(7 ระบบ: `H1–H7`)*
 - **เอกสารหลัก:** `docs/06-livestock-and-pets.md`, `docs/17-dynamic-market-and-economy-spec.md`
 - **สถานะปัจจุบัน:** `H1` (โรงเรือน/ทุ่งหญ้า), `H2` (สูตรอาหารสัตว์ `Fresh 1:1 / Stale 1.35:1` vs NPC `1.15x`), `H4` (สัตว์เลี้ยงคู่ใจ: หมา/แมว/หนู/นก — Cozy/Cosmetics) = `ชัดระดับแนวคิด` | **ค้าง:** `H3` (`ยังไม่กลม` สุขภาพ/ตาย/โดนขโมย-ยึดไหม — `Q5`), `H5` (ความสามารถเฉพาะ หมา/แมว/หนู — ส่วนนกเคาะเป็น Price Alert แล้ว), `H6` (`ยังไม่กลม` การได้มา/ผสมพันธุ์/กฎคุ้มครองสัตว์คู่ใจ)
 - **Ownership:**

@@ -45,13 +45,13 @@
 
 ## สรุปสถานะฟีเจอร์ทั้งหมด (Feature Status Overview)
 
-ปัจจุบันแตกฟีเจอร์ไว้ทั้งหมด **55 ระบบย่อย** ใน **9 Domains (A–I)** *(ดูรายละเอียดเพิ่มที่ [`docs/00-feature-map.md`](docs/00-feature-map.md))*
+ปัจจุบันแตกฟีเจอร์ไว้ทั้งหมด **57 ระบบย่อย** ใน **9 Domains (A–I)** *(ดูรายละเอียดเพิ่มที่ [`docs/00-feature-map.md`](docs/00-feature-map.md))*
 
 | สถานะ | จำนวน | ความหมาย |
 | :--- | :---: | :--- |
 | 🟢 `ชัดระดับแนวคิด` | **21** | เห็นภาพตรงกันแล้ว รอแตกเป็น Spec/ตัวเลข |
 | 🟡 `ต้องทำสูตร` | **0** | แนวคิดชัด แต่ต้องออกแบบสมการ/Config ให้สมดุล |
-| 🔵 `เสนอเพิ่ม` | **9** | ไอเดียที่ได้จากการวิเคราะห์ Hay Day / Stardew Valley ([`02`](docs/02-hayday-benchmark.md), [`07`](docs/07-stardew-benchmark.md)) |
+| 🔵 `เสนอเพิ่ม` | **11** | ไอเดียที่ได้จากการวิเคราะห์ Hay Day / Stardew Valley ([`02`](docs/02-hayday-benchmark.md), [`07`](docs/07-stardew-benchmark.md)) |
 | 🟠 `ยังไม่กลม` | **2** | มีความขัดแย้งหรือยังไม่เชื่อมกับระบบอื่นอย่างลงตัว |
 | 🔴 `ยังไม่จบ` | **23** | ยังขาดรายละเอียด Gameplay หลัก หรือยังไม่ได้ตัดสินใจกติกา |
 
@@ -108,6 +108,7 @@
 | E1 | Status & ทักษะโตจากการกระทำ (Action-based Progression) | 🔴 `ยังไม่จบ` | ปลูกผัก, ทำอาหาร, เลี้ยงสัตว์, ลอบเร้น/ป้องกัน, ค่า Stamina |
 | E2 | ระบบแต่งตัว / สกิน / ฉายา / บ้านและคฤหาสน์ (Prestige & Flex) | 🟢 `ชัดระดับแนวคิด` | รองรับด้วย Modular Pixel Sprites สำหรับอวดสถานะ Endgame |
 | E3 | ระบบของป่า & Secret Quest (เบาะแสข้ามฤดู + High-Stakes Expedition) | 🔴 `ยังไม่จบ` | ต้องเชื่อมของป่าให้จำเป็นต่อสายฟาร์มและเมืองจริง |
+| E4 | ตกแต่งบ้าน & โรงเรือน (Home & Building Decoration — บ้าน, เล้าไก่, เล้าหมู, คอกวัว, คอกม้า) | 🔵 `เสนอเพิ่ม` | Cosmetic เป็นหลัก + Comfort Item จำกัดเพดาน; ภายในบ้านปลอดขโมย ([`18`](docs/18-home-and-building-decoration.md), Q10) |
 
 ### Domain F: Town Hub, Society, Politics & Events *([`10-town-shops-and-events.md`](docs/10-town-shops-and-events.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
@@ -139,6 +140,7 @@
 | H4 | สัตว์เลี้ยงคู่ใจพื้นฐาน (หมา, แมว, หนู, นก — Cozy, Bond & Cosmetics) | 🟢 `ชัดระดับแนวคิด` | เดินตาม/อยู่บ้าน, ลูบหัวเพิ่มความสนิท, ใส่ปลอกคอ/หมวกอวด, Cozy Buff เบาๆ |
 | H5 | ความสามารถเฉพาะสายพันธุ์สัตว์เลี้ยง (Dog, Cat, Rat, Bird Traits) | 🔴 `ยังไม่จบ` | เคาะบทบาทนกเป็น Price Alert ข้ามแผนที่ (`17`) — เหลือสรุปขอบเขตหมา/แมว/หนูใน Q5 |
 | H6 | การได้มา, คัดสายพันธุ์แรร์ & กติกาคุ้มครองสัตว์เลี้ยงคู่ใจ | 🟠 `ยังไม่กลม` | ร้านสัตว์เลี้ยง/ผสมพันธุ์/จับจากป่า และแยกกฎห้ามฆ่า/ขโมยสัตว์เลี้ยงคู่ใจ |
+| H7 | ม้า & คอกม้า (Horse & Stable) | 🔵 `เสนอเพิ่ม` | ยังไม่มีบทบาทในสเปก: เริ่ม Cosmetic/Prestige แล้วค่อยเพิ่มขนของ ห้ามเป็นพาหนะหนีโจรในแปลงคนอื่น ([`18`](docs/18-home-and-building-decoration.md), Q10) |
 
 ### Domain I: Fishing, Foraging, Mining & Gathering *(ตกปลา, หาของป่า & ขุดเหมือง — [`08-fishing-and-foraging.md`](docs/08-fishing-and-foraging.md), [`11-endgame-systems.md`](docs/11-endgame-systems.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
@@ -164,7 +166,7 @@ harvest-syndicate/
 ├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
 ├── docs/
 │   ├── 00-feature-map.md           # แตก Feature ทั้งหมด (Domain A–I) พร้อมสถานะ
-│   ├── 01-open-questions.md        # Q1–Q9: ปิดแล้ว Q1/Q7/Q9, ปิดบางส่วน Q2/Q4, ค้าง Q3/Q5/Q6/Q8 + Impact Guide รายทางเลือก
+│   ├── 01-open-questions.md        # Q1–Q10: ปิดแล้ว Q1/Q7/Q9, ปิดบางส่วน Q2/Q4, ค้าง Q3/Q5/Q6/Q8/Q10 + Impact Guide รายทางเลือก
 │   ├── 02-hayday-benchmark.md      # วิเคราะห์เทียบ Hay Day (หยิบ / ดัดแปลง / ตัด)
 │   ├── 03-economy-tax-pawn.md      # กลไกตลาดผันผวน ภาษี จำนำ ยึดทรัพย์ ประมูล
 │   ├── 04-risk-social-world.md     # สายขาว/มืด Status ทำอาหาร ป่า และเมือง
@@ -180,7 +182,8 @@ harvest-syndicate/
 │   ├── 14-time-and-core-decisions.md     # Decision Record: เวลา 30-45 นาที/วัน, บิล 24 ชม., ขโมยช้า Anytime
 │   ├── 15-storage-backpack-and-map-layout.md # สเปก Silo/Barn (สด-เน่า), Backpack, Shipping Bin & แผนที่ยืดหยุ่น
 │   ├── 16-character-actions-and-crafting.md  # ตาราง Action ตัวละคร, Tool Tiers, Animation States & ระบบคราฟของ
-│   └── 17-dynamic-market-and-economy-spec.md # สเปกสูตรตลาดผันผวน, Bulk Tax, Upkeep, ฤดู 72 ชม. & อาหารสัตว์ (`C1–C3, H2`)
+│   ├── 17-dynamic-market-and-economy-spec.md # สเปกสูตรตลาดผันผวน, Bulk Tax, Upkeep, ฤดู 72 ชม. & อาหารสัตว์ (`C1–C3, H2`)
+│   └── 18-home-and-building-decoration.md    # ตกแต่งบ้าน/เล้าไก่/เล้าหมู/คอกวัว/คอกม้า + ม้า (`E4, H7`, Q10)
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ

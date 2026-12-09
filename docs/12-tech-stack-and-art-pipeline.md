@@ -1,6 +1,6 @@
 # 12 — Web Browser 2D Tech Stack & Art Asset Pipeline (Less is More Edition)
 
-เอกสารนี้ล็อกสถาปัตยกรรม **Web Browser 2D แบบ "Less is More"** — **โปรเจกต์เดียว, Process เดียว, Deploy ก้อนเดียว, และ Database ก้อนเดียว** เพื่อลดความซับซ้อนในการพัฒนาของทีม แต่ยังรองรับทั้งเกมที่มี **55 ระบบย่อย** และการเก็บสถิติ **สรุป Meta รายสัปดาห์ (Weekly Balance Report)**
+เอกสารนี้ล็อกสถาปัตยกรรม **Web Browser 2D แบบ "Less is More"** — **โปรเจกต์เดียว, Process เดียว, Deploy ก้อนเดียว, และ Database ก้อนเดียว** เพื่อลดความซับซ้อนในการพัฒนาของทีม แต่ยังรองรับทั้งเกมที่มี **57 ระบบย่อย** และการเก็บสถิติ **สรุป Meta รายสัปดาห์ (Weekly Balance Report)**
 
 ---
 
@@ -15,7 +15,7 @@
 | **UI Overlay (HUD & Menus)** | **Preact (หรือ HTML/CSS เบาๆ)** | ไม่ต้องแบก Library UI หนักๆ; วาดหน้าต่างตลาด, ตารางภาษี/จำนำ, กระเป๋า และ **ฟอนต์ภาษาไทยคมชัด** ทับบน Canvas |
 | **Server & Real-time Socket** | **Node.js + Express/Fastify + Colyseus** *(ฝังใน HTTP Server ตัวเดียวกัน)* | เสิร์ฟทั้งไฟล์เว็บ Static, REST API และ Authoritative WebSocket (`20 Hz`) บน Port เดียว (ไม่ติด CORS); ใช้ Colyseus จัดการ Room/Delta Sync/Reconnect แทนการเขียน Socket เอง 500+ บรรทัด |
 | **Real-Time State & Clock** | **In-Memory RAM (ตัด Redis ออก!)** | ตำแหน่งเดิน, นาฬิกาโลก (`A1`), และราคาตลาดปัจจุบันเก็บใน RAM ของ Node Process ได้เลย แล้วค่อย Sync ลง DB — ไม่ต้องดูแล Redis |
-| **Database ก้อนเดียว** | **PostgreSQL 16+ (+ Drizzle ORM)** | เลือก Postgres ก้อนเดียวเพราะฟีเจอร์ใหญ่ (55 ระบบ): รองรับ ACID Transaction (ประมูล/จำนำ/สัญญาไม่ชนกัน) และ **Query วิเคราะห์ข้อมูลขนาดใหญ่เพื่อสรุป Meta รายสัปดาห์** โดยไม่ Lock เกม |
+| **Database ก้อนเดียว** | **PostgreSQL 16+ (+ Drizzle ORM)** | เลือก Postgres ก้อนเดียวเพราะฟีเจอร์ใหญ่ (57 ระบบ): รองรับ ACID Transaction (ประมูล/จำนำ/สัญญาไม่ชนกัน) และ **Query วิเคราะห์ข้อมูลขนาดใหญ่เพื่อสรุป Meta รายสัปดาห์** โดยไม่ Lock เกม |
 | **Shared Logic (`src/shared/`)** | TypeScript + **Zod** | เก็บ `balance-config.ts`, สูตรตลาด/ภาษี, Item/Crop/Pet Definitions ใช้ร่วมกันทั้งหน้าบ้าน-หลังบ้าน และปรับตัวเลข Meta รายสัปดาห์ได้ที่จุดเดียว |
 
 ---
