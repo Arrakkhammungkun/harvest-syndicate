@@ -99,7 +99,7 @@
 
 *(ตัวเลือกเดิมที่เคยเปิดไว้ — เก็บไว้เป็นบันทึก)*
 - **สิ่งที่เลือกแล้ว (อ้างอิง [`05-art-controls-ui-spec.md`](../05-art-controls-ui-spec.md) และ [`12-tech-stack-and-art-pipeline.md`](../tech/12-tech-stack-and-art-pipeline.md)):**
-  - มุมมอง **2D 3/4 Top-Down Pixel Art** (Tile `16x16 px`, Modular Canvas `32x32 px`), Hybrid UI ภาษาไทยคมชัด
+  - มุมมอง **2D 3/4 Top-Down Pixel Art** (32px Hi-bit: Tile `32x32 px`, ตัวละคร `32x64 px` ใน Modular Canvas `64x64 px` — เปลี่ยนจาก 16px เมื่อ 2026-12-10), Hybrid UI ภาษาไทยคมชัด
   - **Web Browser 2D Stack (Less is More):** `Single Node/TS App + Phaser 3 + Preact/HTML UI + Embedded Colyseus + PostgreSQL (No Redis)` (`src/shared`, `src/client`, `src/server`) + Weekly Meta Telemetry
 - **คำถามที่เหลือให้ทีมสรุป:**
   - **MVP Vertical Slice** ตัวแรกที่เล่นทดสอบสมมติฐานได้เร็วที่สุดควรมีแค่ระบบไหนบ้าง? (เช่น เดินในเมือง/ฟาร์ม + ปลูก/เก็บเกี่ยว + เวลาเซิร์ฟเวอร์ + ตลาดผันผวน + ขโมย/ไล่ตีพื้นฐาน)

@@ -24,7 +24,7 @@
 
 | กติกา | ค่า | สถานะ / ที่มา |
 | :--- | :--- | :--- |
-| ขนาด | tile `16×16`, ตัวละคร `16×32` ใน canvas `32×32`, ขยาย 3x/4x แบบ nearest-neighbor | ✅ [`docs/05`](../05-art-controls-ui-spec.md) |
+| ขนาด | **32px Hi-bit**: tile `32×32`, ตัวละคร `32×64` ใน canvas `64×64`, ขยาย 2x แบบ nearest-neighbor | ✅ [`docs/05`](../05-art-controls-ui-spec.md) (มติเจ้าของงาน 2026-12-10) |
 | เลเยอร์ตัวละคร | body → pants/shoes → shirt/outfit → hair → hat/accessory → tool | ✅ `docs/05` |
 | ฤดู | palette swap หญ้า/ต้นไม้/น้ำ/หลังคา — ไม่วาดใหม่ | ✅ `docs/05` |
 | กลางวัน/กลางคืน | tint shader + point light (เสาไฟ ตะเกียง ไฟฉาย) — ไม่วาดใหม่ | ✅ `docs/05` |
@@ -33,10 +33,10 @@
 | กลางคืน | โจรต้องมองออกว่าแปลงไหนโตแล้ว → สีพืชโตเต็มที่ต้องไม่มืดเท่าดินเมื่อโดน tint | ✅ ธีมเกม (Domain D) |
 | เส้นขอบ | `{OUTLINE}` | 🟡 รอทีม UX (ตัวเลือกบน [Art Direction Board](../art-direction/index.html)) |
 | ทิศแสงหลัก | บนเฉียงซ้าย | 🟡 ข้อเสนอ รอทีม UX |
-| ล้นช่อง | พืชเตี้ยอยู่ใน `16×16` เป๊ะ · พืชสูงใช้ `16×32` ล้นขึ้นด้านบนเท่านั้น · ห้ามล้นด้านข้าง | 🟡 ข้อเสนอ รอทีม UX |
+| ล้นช่อง | พืชเตี้ยอยู่ใน `32×32` เป๊ะ · พืชสูงใช้ `32×64` ล้นขึ้นด้านบนเท่านั้น · ห้ามล้นด้านข้าง | 🟡 ข้อเสนอ รอทีม UX |
 | บอกว่าพร้อมเก็บ | รูปทรงพืชบอกเอง (MUST) · ประกาย/ไฮไลต์เป็น LATER | 🟡 ข้อเสนอ รอทีม UX |
-| ป้ายคุณภาพ | overlay `16×16` ชุดกลาง 1 ชุดใช้กับทุกไอเทม | 🟡 ข้อเสนอ รอทีม UX |
-| สีต่อชิ้น | ไม่เกิน 16 สี จาก palette กลางของทีม | 🟡 ข้อเสนอ รอทีม UX กำหนด palette |
+| ป้ายคุณภาพ | overlay `32×32` ชุดกลาง 1 ชุดใช้กับทุกไอเทม | 🟡 ข้อเสนอ รอทีม UX |
+| สีต่อชิ้น | ไม่เกิน 32 สี จาก palette กลางของทีม | 🟡 ข้อเสนอ รอทีม UX กำหนด palette |
 
 > 🟡 = ใส่ใน prompt ได้เลยเพื่อลดคำถาม แต่ทีม UX เปลี่ยนได้ — เมื่อเคาะแล้วเปลี่ยนเป็น ✅ และแก้ก้อน prompt ให้ตรง
 
@@ -49,12 +49,12 @@ You are helping a small indie team plan ONE pixel-art game asset. Do not draw an
 
 Game: top-down 3/4 view multiplayer farming game. Players farm by day; at night some players sneak around as light-hearted thieves while others guard. 4 seasons, day/night lighting, weather.
 LOCKED RULES (already decided for the whole game; do not ask about these, do not change them):
-- Tiles {TILE}x{TILE} px; characters 16x32 px inside a 32x32 canvas; scaled up 3x/4x with nearest-neighbor; no anti-aliasing.
-- Max 16 colors per asset from the team palette. Outline: {OUTLINE}. Main light from the top-left.
+- Tiles {TILE}x{TILE} px; hi-bit style; characters 32x64 px inside a 64x64 canvas; scaled up 2x with nearest-neighbor; no anti-aliasing.
+- Max 32 colors per asset from the team palette. Outline: {OUTLINE}. Main light from the top-left.
 - Characters use paper-doll layers: base body, pants/shoes, shirt/outfit, hair, hat/accessory, held tool.
 - Seasons = palette swap; day/night = tint shader + point lights. No redraw for either.
-- Short crops stay inside one 16x16 tile; tall crops use 16x32 and may extend upward only; never overflow sideways.
-- Crop quality has 3 tiers (normal/silver/gold) shown by one shared 16x16 badge overlay used on every item.
+- Short crops stay inside one 32x32 tile; tall crops use 32x64 and may extend upward only; never overflow sideways.
+- Crop quality has 3 tiers (normal/silver/gold) shown by one shared 32x32 badge overlay used on every item.
 - Unwatered crops just pause growth (no wilting). A withered/rotten look is only for crops left in the field when the season changes.
 - Ready-to-harvest must read from the crop's shape itself; sparkle effects are LATER.
 - At night thieves must still tell grown crops from soil, so mature plants must stay brighter than the soil under the night tint.
@@ -77,16 +77,16 @@ Do not invent gameplay numbers. Do not mention or imitate any existing game, art
 
 ## ด่าน 2 — Prompt ภาพอ้างอิง (เจนภาพ)
 
-> 🧪 **ผลทดลองจริง (กะหล่ำ 5 ระยะ, 2026-12-10):** ภาพสวยและใช้เป็น ref เรื่องทรง/ลำดับโต/สีได้ดี แต่วัดแล้ว **1 ช่องมี ~9,600 สี** (noise + ไล่สี), รายละเอียดจริงราว **32px ไม่ใช่ 16px**, ขนาดพิกเซลไม่สม่ำเสมอ และระยะสุดท้าย **ล้นช่อง** — ลองย่อเป็น 16×16 จริงแล้วต้นกล้าและเส้นขอบหายเกือบหมด → ยืนยันว่า **ต้องวาดใหม่บน grid** โดยเน้นทรงให้อ่านออกมากกว่ารายละเอียด
+> 🧪 **ผลทดลองจริง (กะหล่ำ 5 ระยะ, 2026-12-10):** ภาพสวยและใช้เป็น ref เรื่องทรง/ลำดับโต/สีได้ดี แต่วัดแล้ว **1 ช่องมี ~9,600 สี** (noise + ไล่สี), รายละเอียดจริงราว **32px ไม่ใช่ 16px**, ขนาดพิกเซลไม่สม่ำเสมอ และระยะสุดท้าย **ล้นช่อง** — ลองย่อเป็น 16×16 จริงแล้วต้นกล้าและเส้นขอบหายเกือบหมด → ยืนยันว่า **ต้องวาดใหม่บน grid** โดยเน้นทรงให้อ่านออกมากกว่ารายละเอียด · *(หลังเปลี่ยนสเปกเป็น 32px ระดับรายละเอียดของภาพนี้ใกล้เป้าหมายแล้ว แต่ยังต้องวาดใหม่เพราะสี/grid/การล้นช่อง)*
 
 ### 2.1 ก้อนล็อกสไตล์ (วางหน้าทุก prompt)
 
 ```text
-Pixel art game asset reference, {TILE}x{TILE} pixel grid, 3/4 top-down view, crisp hard-edged pixels, limited palette of about 16–24 colors, {OUTLINE}, flat solid background in a single plain color, no text, no watermark, centered, front-lit, readable silhouette.
+Pixel art game asset reference, {TILE}x{TILE} pixel grid, 3/4 top-down view, crisp hard-edged pixels, limited palette of about 24–32 colors, {OUTLINE}, flat solid background in a single plain color, no text, no watermark, centered, front-lit, readable silhouette.
 Avoid: 3D render, realism, photo, blur, soft gradients, anti-aliasing, painterly texture, logos, any existing game characters or styles.
 ```
 
-- `{TILE}` = `16` (สเปกปัจจุบัน) — ถ้าทีมโหวตเปลี่ยนเป็น 32px ค่อยเปลี่ยนเลขนี้ที่เดียว
+- `{TILE}` = `32` (สเปก 32px Hi-bit — มติเจ้าของงาน 2026-12-10)
 - `{OUTLINE}` = `dark 1-pixel outlines` หรือ `colored outlines, darker shade of each object` (ทีม UX ยังไม่เลือก)
 - Gemini ไม่มีช่อง negative prompt แยก จึงเขียน "Avoid:" ไว้ใน prompt เลย
 - อยากให้หลายชิ้นดูเป็นชุดเดียวกัน: แนบภาพ ref ที่ทีมเลือกแล้ว แล้วเขียน `Match the palette, outline and shading of the attached image.`
@@ -95,16 +95,16 @@ Avoid: 3D render, realism, photo, blur, soft gradients, anti-aliasing, painterly
 
 | ประเภท (`art/source/…`) | Prompt |
 | :--- | :--- |
-| ตัวละคร base body (`characters/`) | `Character turnaround sheet, one 16x32 pixel chibi farmer, plain base body with simple underclothes, 4 directions (front, back, left, right) side by side, neutral standing pose, then a 4-frame walk cycle row for the front view.` |
-| ชุด/เลเยอร์แต่งตัว (`characters/`) | `Outfit sheet for a 16x32 pixel character: {OUTFIT} shown alone on an invisible body, 4 directions, aligned so it can be layered over a base body.` |
-| NPC / ฝ่ายกลางคืน (`characters/`) | `16x32 pixel {ROLE: e.g. hooded night thief carrying a sack / town guard with a lantern}, 4 directions, idle pose, light-hearted not scary.` |
+| ตัวละคร base body (`characters/`) | `Character turnaround sheet, one 32x64 pixel farmer, plain base body with simple underclothes, 4 directions (front, back, left, right) side by side, neutral standing pose, then a 4-frame walk cycle row for the front view.` |
+| ชุด/เลเยอร์แต่งตัว (`characters/`) | `Outfit sheet for a 32x64 pixel character: {OUTFIT} shown alone on an invisible body, 4 directions, aligned so it can be layered over a base body.` |
+| NPC / ฝ่ายกลางคืน (`characters/`) | `32x64 pixel {ROLE: e.g. hooded night thief carrying a sack / town guard with a lantern}, 4 directions, idle pose, light-hearted not scary.` |
 | สัตว์ (`characters/`) | `Small pixel {ANIMAL} for a farm game, side and front views, idle and 2-frame walk, sized to fit one or two tiles.` |
 | tileset พื้น (`tiles/`) | `Seamless top-down tileset sheet: {TERRAIN: grass / tilled soil / watered soil / dirt path / water edge}, include edge and corner pieces, {SEASON} colors.` |
 | รั้ว/ของวางบนแปลง (`tiles/`) | `Top-down {OBJECT: wooden fence / gate / scarecrow / sprinkler / trap} pieces on a tile grid, straight, corner and end pieces.` |
 | อาคารภายนอก (`buildings/`) | `Exterior of a small {BUILDING} seen from 3/4 top-down, footprint {W}x{H} tiles, visible front wall and door, roof readable from above.` |
 | ภายในอาคาร (`interiors/`) | `Interior room layout from 3/4 top-down: {ROOM}, wall and floor tiles plus separate furniture pieces laid out on a grid.` |
-| ไอคอนไอเทม/พืช (`items/`) | `Icon sheet on a 16x16 grid: {ITEMS}. One item per cell, strong silhouette, 1-pixel outline.` |
-| ระยะโตของพืช (`items/` + `tiles/`) | `Growth stages of {CROP} on one soil tile: seed, sprout, young, mature, ready to harvest, shown left to right on 16x16 (tall crops 16x32).` |
+| ไอคอนไอเทม/พืช (`items/`) | `Icon sheet on a 32x32 grid: {ITEMS}. One item per cell, strong silhouette, 1-pixel outline.` |
+| ระยะโตของพืช (`items/` + `tiles/`) | `Growth stages of {CROP} on one soil tile: seed, sprout, young, mature, ready to harvest, shown left to right on 32x32 (tall crops 32x64).` |
 | UI (`ui/`) | `Pixel UI kit: 9-slice wooden panel, button normal/hover/pressed, hotbar slot, selected slot, small HUD icons for {ICONS}. Flat front view.` |
 | เอฟเฟกต์/อีโมต | `Small pixel effect sprite sheet: {FX: rain drops / snow / falling leaves / emote bubbles ! ? heart coin}, 4–6 frames per row.` |
 

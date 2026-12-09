@@ -101,7 +101,7 @@
 | ID | ฟีเจอร์ | สถานะ | หมายเหตุ |
 | :--- | :--- | :--- | :--- |
 | G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | `ชัดระดับแนวคิด` | Single Node/Colyseus App (20 Hz) + PostgreSQL ก้อนเดียว (In-Memory RAM, No Redis) + No Menu-Pause ([`12`](../tech/12-tech-stack-and-art-pipeline.md), [`14`](14-time-and-core-decisions.md)); โครงสร้าง tech กลางใน [`19`](../tech/19-tech-foundation.md) |
-| G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | `ชัดระดับแนวคิด` | อิงตาม [`05-art-controls-ui-spec.md`](../05-art-controls-ui-spec.md) & [`12-tech-stack-and-art-pipeline.md`](../tech/12-tech-stack-and-art-pipeline.md) (Phaser 3 + Hybrid UI) |
+| G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | `ชัดระดับแนวคิด` | อิงตาม [`05-art-controls-ui-spec.md`](../05-art-controls-ui-spec.md) & [`12-tech-stack-and-art-pipeline.md`](../tech/12-tech-stack-and-art-pipeline.md) (Phaser 3 + Hybrid UI) · **ภาพ 32px Hi-bit** (tile `32×32`, ตัวละคร `32×64` — มติเจ้าของงาน 2026-12-10) |
 | G3 | Farm Edit Mode / ค้นหาไอเทม / Scenic Mode / ยืนยันธุรกรรมสำคัญ | `เสนอเพิ่ม` | QoL จาก Hay Day ที่ช่วยยกระดับประสบการณ์ผู้เล่น |
 | G4 | ระบบ Action ตัวละคร, เครื่องมือ & ท่าทาง (Tool Actions, Stamina & Animation States) | `ชัดระดับแนวคิด` | ขุดดิน, รดน้ำ, ตัดหญ้า, ตัดต้นไม้, ขุดหิน, ตกปลา, ย่อง, ร่ายขโมย, หวดไล่ ([`16-character-actions-and-crafting.md`](../game-design/16-character-actions-and-crafting.md)) |
 
