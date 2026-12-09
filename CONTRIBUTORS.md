@@ -8,5 +8,4 @@
 | [@eakkaphop-242](https://github.com/eakkaphop-242) | เจ้าของโครงการ — GDD, สถาปัตยกรรม, โครงโค้ด |
 | [@witchayut-arinto](https://github.com/witchayut-arinto) | สเปกตลาดผันผวน/ภาษี/Upkeep/ฤดู (`docs/17`) |
 | [@Oatthasit31](https://github.com/Oatthasit31) | มติ Domain D (ขโมย/ป้องกัน/ค่าหัว) และสรุปใน README |
-
-> PR ที่ยังเปิดอยู่ (เช่น Art Direction Board ของ [@KieKoongDev](https://github.com/KieKoongDev)) จะถูกเพิ่มเมื่อ Merge
+| [@KieKoongDev](https://github.com/KieKoongDev) | Art Direction Board — ตัวอย่างแนวภาพ 8 แบบให้ทีมโหวต (`docs/art-direction`) |
