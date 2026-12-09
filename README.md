@@ -106,13 +106,13 @@
 
 ## สรุปสถานะฟีเจอร์ทั้งหมด (Feature Status Overview)
 
-ปัจจุบันแตกฟีเจอร์ไว้ทั้งหมด **56 ระบบย่อย** ใน **9 Domains (A–I)** *(ตัด `A4` Safe Hibernation ออกตามมติเจ้าของงาน รอทีมยืนยัน — ดูรายละเอียดเพิ่มที่ [`docs/core/00-feature-map.md`](docs/core/00-feature-map.md))*
+ปัจจุบันแตกฟีเจอร์ไว้ทั้งหมด **57 ระบบย่อย** ใน **9 Domains (A–I)** *(ตัด `A4` Safe Hibernation ออกตามมติเจ้าของงาน รอทีมยืนยัน — ดูรายละเอียดเพิ่มที่ [`docs/core/00-feature-map.md`](docs/core/00-feature-map.md))*
 
 | สถานะ | จำนวน | ความหมาย |
 | :--- | :---: | :--- |
 | 🟢 `ชัดระดับแนวคิด` | **31** | เห็นภาพตรงกันแล้ว รอแตกเป็น Spec/ตัวเลข |
 | 🟡 `ต้องทำสูตร` | **0** | แนวคิดชัด แต่ต้องออกแบบสมการ/Config ให้สมดุล |
-| 🔵 `เสนอเพิ่ม` | **9** | ไอเดียที่ได้จากการวิเคราะห์ Hay Day / Stardew Valley ([`02`](docs/benchmarks/02-hayday-benchmark.md), [`07`](docs/benchmarks/07-stardew-benchmark.md)) |
+| 🔵 `เสนอเพิ่ม` | **10** | ไอเดียที่ได้จากการวิเคราะห์ Hay Day / Stardew Valley ([`02`](docs/benchmarks/02-hayday-benchmark.md), [`07`](docs/benchmarks/07-stardew-benchmark.md)) |
 | 🟠 `ยังไม่กลม` | **2** | มีความขัดแย้งหรือยังไม่เชื่อมกับระบบอื่นอย่างลงตัว |
 | 🔴 `ยังไม่จบ` | **14** | ยังขาดรายละเอียด Gameplay หลัก หรือยังไม่ได้ตัดสินใจกติกา |
 
@@ -169,6 +169,7 @@
 | E2 | ระบบแต่งตัว / สกิน / ฉายา / บ้านและคฤหาสน์ (Prestige & Flex) | 🟢 `ชัดระดับแนวคิด` | รองรับด้วย Modular Pixel Sprites สำหรับอวดสถานะ Endgame |
 | E3 | ระบบของป่า & Secret Quest (เบาะแสข้ามฤดู + High-Stakes Expedition) | 🔴 `ยังไม่จบ` | ต้องเชื่อมของป่าให้จำเป็นต่อสายฟาร์มและเมืองจริง |
 | E4 | ตกแต่งบ้าน & โรงเรือน (Home & Building Decoration — บ้าน, เล้าไก่, เล้าหมู, คอกวัว, คอกม้า) | 🔵 `เสนอเพิ่ม` | Cosmetic เป็นหลัก + Comfort Item จำกัดเพดาน; ภายในบ้านปลอดขโมย ([`18`](docs/game-design/18-home-and-building-decoration.md), Q10) |
+| E5 | สุขภาพผู้เล่น & เจ็บป่วยจากสภาพอากาศ (นอน, เสื้อกันหนาว, ร่ม/เสื้อกันฝน, โรงพยาบาล & NPC หมอ) | 🔵 `เสนอเพิ่ม` | ไม่นอน/ตากฝน/หนาวไม่ใส่เสื้อ → มีโอกาสป่วย (ไม่ตาย ไม่เสียของ); รักษาที่บ้าน/ยาสมุนไพร/โรงพยาบาล (`Q11`) |
 
 ### Domain F: Town Hub, Society, Politics & Events *([`10-town-shops-and-events.md`](docs/game-design/10-town-shops-and-events.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
@@ -228,7 +229,7 @@ harvest-syndicate/
 ├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
 ├── docs/                           # ดูสารบัญที่ docs/README.md
 │   ├── README.md                   # สารบัญเอกสารทั้งหมด (หาไฟล์จากเลขได้ที่นี่)
-│   ├── core/                       # ภาพรวม & การตัดสินใจ: 00 Feature Map, 01 Open Questions, 13 Dependency Matrix, 14 Decision Record
+│   ├── core/                       # ภาพรวม & การตัดสินใจ: 00 Feature Map, 01 Open Questions, 13 Dependency Matrix, 14 Decision Record, 20 Design Review
 │   ├── game-design/                # สเปกระบบเกม: 03, 04, 06, 08, 09, 10, 11, 15, 16, 17, 18
 │   ├── benchmarks/                 # เทียบเกมอ้างอิง: 02 Hay Day, 07 Stardew Valley
 │   ├── tech/                       # สถาปัตยกรรม: 12 Tech Stack & Art Pipeline, 19 Tech Foundation
@@ -266,6 +267,7 @@ harvest-syndicate/
 | Q8 | Soft Seasonal Reset & Carry-over | ✅ ปิดแล้ว *(มติเจ้าของงาน รอทีมยืนยัน · รอบ `36 วันจริง`)* |
 | Q9 | ระบบคราฟ & สปริงเกอร์ | ✅ ปิดแล้ว |
 | Q10 | ตกแต่งบ้าน/โรงเรือน & บทบาทม้า | 🔴 รอเคาะ |
+| Q11 | สุขภาพผู้เล่น & เจ็บป่วยจากสภาพอากาศ (`E5`) | 🔴 รอเคาะ *(เสนอใหม่)* |
 
 ---
 
@@ -306,7 +308,7 @@ pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
 
 ## แนะนำ Milestone ระยะแรก
 
-- **Milestone 0 (Design Lock):** ให้ทีมรีวิวยืนยันมติ Domain A/B/C (35 ข้อ) & Domain D (14 ข้อ) และปิด Open Questions ที่ยังค้าง (`Q2` ส่วนที่เหลือ, `Q5` ข้อ 2–4, `Q6`, `Q10`) — **`Q1`, `Q3`, `Q4`, `Q7`, `Q8`, `Q9` ปิดแล้ว (เงื่อนไข MVP ปลดล็อกครบแล้ว!)**
+- **Milestone 0 (Design Lock):** ให้ทีมรีวิวยืนยันมติ Domain A/B/C (35 ข้อ) & Domain D (14 ข้อ) และปิด Open Questions ที่ยังค้าง (`Q2` ส่วนที่เหลือ, `Q5` ข้อ 2–4, `Q6`, `Q10`, `Q11`) + เคาะ 8 ข้อจาก [`Design Review 2026-12`](docs/core/20-design-review-2026-12.md) — **`Q1`, `Q3`, `Q4`, `Q7`, `Q8`, `Q9` ปิดแล้ว (เงื่อนไข MVP ปลดล็อกครบแล้ว!)**
 - **Milestone 1 (Core Loop & Time Sync):** เดินได้ ปลูก/เก็บเกี่ยวผักได้ เวลาในเกมและฤดูเดินตรงกันทุกเครื่อง
 - **Milestone 2 (Dynamic Economy & Land):** ตลาดผันผวน ซื้อที่ดิน ค่าบำรุงรักษา ภาษี จำนำ ยึดทรัพย์
 - **Milestone 3 (Risk-Reward & Defense):** ขโมย/ทำลายผัก หมาเฝ้าแปลง ตำรวจ กับดัก ระบบปะทะเบาๆ ค่าหัว
