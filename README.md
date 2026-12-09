@@ -313,7 +313,7 @@ pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
 1. อ่านกฎกลางใน [`AGENTS.md`](AGENTS.md) และภาพรวมระบบทั้งหมดที่ [`docs/core/00-feature-map.md`](docs/core/00-feature-map.md)
 2. หากเพิ่งเข้ามาดูแล Domain ใดให้ใช้ Skill `domain-structure-analyzer` เพื่อดูโครงสร้าง `src/shared / src/server / src/client / art` และจุดที่ค้างของ Domain นั้นก่อน
 3. ก่อนเคาะหรือแก้ Domain ใด ให้เช็กผลกระทบข้ามระบบที่ [`docs/core/13-domain-dependency-matrix.md`](docs/core/13-domain-dependency-matrix.md) (หรือใช้ Skill `domain-lock-impact`)
-   - **อยากเสนอฟีเจอร์ใหม่หรือช่วยเคาะ Open Question:** ใช้ Skill `feature-proposal` — AI จะไล่ว่าต้องสร้างอะไรเพิ่ม (กติกา, Server, UI, NPC, อาคาร/แมป, ร้าน/การขาย, ไอเทม, Art, เศรษฐกิจ, คนเล่นน้อย, Guardrails, Scope) แล้วถามเป็นตัวเลือก ก/ข/ค ให้เลือก
+   - **อยากเสนอฟีเจอร์ใหม่หรือช่วยเคาะ Open Question:** ใช้ Skill `feature-proposal` — AI จะไล่ 19 ข้อว่าต้องสร้างอะไรเพิ่ม (กติกา, Server, UI, NPC, อาคาร/แมป, ร้าน/การขาย, ไอเทม, Art, เศรษฐกิจ, คนเล่นน้อย, Guardrails, Scope, Reset, ผู้เล่นอื่น, ฤดู/อากาศ, AI, ปริมาณเนื้อหา, การสอน, วัดผล/ทดสอบ) แล้วถามเป็นตัวเลือก ก/ข/ค ให้เลือก
 4. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/benchmarks/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/benchmarks/07-stardew-benchmark.md)
 5. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/core/01-open-questions.md`](docs/core/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
 6. **เคาะอะไรแล้วต้องแก้ README ใน PR เดียวกันเสมอ** (สถานะ Open Questions, แถวฟีเจอร์, จำนวนรวม, ผังโครงสร้าง, Milestone)
