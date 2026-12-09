@@ -30,6 +30,7 @@ GROUPS = [
     ("🎮 สเปกระบบเกม", "docs/game-design"),
     ("📊 เทียบเกมอ้างอิง", "docs/benchmarks"),
     ("🛠️ เทคนิค", "docs/tech"),
+    ("📎 ไฟล์อ้างอิง", "docs/references"),
     ("🎨 งานภาพ (ทีม UX)", ["docs/05-art-controls-ui-spec.md"]),
 ]
 SPECIAL_NAMES = {"README.md": "Project-Overview", "CONTRIBUTING.md": "Contributing", "docs/README.md": "Home"}
