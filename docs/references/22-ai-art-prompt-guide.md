@@ -85,3 +85,5 @@
 2. ทีม UX กำหนด palette จริง (จำนวนสีจำกัด) และขนาดตาม `docs/05`
 3. **วาดใหม่ใน Aseprite** บน grid 16px (ห้าม trace/ลดสีจากภาพ AI ตรงๆ)
 4. Export ไป `public/game/` ตาม [`art/README.md`](../../art/README.md)
+
+> ทำทีละชิ้นแบบมี checklist: ดู [`23-gemini-asset-brief-pack.md`](23-gemini-asset-brief-pack.md) (prompt ให้ Gemini ทำบรีฟ + prompt ภาพ ref ตามประเภท + Issue template "Art Asset")
