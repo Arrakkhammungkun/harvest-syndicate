@@ -21,6 +21,9 @@ REPO = "eakkaphop-242/harvest-syndicate"
 BLOB = f"https://github.com/{REPO}/blob/main/"
 TREE = f"https://github.com/{REPO}/tree/main/"
 RAW = f"https://raw.githubusercontent.com/{REPO}/main/"
+MEDIA = f"https://media.githubusercontent.com/media/{REPO}/main/"  # Git LFS files (raw.* only serves the pointer)
+LFS_EXT = {".png", ".jpg", ".jpeg", ".webp"}  # see .gitattributes
+NO_LFS_DIR = "docs/assets/"  # plain git (see .gitattributes)
 ROOT = Path(__file__).resolve().parent.parent
 IMG_EXT = {".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
@@ -81,7 +84,7 @@ def rewrite(text: str, rel: str, pages: dict) -> str:
         if rp in pages:
             return pages[rp] + (f"#{anchor}" if anchor else "")
         if resolved.suffix.lower() in IMG_EXT:
-            return RAW + rp
+            return (MEDIA if resolved.suffix.lower() in LFS_EXT and not rp.startswith(NO_LFS_DIR) else RAW) + rp
         if resolved.is_dir():
             return TREE + rp
         return BLOB + rp + (f"#{anchor}" if anchor else "")
@@ -98,8 +101,10 @@ def build(out: Path):
     for rel, name in pages.items():
         body = rewrite((ROOT / rel).read_text(encoding="utf-8"), rel, pages)
         if name == "Home":
-            body = (f'<p align="center"><img src="{RAW}docs/assets/cover-concept.svg" '
-                    f'alt="Harvest Syndicate concept cover" width="720"></p>\n\n'
+            body = (f'<p align="center"><img src="{RAW}docs/assets/keyart-ai-concept.jpg" '
+                    f'alt="Harvest Syndicate AI concept key art" width="720"></p>\n'
+                    f'<p align="center"><sub>🤖 Key Art จาก AI (concept เท่านั้น ไม่ใช่หน้าตาในเกม) · '
+                    f'หน้าตาในเกมจะใกล้ภาพ pixel 16px ใน <a href="Project-Overview">Project Overview</a></sub></p>\n\n'
                     f"> 📖 Wiki นี้เป็นสำเนาอ่านอย่างเดียวของโฟลเดอร์ `docs/` — ภาพรวมโปรเจกต์ดูที่ "
                     f"[Project Overview](Project-Overview)\n\n" + body)
         (out / f"{name}.md").write_text(body, encoding="utf-8")
