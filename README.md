@@ -251,7 +251,7 @@ harvest-syndicate/
 ├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check, feature-proposal)
 ├── docs/                           # ดูสารบัญที่ docs/README.md
 │   ├── README.md                   # สารบัญเอกสารทั้งหมด (หาไฟล์จากเลขได้ที่นี่)
-│   ├── core/                       # ภาพรวม & การตัดสินใจ: 00 Feature Map, 01 Open Questions, 13 Dependency Matrix, 14 Decision Record, 20 Design Review
+│   ├── core/                       # ภาพรวม & การตัดสินใจ: 00 Feature Map, 01 Open Questions, 13 Dependency Matrix, 14 Decision Record, 20 Design Review, 21 Build Matrix
 │   ├── game-design/                # สเปกระบบเกม: 03, 04, 06, 08, 09, 10, 11, 15, 16, 17, 18
 │   ├── benchmarks/                 # เทียบเกมอ้างอิง: 02 Hay Day, 07 Stardew Valley
 │   ├── tech/                       # สถาปัตยกรรม: 12 Tech Stack & Art Pipeline, 19 Tech Foundation
