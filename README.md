@@ -95,11 +95,11 @@
 | F8 | สายลับ, สงครามการค้า & การถอดถอนตำแหน่ง (Espionage, Embargo & Impeachment) | 🔴 `ยังไม่จบ` | สืบสต็อก/เส้นทางคู่แข่ง, คว่ำบาตรทางการค้า, โหวตปลดตำแหน่งเมืองกลางวาระ |
 | F9 | พิพิธภัณฑ์เมือง & สิ่งปลูกสร้างตำนาน (Grand Museum & Founder Monuments) | 🔵 `เสนอเพิ่ม` | บริจาคของหายากชิ้นแรกของเซิร์ฟเวอร์สลักชื่อ + สร้าง Landmark สหกรณ์ |
 
-### Domain G: Multiplayer Infrastructure & UX *([`05-art-controls-ui-spec.md`](docs/05-art-controls-ui-spec.md))*
+### Domain G: Multiplayer Infrastructure & UX *([`05-art-controls-ui-spec.md`](docs/05-art-controls-ui-spec.md), [`12-tech-stack-and-art-pipeline.md`](docs/12-tech-stack-and-art-pipeline.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
 | :--- | :--- | :--- | :--- |
-| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | 🔴 `ยังไม่จบ` | ขึ้นกับโหมดเวลา (Q1) และ Tech Stack 2D ที่ทีมเลือก |
-| G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | 🟢 `ชัดระดับแนวคิด` | 2D Top-Down Pixel Art + Modular Sprites + Day/Night Lighting |
+| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | 🔴 `ยังไม่จบ` | ล็อกเป็น Colyseus + PostgreSQL + Redis (Web 2D) แล้ว — เหลือเลือกโมเดลเวลา Q1 |
+| G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | 🟢 `ชัดระดับแนวคิด` | Phaser 3 Pixel-Perfect + Modular Sprites + Hybrid Thai UI Overlay |
 | G3 | Farm Edit Mode / ค้นหาไอเทม / Scenic Mode / ยืนยันธุรกรรมสำคัญ | 🔵 `เสนอเพิ่ม` | QoL จาก Hay Day ช่วยให้จัดการฟาร์มและลดการกดพลาด |
 
 ### Domain H: Productive Livestock & Companion Pets *(สัตว์เลี้ยงทางการผลิต & สัตว์เลี้ยงคู่ใจ — [`06-livestock-and-pets.md`](docs/06-livestock-and-pets.md))*
@@ -143,15 +143,16 @@ harvest-syndicate/
 │   ├── 08-fishing-and-foraging.md  # ระบบตกปลา, ลอบดัก, ร่อนแร่, หาของป่ารายวัน และความเสี่ยงโซนน้ำ/ป่า
 │   ├── 09-crime-defense-and-jail.md# ขโมย/ทำลาย, ป้องกัน/ไล่ตี, ขโมย NPC, ตำรวจไล่จับ & ระบบจำคุก
 │   ├── 10-town-shops-and-events.md # ระบบซื้อของ/ร้านค้า/ตลาดมืด, ตัวเมืองบริการ และปฏิทิน Event
-│   └── 11-endgame-systems.md       # เหมือง/โบราณสถาน, ส่งออกท่าเรือ, คาราวาน, Futures, พิพิธภัณฑ์ & Soft Reset
+│   ├── 11-endgame-systems.md       # เหมือง/โบราณสถาน, ส่งออกท่าเรือ, คาราวาน, Futures, พิพิธภัณฑ์ & Soft Reset
+│   └── 12-tech-stack-and-art-pipeline.md # สเปก Web Browser 2D (Phaser 3 + Colyseus + Postgres) & Asset Pipeline
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ
 │   │   └── balance_issue.md        # เทมเพลตปรับสมดุลเศรษฐกิจและความเสี่ยง
 │   └── pull_request_template.md
-├── packages/                       # (เตรียมไว้หลังสรุป Tech Stack) Shared types/formulas
-├── server/                         # (เตรียมไว้หลังสรุป Tech Stack) Authoritative Server
-└── client/                         # (เตรียมไว้หลังสรุป Tech Stack) Game Client
+├── packages/                       # (เตรียมไว้ใน pnpm workspace) Shared TS schemas & formulas
+├── server/                         # Colyseus + Node.js/TS Authoritative Server & Economy API
+└── client/                         # Vite + Phaser 3 + React/Preact UI Web 2D Client
 ```
 
 ---

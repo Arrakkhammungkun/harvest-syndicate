@@ -82,11 +82,9 @@
 
 ---
 
-## 4. Tech Stack ที่แนะนำสำหรับงานภาพแนวนี้
+## 4. Tech Stack ที่เลือกใช้สำหรับงานภาพแนวนี้ *(ล็อกเป็น Web Browser 2D)*
 
-1. **Web-First (แนะนำหากอยากให้ทีมและคนเทสต์เข้าเล่นทันทีผ่านลิงก์):**
-   - **Client:** TypeScript + **Phaser 3** หรือ **PixiJS** (รองรับ 2D Pixel Art, Tilemap, Camera, Lighting ได้ลื่นมาก)
-   - **Server:** Node.js / TypeScript + **Colyseus** หรือ WebSocket (แชร์ Type & สูตรเศรษฐกิจใน `packages/shared/` ได้โดยตรงทั้ง Client/Server)
-2. **Engine-First (แนะนำหากเน้นทำขายบน Steam / PC / Mobile เต็มตัว):**
-   - **Client:** **Godot 4** (2D Engine แข็งแกร่งมากเรื่อง Pixel Art, TileMapLayer, Y-Sort, Shader กลางวัน/กลางคืน)
-   - **Server:** Godot Headless (Multiplayer API) หรือ Dedicated Server แยก (Go / Node.js)
+> ดูสเปกสถาปัตยกรรมและ Asset Pipeline ฉบับเต็มได้ที่ [`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md)
+
+- **Client:** TypeScript + Vite + **Phaser 3** (WebGL Pixel-Perfect `pixelArt: true`, Tiled `.tmj`, Y-Sort, Day/Night Lights) + **React/Preact UI Overlay** (รองรับตารางตลาดและฟอนต์ภาษาไทยคมชัด)
+- **Server & Shared:** Node.js/TypeScript + **Colyseus** (Authoritative Room Sync) + **`packages/shared/`** (แชร์ Schema & สูตรเศรษฐกิจ) + **PostgreSQL** + **Redis**

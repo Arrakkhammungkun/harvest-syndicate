@@ -95,8 +95,8 @@
 
 | ID | ฟีเจอร์ | สถานะ | หมายเหตุ |
 | :--- | :--- | :--- | :--- |
-| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | `ยังไม่จบ` | ขึ้นกับโหมดเวลา (Q1) และ Tech Stack 2D ที่ทีมเลือก (Web/Phaser vs Godot 4) |
-| G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | `ชัดระดับแนวคิด` | อิงตามสเปก [`05-art-controls-ui-spec.md`](05-art-controls-ui-spec.md) + Modular Pixel Sprites สำหรับแต่งตัว |
+| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | `ยังไม่จบ` | ล็อกเป็น Colyseus + PostgreSQL + Redis (Web 2D) แล้ว — เหลือเลือกโมเดลเวลา Q1 ([`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md)) |
+| G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | `ชัดระดับแนวคิด` | อิงตาม [`05-art-controls-ui-spec.md`](05-art-controls-ui-spec.md) & [`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md) (Phaser 3 + Hybrid UI) |
 | G3 | Farm Edit Mode / ค้นหาไอเทม / Scenic Mode / ยืนยันธุรกรรมสำคัญ | `เสนอเพิ่ม` | QoL จาก Hay Day ที่ช่วยยกระดับประสบการณ์ผู้เล่น |
 
 ---

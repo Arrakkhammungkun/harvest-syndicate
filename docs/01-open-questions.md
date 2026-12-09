@@ -60,14 +60,12 @@
 
 ---
 
-## Q7: Tech Stack และขอบเขตของ MVP แรก *(ล็อกงานภาพ/มุมมองแล้ว → เหลือเลือก Engine & Stack)*
-- **สิ่งที่เลือกแล้ว (อ้างอิง [`05-art-controls-ui-spec.md`](05-art-controls-ui-spec.md)):** มุมมอง **2D 3/4 Top-Down Pixel Art** (Tile `16x16 px`, ตัวละคร `16x32 px` แบบ Modular Layers), การเดินอิสระ + Tile Grid, HUD/Hotbar แนว Stardew Valley
+## Q7: ขอบเขตของ MVP Vertical Slice แรก *(ล็อก Platform & Tech Stack เป็น Web Browser 2D แล้ว)*
+- **สิ่งที่เลือกแล้ว (อ้างอิง [`05-art-controls-ui-spec.md`](05-art-controls-ui-spec.md) และ [`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md)):**
+  - มุมมอง **2D 3/4 Top-Down Pixel Art** (Tile `16x16 px`, Modular Canvas `32x32 px`), Hybrid UI ภาษาไทยคมชัด
+  - **Web Browser 2D Stack:** `TypeScript + Phaser 3 + React/Preact UI + Colyseus + PostgreSQL + Redis` (`pnpm` monorepo)
 - **คำถามที่เหลือให้ทีมสรุป:**
-  1. แพลตฟอร์มเป้าหมายหลัก: **Web Browser (เข้าเล่นทันที)** หรือ **PC/Steam + Mobile**?
-  2. Engine & Network Stack:
-     - **Option A (Web-First):** TypeScript + Phaser 3 / PixiJS + Colyseus (แชร์สูตรใน `packages/shared/` ได้เลย)
-     - **Option B (Engine-First):** Godot 4 (2D) + Dedicated Server
-  3. **MVP Vertical Slice** ตัวแรกที่เล่นทดสอบสมมติฐานได้เร็วที่สุดควรมีแค่ระบบไหนบ้าง?
+  - **MVP Vertical Slice** ตัวแรกที่เล่นทดสอบสมมติฐานได้เร็วที่สุดควรมีแค่ระบบไหนบ้าง? (เช่น เดินในเมือง/ฟาร์ม + ปลูก/เก็บเกี่ยว + เวลาเซิร์ฟเวอร์ + ตลาดผันผวน + ขโมย/ไล่ตีพื้นฐาน)
 
 ---
 
