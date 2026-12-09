@@ -126,7 +126,7 @@
 ### Domain G: Multiplayer Infrastructure & UX *([`05-art-controls-ui-spec.md`](docs/05-art-controls-ui-spec.md), [`12-tech-stack-and-art-pipeline.md`](docs/12-tech-stack-and-art-pipeline.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
 | :--- | :--- | :--- | :--- |
-| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | 🟢 `ชัดระดับแนวคิด` | Single Node/Colyseus App (20 Hz) + PostgreSQL ก้อนเดียว (In-Memory RAM, No Redis) + No Menu-Pause |
+| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | 🟢 `ชัดระดับแนวคิด` | Single Node/Colyseus App (20 Hz) + PostgreSQL ก้อนเดียว (In-Memory RAM, No Redis) + No Menu-Pause; โครงสร้าง tech กลางใน [`19`](docs/19-tech-foundation.md) |
 | G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | 🟢 `ชัดระดับแนวคิด` | Phaser 3 Pixel-Perfect + Modular Sprites + Hybrid Thai UI Overlay |
 | G3 | Farm Edit Mode / ค้นหาไอเทม / Scenic Mode / ยืนยันธุรกรรมสำคัญ | 🔵 `เสนอเพิ่ม` | QoL จาก Hay Day ช่วยให้จัดการฟาร์มและลดการกดพลาด |
 | G4 | ระบบ Action ตัวละคร, เครื่องมือ & ท่าทาง (Tool Actions, Stamina & Animation States) | 🟢 `ชัดระดับแนวคิด` | ขุดดิน, รดน้ำ, ตัดหญ้า, ตัดต้นไม้, ขุดหิน, ตกปลา, ย่อง, ร่ายขโมย, หวดไล่ |
@@ -162,6 +162,8 @@ harvest-syndicate/
 ├── .gitattributes                  # ตั้งค่า Git LFS สำหรับไฟล์ Binary/Assets
 ├── AGENTS.md                       # กฎกลางสำหรับ AI ทุกตัวและทีมงาน (Core Guardrails + Impact Rules)
 ├── CONTRIBUTING.md                 # กติกา PR-Only Workflow (ห้าม Push ตรง main — ต้องเปิด PR เข้ามา Review)
+├── LICENSE                         # เงื่อนไข: งานอาสา ไม่แสวงหากำไร ไม่ใช่โอเพนซอร์ส — คนนอกต้องขออนุญาตก่อนใช้
+├── CONTRIBUTORS.md                 # เครดิตผู้ร่วมพัฒนา (เพิ่มตอน Merge PR)
 ├── README.md
 ├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
 ├── docs/
@@ -184,15 +186,17 @@ harvest-syndicate/
 │   ├── 16-character-actions-and-crafting.md  # ตาราง Action ตัวละคร, Tool Tiers, Animation States & ระบบคราฟของ
 │   ├── 17-dynamic-market-and-economy-spec.md # สเปกสูตรตลาดผันผวน, Bulk Tax, Upkeep, ฤดู 72 ชม. & อาหารสัตว์ (`C1–C3, H2`)
 │   ├── 18-home-and-building-decoration.md    # ตกแต่งบ้าน/เล้าไก่/เล้าหมู/คอกวัว/คอกม้า + ม้า (`E4, H7`, Q10)
+│   ├── 19-tech-foundation.md                 # โครงสร้าง tech กลาง: core/modules/db schema, วิธีเพิ่มโมดูล Domain, protocol (`G1`)
 │   └── art-direction/index.html  # Art Direction Board: ตัวอย่างแนวภาพ 8 แบบ (เคลื่อนไหว) ให้ทีมโหวต — ยังไม่ล็อก
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ
+│   │   ├── permission_request.md   # ขออนุญาตใช้งานสำหรับคนที่ไม่ได้ร่วมพัฒนา
 │   │   └── balance_issue.md        # เทมเพลตปรับสมดุลเศรษฐกิจและความเสี่ยง
 │   └── pull_request_template.md
 ├── src/                            # Single Unified TS App (ไม่ต้องแยก Deploy FE/BE)
 │   ├── shared/                     # balance-config.ts (ตัวเลขบาลานซ์จุดเดียว), Zod schemas, สูตรเศรษฐกิจ
-│   ├── server/                     # Express + Embedded Colyseus (TownRoom, 20 Hz) + world clock ใน RAM + db/ (Drizzle schema: players, economy_ledger, telemetry_events)
+│   ├── server/                     # core/ (tx, ledger, scheduler, registry) + modules/<domain>/ (เสียบทีละ Domain) + db/schema/ + TownRoom (Colyseus 20 Hz)
 │   └── client/                     # Vite + Phaser 3 + Preact UI Web 2D Client
 ├── package.json                    # โปรเจกต์เดียว รัน dev/build จบในที่เดียว (pnpm)
 ├── docker-compose.yml              # PostgreSQL 16 สำหรับ dev (ไม่มี Redis)
@@ -220,12 +224,13 @@ harvest-syndicate/
 ```bash
 pnpm install
 cp .env.example .env     # DATABASE_URL, PORT
-pnpm db:up               # เปิด PostgreSQL ผ่าน Docker
-pnpm dev                 # server (tsx watch) + client (vite) พร้อมกัน
+pnpm db:up               # เปิด PostgreSQL ผ่าน Docker (ต้องเปิด Docker/OrbStack ก่อน)
+pnpm db:migrate          # สร้างตารางจาก drizzle/ (แก้ schema แล้วรัน pnpm db:generate ก่อน)
+pnpm dev                 # server :2567 + client http://localhost:5173 (dev ต่อ WebSocket ตรงที่ :2567)
 pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
 ```
 
-> สถานะโค้ดตอนนี้เป็นโครงเริ่มต้น (scaffold): เดินในห้อง `town` + นาฬิกาโลก + schema DB — ยังไม่มีระบบเกมจริง
+> สถานะโค้ดตอนนี้เป็นโครงเริ่มต้น (scaffold) ทดสอบแล้ว: Postgres ขึ้น + migrate ได้ 3 ตาราง, หน้าเกมต่อห้อง `town` ได้ — ยังไม่มีระบบเกมจริง และ server ยังไม่ได้เขียน/อ่าน DB
 
 ---
 
@@ -238,6 +243,14 @@ pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
 5. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/01-open-questions.md`](docs/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
 6. **เคาะอะไรแล้วต้องแก้ README ใน PR เดียวกันเสมอ** (สถานะ Open Questions, แถวฟีเจอร์, จำนวนรวม, ผังโครงสร้าง, Milestone)
 7. **ห้าม Push ตรงเข้า `main`:** แยก Branch ตามระบบ เช่น `docs/time-sync`, `feat/dynamic-market`, `balance/week-1` รัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ให้ผ่าน แล้วเปิด **Pull Request (PR)** เข้ามาให้ Review (ดู [`CONTRIBUTING.md`](CONTRIBUTING.md))
+
+---
+
+## ลิขสิทธิ์ เครดิต & การขอใช้งาน
+
+- โครงการนี้เป็นงานอาสาของเพื่อนๆ **ทำฟรี ไม่แสวงหากำไร** และ **ไม่ใช่โอเพนซอร์ส** (เงื่อนไขเต็มที่ [`LICENSE`](LICENSE))
+- ผู้ที่ Pull Request เข้ามาจะได้เครดิตใน [`CONTRIBUTORS.md`](CONTRIBUTORS.md)
+- **ใครที่ไม่ได้ร่วมพัฒนา** และอยากนำโค้ด/เอกสาร/ดีไซน์ไปใช้หรือต่อยอด **ต้องขออนุญาตก่อน** — เปิด Issue เทมเพลต "ขออนุญาตใช้งาน (Permission Request)" แล้วรอเจ้าของตอบ ห้ามใช้เชิงพาณิชย์โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร
 
 ---
 

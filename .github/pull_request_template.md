@@ -16,6 +16,7 @@
 - ความเสี่ยงช่องโหว่ / Alt-Account (`Q4`) ที่เช็กแล้ว:
 
 ## Checklist ก่อนส่ง Review
+- [ ] ผลงานใน PR นี้ผมสร้างเอง หรือมีสิทธิ์ส่ง และยอมรับเงื่อนไขใน `LICENSE` (ขอให้ใส่ชื่อผมใน `CONTRIBUTORS.md` ตอน Merge)
 - [ ] ไม่ได้ Push ตรงเข้า `main` (แตก Branch ตาม `CONTRIBUTING.md`)
 - [ ] เช็กผลกระทบข้าม Domain (`domain-lock-impact`) และสมดุล (`balance-and-exploit-check`) แล้ว
 - [ ] อัปเดต `docs/00-feature-map.md`, `docs/01-open-questions.md`, และ `README.md` ให้ตรงกันแล้ว (ถ้าเกี่ยวข้อง)

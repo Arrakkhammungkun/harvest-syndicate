@@ -1,0 +1,2 @@
+// ตารางแกนกลาง + ตารางของแต่ละ Domain (เพิ่มไฟล์ <domain>.ts แล้ว export ที่นี่)
+export * from "./core.js";

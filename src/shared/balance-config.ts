@@ -1,12 +1,9 @@
-// จุดเดียวสำหรับตัวเลขบาลานซ์ — ปรับจาก Weekly Meta Report (docs/12). ค่าเป็นตัวตั้งต้น ยังไม่ผ่านการเคาะ (Q2, Q9)
+// จุดเดียวสำหรับตัวเลขบาลานซ์ — ปรับจาก Weekly Meta Report (docs/12, docs/19)
+// ตอนนี้มีเฉพาะค่าแกนกลางที่เคาะแล้ว; ค่าของแต่ละ Domain ให้เพิ่มเป็นหัวข้อของตัวเองเมื่อทีมเคาะ (อย่าเดาตัวเลข)
 export const BALANCE = {
   /** 1 วันในเกม = 40 นาทีจริง (docs/14: 30–45 นาที) */
   gameDayRealMinutes: 40,
-  /** รอบบิล/ตัดรอบ Shipping Bin/Upkeep = 24 ชม.จริง */
+  /** รอบบิล/ตัดรอบ Upkeep = 24 ชม.จริง (docs/14) */
   billingCycleHours: 24,
-  /** ความสดของผลผลิต (ชม.จริง) docs/15 */
-  freshness: { freshHours: 24, staleHours: 48 },
-  /** ขโมยแบบช้า — ค่าตั้งต้นรอเคาะ Q2 */
-  theft: { castSecondsCrop: 8, castSecondsStorage: 120 },
   tickRateHz: 20,
 } as const;
