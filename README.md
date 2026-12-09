@@ -130,7 +130,9 @@
 harvest-syndicate/
 ├── .gitignore
 ├── .gitattributes                  # ตั้งค่า Git LFS สำหรับไฟล์ Binary/Assets
+├── AGENTS.md                       # กฎกลางสำหรับ AI ทุกตัวและทีมงาน (Core Guardrails + Impact Rules)
 ├── README.md
+├── .agents/skills/                 # Workspace Skills (domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
 ├── docs/
 │   ├── 00-feature-map.md           # แตก Feature ทั้งหมด (Domain A–I) พร้อมสถานะ
 │   ├── 01-open-questions.md        # 8 จุดที่ยังไม่จบ / ยังไม่กลม สำหรับให้ทีมช่วยวิเคราะห์
@@ -144,7 +146,8 @@ harvest-syndicate/
 │   ├── 09-crime-defense-and-jail.md# ขโมย/ทำลาย, ป้องกัน/ไล่ตี, ขโมย NPC, ตำรวจไล่จับ & ระบบจำคุก
 │   ├── 10-town-shops-and-events.md # ระบบซื้อของ/ร้านค้า/ตลาดมืด, ตัวเมืองบริการ และปฏิทิน Event
 │   ├── 11-endgame-systems.md       # เหมือง/โบราณสถาน, ส่งออกท่าเรือ, คาราวาน, Futures, พิพิธภัณฑ์ & Soft Reset
-│   └── 12-tech-stack-and-art-pipeline.md # สเปก Web Browser 2D (Phaser 3 + Colyseus + Postgres) & Asset Pipeline
+│   ├── 12-tech-stack-and-art-pipeline.md # สเปก Web Browser 2D (Phaser 3 + Colyseus + Postgres) & Asset Pipeline
+│   └── 13-domain-dependency-matrix.md    # แผนผังผลกระทบข้ามระบบเวลาเคาะ Domain & Pre-Lock Checklist
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ
@@ -157,12 +160,13 @@ harvest-syndicate/
 
 ---
 
-## วิธีเริ่มต้นทำงานร่วมกันในทีม
+## วิธีเริ่มต้นทำงานร่วมกันในทีม (ทั้งคนและ AI)
 
-1. อ่านภาพรวมระบบทั้งหมดที่ [`docs/00-feature-map.md`](docs/00-feature-map.md)
-2. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/07-stardew-benchmark.md)
-3. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/01-open-questions.md`](docs/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
-4. แยก Branch ตามระบบเวลาสร้าง Spec หรือโค้ด เช่น `docs/time-sync`, `feat/dynamic-market`, `feat/tax-pawn`
+1. อ่านกฎกลางใน [`AGENTS.md`](AGENTS.md) และภาพรวมระบบทั้งหมดที่ [`docs/00-feature-map.md`](docs/00-feature-map.md)
+2. ก่อนเคาะหรือแก้ Domain ใด ให้เช็กผลกระทบข้ามระบบที่ [`docs/13-domain-dependency-matrix.md`](docs/13-domain-dependency-matrix.md) (หรือใช้ Skill `domain-lock-impact`)
+3. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/07-stardew-benchmark.md)
+4. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/01-open-questions.md`](docs/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
+5. แยก Branch ตามระบบเวลาสร้าง Spec หรือโค้ด เช่น `docs/time-sync`, `feat/dynamic-market`, `feat/tax-pawn` และรัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ก่อน Push
 
 ---
 
