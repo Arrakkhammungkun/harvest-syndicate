@@ -46,4 +46,5 @@
 
 - **ไฟล์ภาพ/เสียง (`.aseprite`, `.png`, `.ogg`):** ต้องเก็บผ่าน **Git LFS** (ดู `.gitattributes`) ห้าม Commit ไฟล์ดิบขนาดใหญ่โดยไม่ผ่าน LFS
 - **ภาพจาก AI (เจน):** ใช้เป็น concept/mood เท่านั้น — **ห้ามใช้เป็น asset ในเกมตรงๆ และห้ามใส่ชื่อเกม/ศิลปินอื่นใน prompt**; asset จริงต้องวาดใหม่ใน Aseprite ตามสเปก (ดู [`docs/references/22-ai-art-prompt-guide.md`](docs/references/22-ai-art-prompt-guide.md))
+- **ทำ asset ทีละชิ้น:** เปิด Issue template **"Art Asset"** 1 ชิ้นต่อ 1 Issue — ใช้ Gemini ช่วยทำบรีฟ/ภาพอ้างอิง แล้ววาดเองและติ๊ก checklist ให้ครบก่อน merge (ดู [`docs/references/23-gemini-asset-brief-pack.md`](docs/references/23-gemini-asset-brief-pack.md))
 - **AI Agents:** AI ที่ช่วยทำงานในเครื่องของผู้ร่วมทีมต้องทำตามกติกาใน [`AGENTS.md`](AGENTS.md) อย่างเคร่งครัด — ห้าม Push เข้า `main` เอง และห้ามปรับตัวเลข/ล็อกกติกาที่ยัง `ยังไม่จบ` โดยไม่ระบุในคำอธิบาย PR
