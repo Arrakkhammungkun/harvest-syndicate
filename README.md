@@ -164,7 +164,7 @@ harvest-syndicate/
 ├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
 ├── docs/
 │   ├── 00-feature-map.md           # แตก Feature ทั้งหมด (Domain A–I) พร้อมสถานะ
-│   ├── 01-open-questions.md        # 9 จุดที่ยังไม่จบ + คำแนะนำว่าถ้าเลือกทางไหนจะกระทบอะไรบ้าง
+│   ├── 01-open-questions.md        # Q1–Q9: ปิดแล้ว Q1/Q7/Q9, ปิดบางส่วน Q2/Q4, ค้าง Q3/Q5/Q6/Q8 + Impact Guide รายทางเลือก
 │   ├── 02-hayday-benchmark.md      # วิเคราะห์เทียบ Hay Day (หยิบ / ดัดแปลง / ตัด)
 │   ├── 03-economy-tax-pawn.md      # กลไกตลาดผันผวน ภาษี จำนำ ยึดทรัพย์ ประมูล
 │   ├── 04-risk-social-world.md     # สายขาว/มืด Status ทำอาหาร ป่า และเมือง
@@ -187,11 +187,27 @@ harvest-syndicate/
 │   │   └── balance_issue.md        # เทมเพลตปรับสมดุลเศรษฐกิจและความเสี่ยง
 │   └── pull_request_template.md
 ├── src/                            # Single Unified TS App (ไม่ต้องแยก Deploy FE/BE)
-│   ├── shared/                     # Shared TS/Zod schemas, balance-config & สูตรเศรษฐกิจ
-│   ├── server/                     # Node + Express/Fastify + Embedded Colyseus + Postgres + Weekly Meta Report
-│   └── client/                     # Vite + Phaser 3 + Preact/HTML UI Web 2D Client
-└── package.json                    # โปรเจกต์เดียว รัน dev/build จบในที่เดียว
+│   ├── shared/                     # balance-config.ts (ตัวเลขบาลานซ์จุดเดียว), Zod schemas, สูตรเศรษฐกิจ
+│   ├── server/                     # Express + Embedded Colyseus (TownRoom, 20 Hz) + world clock ใน RAM + db/ (Drizzle schema: players, economy_ledger, telemetry_events)
+│   └── client/                     # Vite + Phaser 3 + Preact UI Web 2D Client
+├── package.json                    # โปรเจกต์เดียว รัน dev/build จบในที่เดียว (pnpm)
+├── docker-compose.yml              # PostgreSQL 16 สำหรับ dev (ไม่มี Redis)
+├── drizzle.config.ts / vite.config.ts / tsconfig*.json / .env.example
 ```
+
+---
+
+## เริ่มรันบนเครื่อง (Local Dev)
+
+```bash
+pnpm install
+cp .env.example .env     # DATABASE_URL, PORT
+pnpm db:up               # เปิด PostgreSQL ผ่าน Docker
+pnpm dev                 # server (tsx watch) + client (vite) พร้อมกัน
+pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
+```
+
+> สถานะโค้ดตอนนี้เป็นโครงเริ่มต้น (scaffold): เดินในห้อง `town` + นาฬิกาโลก + schema DB — ยังไม่มีระบบเกมจริง
 
 ---
 
@@ -208,7 +224,7 @@ harvest-syndicate/
 
 ## แนะนำ Milestone ระยะแรก
 
-- **Milestone 0 (Design Lock):** ปิด Open Questions (`Q2–Q9`) ที่ยังค้าง และสรุปขอบเขต MVP Vertical Slice
+- **Milestone 0 (Design Lock):** ปิด Open Questions ที่ยังค้าง (`Q2` ส่วนที่เหลือ, `Q3`, `Q4` ส่วนกันไอดีรอง, `Q5`, `Q6`, `Q8`) — ขอบเขต MVP (`Q7`) และสปริงเกอร์/คราฟ (`Q9`) เคาะแล้ว
 - **Milestone 1 (Core Loop & Time Sync):** เดินได้ ปลูก/เก็บเกี่ยวผักได้ เวลาในเกมและฤดูเดินตรงกันทุกเครื่อง
 - **Milestone 2 (Dynamic Economy & Land):** ตลาดผันผวน ซื้อที่ดิน ค่าบำรุงรักษา ภาษี จำนำ ยึดทรัพย์
 - **Milestone 3 (Risk-Reward & Defense):** ขโมย/ทำลายผัก หมาเฝ้าแปลง ตำรวจ กับดัก ระบบปะทะเบาๆ ค่าหัว
