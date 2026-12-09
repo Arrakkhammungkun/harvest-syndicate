@@ -1,54 +1,54 @@
 # Domain Architecture Blueprints (`A–I`)
 
-เอกสารอ้างอิงสำหรับ Skill `domain-structure-analyzer`: สรุปโครงสร้าง ขอบเขต Ownership และจุดที่ยังต้องเคาะของทั้ง **9 Domains (57 ระบบย่อย)** ใน *Harvest Syndicate*
+เอกสารอ้างอิงสำหรับ Skill `domain-structure-analyzer`: สรุปโครงสร้าง ขอบเขต Ownership และจุดที่ยังต้องเคาะของทั้ง **9 Domains (56 ระบบย่อย)** ใน *Harvest Syndicate* *(ตัด `A4` Safe Hibernation ออกแล้ว)*
 
 ---
 
-## Domain A: Core World, Time & Seasons *(5 ระบบ: `A1–A5`)*
+## Domain A: Core World, Time & Seasons *(4 ระบบ: `A1, A2, A3, A5` — ตัด `A4` ออกแล้ว)*
 - **เอกสารหลัก:** `docs/14-time-and-core-decisions.md`, `docs/11-endgame-systems.md`, `docs/17-dynamic-market-and-economy-spec.md`
-- **สถานะปัจจุบัน:** `A1` (`ชัดระดับแนวคิด`: Persistent 24/7, 1 วัน = 30–45 นาทีจริง, No Menu-Pause, บิล 24 ชม.), `A2` (`ชัดระดับแนวคิด`: 4 ฤดู, `1 ฤดู = 144 วันเกม / 72 ชม.จริง` + `Post-Season Buffer` + อากาศ) | **ค้าง:** `A3` (Calamities), `A4` (Safe Hibernation), `A5` (Soft Reset — `Q8`)
+- **สถานะปัจจุบัน (มติเจ้าของงาน รอทีมรีวิว/ยืนยัน):** `A1` (`ชัดระดับแนวคิด`: Persistent 24/7, ล็อก `1 วัน = 30 นาทีจริง` = กลางวัน 20 + กลางคืน 10, No Menu-Pause, บิล 24 ชม.), `A2` (`ชัดระดับแนวคิด`: 4 ฤดู, `1 ฤดู = 144 วันเกม / 72 ชม.จริง`, ผ่อนผันพืชเปลี่ยนฤดู `6–12 ชม.จริง`, ฤดูหนาวปลูกเฉพาะพืชเมืองหนาวกำไรต่ำ, ฝนรดน้ำฟรี + ฝน/พายุลดระยะตรวจจับตำรวจและหมา), `A3` (`ชัดระดับแนวคิด`: วิกฤตทุก 4 ฤดู/12 วันจริง ภารกิจร่วมเมือง + ภัยลงฟาร์มรายคน เตือน `12 ชม.` + รับมือ `12 ชม.`, พลาดเสียหายผลผลิต+สิ่งปลูกสร้างชำรุดต้องซ่อม), `A5` (`ชัดระดับแนวคิด`: Soft Reset ทุก `36 วันจริง`/3 ปีเกม, เก็บสูตรคราฟหายากบางส่วน/สัตว์คู่ใจ/แฟชั่น/ของแต่งบ้าน/Museum, รีเซ็ตเลเวลทักษะและกิ่งพันธุ์เทพ, เงินรีเซ็ตแปลงแต้มเกียรติยศแลก Cosmetic/ฉายาเท่านั้น — `Q8` ปิดแล้ว) | **ตัดออก:** `A4` (Safe Hibernation)
 - **Ownership:**
-  - `src/shared/`: `WorldClock`, `SeasonEnum`, `WeatherState`, `CharterCycleConfig`
-  - `src/server/`: In-Memory World Clock Daemon, Seasonal Transition Job, Hibernation Guard (ตรวจหนี้/ค่าหัว/สถานะถูกปล้น), Soft Reset Migration Script
-  - `src/client/`: Day/Night Tint Shader, Weather Particles (ฝน/หิมะ/พายุ), กล่องเวลา/ฤดูมุมขวาบน
-  - `Art`: 4-Season Tile Palettes, Weather Overlays
-- **Blockers ที่ต้องเคาะ:** กติกา `A4` ต่อปศุสัตว์ `H3` และค่าธรรมเนียม; กติกา `Q8` (`A5`)
+  - `src/shared/`: `WorldClock` (`30m/day`), `SeasonEnum`, `WeatherState`, `CalamityConfig`, `CharterCycleConfig` (`36d`)
+  - `src/server/`: In-Memory World Clock Daemon, Seasonal Transition & Grace-Period Job, Annual Calamity Coordinator, Soft Reset Migration Script
+  - `src/client/`: Day/Night Tint Shader, Weather Particles (ฝน/หิมะ/พายุ), กล่องเวลา/ฤดูมุมขวาบน, Calamity Alert HUD
+  - `Art`: 4-Season Tile Palettes, Weather Overlays, Damaged Building States
+- **จุดที่เปิดไว้จูนตอนเทส:** `%` ลดระยะตรวจจับตำรวจ/หมาตอนฝน/พายุ (`A2`), `%` เพดานเสียหายและสูตรค่าซ่อมวิกฤตประจำปี (`A3`), รายการสูตรคราฟหายากที่ติดตัวและอัตราแปลงแต้มเกียรติยศ (`A5`)
 
 ---
 
 ## Domain B: Farming, Crafting & Land *(7 ระบบ: `B1–B7`)*
 - **เอกสารหลัก:** `docs/02-hayday-benchmark.md`, `docs/15-storage-backpack-and-map-layout.md`, `docs/16-character-actions-and-crafting.md`
-- **สถานะปัจจุบัน:** `B1` (ปลูกผัก), `B4` (Silo/Barn สด-เน่า + Backpack + Shipping Bin), `B6` (ซื้อ/ประมูลที่ดิน & Elastic Districts — รอเคาะโซนเสี่ยง `Q3`) = `ชัดระดับแนวคิด`; `B2` (ไม้ยืนต้น+เลื่อย/ขวาน) = `เสนอเพิ่ม` | **ค้าง:** `B3` (Genetics), `B5` (ทำอาหาร/แปรรูป — `Q5`), `B7` (คราฟของ & ขอบเขตสปริงเกอร์)
+- **สถานะปัจจุบัน (ครบทุกตัว `ชัดระดับแนวคิด` · มติเจ้าของงาน รอทีมรีวิว/ยืนยัน):** `B1` (ไม่รดน้ำแค่หยุดโตไม่เหี่ยวตาย, คุณภาพ 3 ขั้น ปกติ/เงิน/ทอง), `B2` (ไม้ยืนต้นอายุขัยจำกัดรอบแล้วเหี่ยวต้องโค่นด้วยขวาน/เลื่อย), `B3` (พันธุกรรม 6 ช่องยีนแบบ Rust `G/Y/H` + ยีนเสีย `W/X` ข่มแรงกว่า, ผสมข้ามพันธุ์ข้างเคียง, ตัดกิ่งโคลนปลูกซ้ำได้, รีเซ็ตทุก `36 วันจริง` + โจรแอบตัดกิ่งได้), `B4` (Silo/Barn สด-เน่า ขโมยไม่ได้ + Backpack + Shipping Bin ตัดรอบ `6 ชม.` และแยกไม่นับรวมเพดาน `25%`), `B5` (มีค่าความหิว Hunger บังคับกิน + เครื่องแปรรูปเวลาจริงต่อแม้ออฟไลน์ตั้งคิวจำกัดช่อง — `Q5` ข้อ 1 ปิดแล้ว), `B6` (แผนที่ 3 ชั้น, แปลงเริ่มต้นเสี่ยงต่ำโดยธรรมชาติขยายเกินพื้นฐานไม่ได้, ไม่ออนไลน์ `14 วันจริง` ย้าย Archive — `Q3` ปิดแล้ว), `B7` (ปลดสูตรตามทักษะ + ซื้อพิมพ์เขียว, สปริงเกอร์เติมน้ำ/Upkeep 24 ชม. `Q9` ปิดแล้ว, เครื่องมือชาร์จ `1x3`/`3x3` ยังกิน Stamina เกือบเท่าทำทีละช่อง)
 - **Ownership:**
-  - `src/shared/`: Crop Growth & Freshness Formulas (`24–48h` fresh → `Stale` → `Spoiled`), Silo/Barn Capacity, Backpack Limit, Crafting/Cooking Recipe Schemas
-  - `src/server/`: PostgreSQL Plot/Tile States, Shipping Bin Staggered Cutoff Worker (`6h`), District Plot Allocator/Deallocator
-  - `src/client/`: Tile Grid Hitbox, Plant Growth Sprites, Silo/Barn/Backpack UI (แสดง Badge สถานะสด-เน่าให้คนคัดเอง), Workbench & Cooking UI
-  - `Art`: Crop 4–5 Growth Stages + Withered/Stale State, Fruit Trees, Craftable Objects (`16x16`–`32x32 px`)
-- **Blockers ที่ต้องเคาะ:** โซนปลอดภัย vs ทำเลทอง (`Q3`), สมดุลอาหารใน `Q5`, ขอบเขตสปริงเกอร์กับ Time Bottleneck (`B7` / `Q9`)
+  - `src/shared/`: Crop Growth, 3-Tier Quality & Freshness Formulas, Rust 6-Slot Genetics Engine (`G/Y/H/W/X`), Hunger & Processing Queue Rules, Silo/Barn/Backpack Schemas, Crafting/Cooking Recipes
+  - `src/server/`: PostgreSQL Plot/Tile & Genetics States, Shipping Bin Staggered Cutoff Worker (`6h`), Processing Real-Time Queue Worker, District Plot Allocator & 14-Day Archive Job
+  - `src/client/`: Tile Grid Hitbox, Plant Growth & Genetics 6-Slot Tooltip UI, Hunger Bar HUD, Silo/Barn/Backpack UI, Workbench & Cooking UI
+  - `Art`: Crop 4–5 Growth Stages + Withered/Stale State, Fruit Trees + Dead Stumps, Genetics Icons, Craftable Objects (`16x16`–`32x32 px`)
+- **จุดที่เปิดไว้จูนตอนเทส:** ตัวคูณราคาเกรดคุณภาพ (`B1`), จำนวนรอบเก็บเกี่ยวไม้ยืนต้น (`B2`), เวลาร่ายตัดกิ่งโคลน (`B3`), อัตราความหิว/กติกาตอนออฟไลน์และช่องคิวเครื่องแปรรูป (`B5`)
 
 ---
 
 ## Domain C: Dynamic Economy, Shops, Tax & Export *(8 ระบบ: `C1–C8`)*
 - **เอกสารหลัก:** `docs/03-economy-tax-pawn.md`, `docs/10-town-shops-and-events.md`, `docs/11-endgame-systems.md`, `docs/17-dynamic-market-and-economy-spec.md`
-- **สถานะปัจจุบัน:** `C1` (Hybrid Integral Slippage, Recovery 24–36 ชม., Demand Quotas, `own_produced_credit` Bulk Tax), `C3` (Cold Storage 8%/24 ชม. & Progressive Land Upkeep), `C4` (ภาษี→จำนำ→ยึด→ประมูล — รอบบิล 24 ชม.), `C6` (ร้าน NPC, พ่อค้าเร่ & ตลาดมืด) = `ชัดระดับแนวคิด`; `C2` (Price Floor Quota + แผงค้า) = `เสนอเพิ่ม` | **ค้าง:** `C5` (ทางรอดล้มละลาย — `Q4`), `C7` (Port Export & Caravans), `C8` (Futures & Insurance)
+- **สถานะปัจจุบัน (ครบทุกตัว `ชัดระดับแนวคิด` · `Q4` ปิดครบ 100% · มติเจ้าของงาน รอทีมรีวิว/ยืนยัน):** `C1` (Hybrid Integral Slippage, Recovery 24–36 ชม., Demand Quotas, `own_produced_credit` Bulk Tax), `C2` (Price Floor Quota + บอร์ด/แผงเช่าในเมืองมีค่าธรรมเนียม + แผงหน้าฟาร์มแบบ Hay Day ปลอดภาษีพร้อมใบปลิวในเมือง แต่จำกัดช่อง/ผู้ซื้อเดินมาซื้อเอง/โดนขโมยได้และแยกเพดาน `25%`), `C3` (Cold Storage 8%/24 ชม. & Progressive Land Upkeep), `C4` (รอบบิล 24 ชม., NPC ยึดตามยอดค้างยกเว้นแปลงเริ่มต้น 1 แปลง/เครื่องมือพื้นฐาน/สัตว์คู่ใจ/แฟชั่น ผู้เล่นเลือกของได้ `-25%` คิด `75%` + ค่าปรับ; ลานประมูลห้ามเจ้าของเดิม/เพื่อนสหกรณ์ร่วม + เปิดขั้นต่ำ `70–80%` + ค่าธรรมเนียม `10%`), `C5` (จำกัดโควตาป้ายเมืองรายวัน + เก็บของป่า/ตกปลาพื้นฐาน + รับจ้างผู้เล่นอื่นยกเว้นเกณฑ์ `Q4` + อาหารราคาถูกกันหิว), `C6` (ร้าน NPC, พ่อค้าเร่ & ตลาดมืด), `C7` (Port Export + คาราวานเปิดปล้น `24/7` เฉพาะส่วนที่ขนไหวสูงสุด `30–50%`), `C8` (Futures เบี้ยวสัญญายึดมัดจำคืนผู้ซื้อ + ติดป้ายเสียเครดิตชั่วคราว; ประกันภัยพิบัติ & คาราวานจ่ายชดเชยไม่เกิน `50–70%` ซื้อและจ่ายเบี้ยล่วงหน้า)
 - **Ownership:**
-  - `src/shared/`: Supply/Demand Integral Curves, Bulk Tax + `own_produced_credit` Rules, Upkeep Cost Calculator, Pawn Interest & Auction Rules
-  - `src/server/`: PostgreSQL ACID Ledger (Wallet, Orders, Pawn Contracts, Auction Bids, Futures) + Weekly Meta Telemetry, In-Memory Price Cache, 24h Billing Cron
-  - `src/client/`: Preact / HTML+CSS UI Overlay สำหรับ Market Board, Bulk Tax Preview, Pawn/Auction House, Shop Modals (ฟอนต์ไทยคมชัด)
-- **Blockers ที่ต้องเคาะ:** กฎกัน Alt-Account ที่เหลือใน `C4/C5/C8` (`Q4`), ขอบเขต `C5` ไม่ให้บอทฟาร์มเงิน, กติกา Caravan PvP (`C7`)
+  - `src/shared/`: Supply/Demand Integral Curves, Bulk Tax + `own_produced_credit` Rules, Anti-Alt Thresholds (`6h` age + `50` stamina/24h), Upkeep Cost Calculator, Pawn/Seizure (`-25%`) & Auction (`10%` fee) Rules, Insurance & Futures Validators
+  - `src/server/`: PostgreSQL ACID Ledger (Wallet, Orders, Roadside Stalls, Pawn Contracts, Seizure, Auction Bids, Futures, Insurance) + Weekly Meta Telemetry, In-Memory Price Cache, 24h Billing Cron
+  - `src/client/`: Preact / HTML+CSS UI Overlay สำหรับ Market Board, Roadside Stall & Town Flyer UI, Bulk Tax Preview, Pawn/Seizure/Auction House, Insurance/Futures Modals (ฟอนต์ไทยคมชัด)
+- **จุดที่เปิดไว้จูนตอนเทส:** จำนวนช่องและเวลาร่ายขโมยแผงหน้าฟาร์ม (`C2`), อัตราค่าปรับและลำดับยึดอัตโนมัติตอนออฟไลน์ (`C4`), ระยะเวลาติดป้ายเสียเครดิต Futures และอัตราเบี้ยประกัน (`C8`), โควตาป้ายเมืองรายวัน (`C5`)
 
 ---
 
 ## Domain D: Risk-Reward, Crime, Defense & Jail *(7 ระบบ: `D1–D7`)*
 - **เอกสารหลัก:** `docs/09-crime-defense-and-jail.md`, `docs/04-risk-social-world.md`, `docs/14-time-and-core-decisions.md`
-- **สถานะปัจจุบัน:** `D3` (Light PvP Knockback+Slow), `D5` (สายขาว/มืดจากการกระทำ) = `ชัดระดับแนวคิด` | **ค้าง:** `D1` (ขโมย Anytime ช้า — เคาะตัวเลขร่าย/เพดาน `25%` แล้ว เหลือนิยามเพดานและ `Q4`), `D2` (หมาสัญญาจ้าง/รั้ว/กับดัก), `D4` (ร่องรอย/ค่าหัว — `Q4`), `D6` (ขโมย NPC & ของร้อน), `D7` (ตำรวจ & ระบบคุก)
+- **สถานะปัจจุบัน:** `D3` (Light PvP Knockback+Slow), `D5` (สายขาว/มืดจากการกระทำ) = `ชัดระดับแนวคิด` | **ค้าง:** `D1` (ขโมย Anytime ช้า — ปิด `Q4` แล้วว่าเพดาน `25%` นับรวมต่อฟาร์มเหยื่อ, Shipping Bin & แผงหน้าฟาร์มแยกเพดาน, แอบตัดกิ่งโคลนได้, เหลือนิยามฐานเพดาน/จูนเวลาร่าย), `D2` (หมาสัญญาจ้าง/รั้ว/กับดัก — ฝน/พายุลดระยะตรวจจับ), `D4` (ร่องรอย/ค่าหัว — ปิด `Q4` หักค่าธรรมเนียมรางวัล `30–50%` + ห้ามเพื่อนสหกรณ์รับ + ตัวหลักยังติดคุกและจ่ายส่วนต่างเต็ม), `D6` (ขโมย NPC & ของร้อน), `D7` (ตำรวจ & ระบบคุก)
 - **Ownership:**
-  - `src/shared/`: Steal Channeling Config, Damage Cap & Post-Raid Shield Rules, Knockback/Slow Combat Constants, Stolen/Hot Tag & Bounty Rules
-  - `src/server/`: Colyseus AI (หมาเฝ้าแปลง, ตำรวจ Cone of Vision & Chase), Channeling Validation & Interrupt, Jail Timer & Prison Labor Sync
+  - `src/shared/`: Steal Channeling Config, Damage Cap (`25%`/victim farm) & Post-Raid Shield Rules, Knockback/Slow Combat Constants, Stolen/Hot Tag & Bounty Anti-Alt Rules
+  - `src/server/`: Colyseus AI (หมาเฝ้าแปลง, ตำรวจ Cone of Vision & Chase + Weather Penalty), Channeling Validation & Interrupt, Jail Timer & Prison Labor Sync
   - `src/client/`: Stealth Tint/Indicator, Channeling Progress Bar, Raid Toast Alerts, Cone of Vision ไฟฉายตำรวจ
   - `Art`: `Sneak`, `Channel_Interact`, `Hurt_Knockback`, Rope Trap, Guard Dog, Police Officer, Jail Cells
-- **เคาะแล้ว (รอทีมยืนยัน):** เวลาร่าย `20 วินาที`/Shipping Bin `45 วินาที`, เพดาน `25%`/ฟาร์ม/`24 ชม.จริง`, หมาใช้รัศมี/ตำรวจใช้ Cone of Vision, ของร้อนฟอก `60 นาที`, ติดคุกสูงสุด `15 นาที`, แหกคุก `5 รอบ`/ครั้ง
-- **Blockers ที่ต้องเคาะ:** อัตราค่าหัว, ราคาล้างค่าหัว/ประกันตัว, เพดานรายได้ขโมย NPC ต่อวัน, ระดับความหายากและ % ป้องกัน, กฎโกดัง NPC (`D6`), ผู้เล่นออฟไลน์กับการจับกุม, Prison Labor, เพดานต่อฟาร์ม/ต่อโจรเมื่อมีหลายไอดี (`Q4`) — ดู `docs/09` หัวข้อ 6
+- **เคาะแล้ว (รอทีมยืนยัน):** เวลาร่าย `20 วินาที`/Shipping Bin `45 วินาที`, เพดาน `25%`/ฟาร์มเหยื่อ/`24 ชม.จริง` นับรวมทุกไอดี (Shipping Bin & แผงหน้าฟาร์มแยกเพดาน), หมาใช้รัศมี/ตำรวจใช้ Cone of Vision (ฝน/พายุลดระยะ), รางวัลค่าหัวหักค่าธรรมเนียม `30–50%` + ห้ามสหกรณ์รับ, ของร้อนฟอก `60 นาที`, ติดคุกสูงสุด `15 นาที`, แหกคุก `5 รอบ`/ครั้ง
+- **Blockers ที่ต้องเคาะ:** อัตราค่าหัว, ราคาล้างค่าหัว/ประกันตัว, เพดานรายได้ขโมย NPC ต่อวัน, ระดับความหายากและ % ป้องกัน, กฎโกดัง NPC (`D6`), ผู้เล่นออฟไลน์กับการจับกุม, Prison Labor, นิยามฐานเพดาน `25%` — ดู `docs/09` หัวข้อ 6
 
 ---
 
@@ -82,7 +82,7 @@
   - `src/shared/`: Input Intent Payloads, Validation Helpers, Shared Tile/Map Constants
   - `src/server/`: Embedded Colyseus Room Lifecycle, Zone Teleport/Handshake (Town ↔ Farm District ↔ Wilds), Rate Limiter, Weekly Telemetry Views
   - `src/client/`: Phaser 3 Boot/Scene Pipeline, Camera Pixel-Perfect (`pixelArt: true`), Hotbar/HUD Preact Overlay, Mobile Fallback Controls
-- **Blockers ที่ต้องเคาะ:** เลือก Scope ของ **MVP Vertical Slice** แรก (`Q7`)
+- **สถานะ Blockers:** Scope ของ **MVP Vertical Slice (`Q7`)** และเงื่อนไขกัน Alt-Account (`Q4`) **ปิดครบแล้ว ✅** — พร้อมเดินหน้า Milestone 1+ หลังทีมรีวิวยืนยันมติ Domain A/B/C
 
 ---
 
@@ -93,7 +93,7 @@
   - `src/shared/`: Animal Types (Coop/Barn/Apiary vs Companion), Feed & Production Timers (`12–24h` feed trough!), Pet Bond & Cosmetic Slots
   - `src/server/`: Livestock Health/Hunger Job, Pet Follow/Emote State, Shelter Recovery Logic (`H6`)
   - `src/client/` & `Art`: Animal Sprites (`8x8`–`32x32 px`), Shoulder-Pet Layer (หนู/นก), Pet Hats/Collars
-- **Blockers ที่ต้องเคาะ:** ตอบ `Q5` ทั้ง 4 ข้อ — โดยเฉพาะการแยกบทบาทหมาคู่ใจ (`H5`) กับหมาเฝ้าแปลง (`D2`) และปศุสัตว์โดนยึด/ขโมยได้ไหม (`H3`)
+- **Blockers ที่ต้องเคาะ:** ตอบ `Q5` ข้อ 2–4 (ข้อ 1 เรื่องอาหาร/ความหิวปิดแล้ว ✅) — โดยเฉพาะการแยกบทบาทหมาคู่ใจ (`H5`) กับหมาเฝ้าแปลง (`D2`) และปศุสัตว์โดนยึด/ขโมยได้ไหม (`H3`)
 
 ---
 
