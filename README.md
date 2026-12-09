@@ -266,7 +266,7 @@ harvest-syndicate/
 │   ├── game-design/                # สเปกระบบเกม: 03, 04, 06, 08, 09, 10, 11, 15, 16, 17, 18
 │   ├── benchmarks/                 # เทียบเกมอ้างอิง: 02 Hay Day, 07 Stardew Valley
 │   ├── tech/                       # สถาปัตยกรรม: 12 Tech Stack & Art Pipeline, 19 Tech Foundation
-│   ├── references/                 # ไฟล์อ้างอิง: 22 AI Art Prompt Guide (ภาพ AI ใช้เป็น concept/mood เท่านั้น), 23 Gemini Asset Brief Pack (บรีฟ+ref ทีละชิ้น → วาดเอง + checklist)
+│   ├── references/                 # ไฟล์อ้างอิง: 22 AI Art Prompt Guide (ภาพ AI ใช้เป็น concept/mood เท่านั้น), 23 Gemini Asset Brief Pack (กติกาภาพที่ล็อกแล้ว + บรีฟ/ref ทีละชิ้น → วาดเอง + checklist)
 │   ├── assets/                     # ภาพใน README/Wiki: keyart-ai-concept.jpg (AI concept) + cover-concept.svg (pixel 16px จาก scripts/make-cover.py)
 │   ├── 05-art-controls-ui-spec.md  # สเปกภาพ/การควบคุม/UI (ทีม UX ดูแล)
 │   └── art-direction/index.html    # Art Direction Board: ตัวอย่างแนวภาพ 8 แบบให้ทีมโหวต (ทีม UX ดูแล)
