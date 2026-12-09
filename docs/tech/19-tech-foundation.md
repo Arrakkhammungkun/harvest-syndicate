@@ -47,7 +47,7 @@ src/
 6. ค่าบาลานซ์ → หัวข้อใหม่ใน `src/shared/balance-config.ts` **เฉพาะค่าที่ทีมเคาะแล้ว** พร้อมคอมเมนต์อ้างเอกสาร
 7. ตามกฎ `AGENTS.md`: อัปเดต Feature Map/README/Open Questions ใน PR เดียวกัน
 
-**ข้อห้ามข้ามโมดูล:** โมดูลไม่ import โมดูลอื่นตรงๆ ให้เรียกผ่านฟังก์ชันที่ export จาก `index.ts` ของโมดูลนั้น (จุดเชื่อมข้าม Domain ดูที่ [`13-domain-dependency-matrix.md`](13-domain-dependency-matrix.md))
+**ข้อห้ามข้ามโมดูล:** โมดูลไม่ import โมดูลอื่นตรงๆ ให้เรียกผ่านฟังก์ชันที่ export จาก `index.ts` ของโมดูลนั้น (จุดเชื่อมข้าม Domain ดูที่ [`13-domain-dependency-matrix.md`](../core/13-domain-dependency-matrix.md))
 
 ## 4. Protocol กลาง (สัญญาที่ FE ใช้)
 
@@ -56,10 +56,25 @@ src/
 - ชนิดข้อมูลทุกตัวนิยามด้วย Zod ใน `src/shared` ใช้ร่วมสองฝั่ง
 - **เดิน:** Client ส่งทิศทาง ไม่ส่งตำแหน่ง (ตอนนี้ `TownRoom` ยังเชื่อตำแหน่ง client — เป็นงานค้างข้อแรกด้านล่าง)
 
+## 4.1 โครงโฟลเดอร์ตามเฟส (จองที่ไว้ — สร้างเมื่อเฟสเริ่ม)
+
+แต่ละโฟลเดอร์มี README บอกว่าใส่อะไร/ตั้งชื่ออย่างไร เพื่อให้ทีมที่เข้ามาทีหลังวางไฟล์ตรงที่เดียวกัน
+
+| เฟส (ตาม README) | ที่วางงาน | README |
+| :--- | :--- | :--- |
+| **M1 Core Loop** | โมดูล `account`, `movement`, `farming`, `inventory` · Client `scenes/`, `net/`, `ui/`, `systems/` · แมปแรก + tileset + ตัวละคร | [`modules`](../../src/server/modules/README.md), [`client`](../../src/client/README.md), [`public/game`](../../public/game/README.md), [`art`](../../art/README.md) |
+| **M2 Economy & Land** | โมดูล `market`, `land` · สูตรใน `src/shared/formulas/` · `scripts/weekly-meta.sql` | [`shared`](../../src/shared/README.md), [`scripts`](../../scripts/README.md) |
+| **M3 Risk & Defense** | โมดูล `crime` | [`modules`](../../src/server/modules/README.md) |
+| **M4 Social/Pets/Forest** | โมดูล `livestock`, `gathering`, `town` · แมปภายในอาคารเพิ่ม | [`modules`](../../src/server/modules/README.md), [`public/game`](../../public/game/README.md) |
+
+- **ไฟล์ทดสอบ:** วางคู่กับโค้ดเป็น `*.test.ts` (เลือก Vitest ตอนเริ่ม M1)
+- **ภาพ:** ต้นฉบับ `.aseprite` ใน `art/` (Git LFS) → Export ไป `public/game/` ซึ่ง Vite เสิร์ฟที่ `/game/...`
+- **แมป:** อาคารแต่ละหลังเป็นแมป Tiled แยก ประตูเป็น object `type = door` (กติกาเต็มใน README ของ `public/game`)
+
 ## 5. งานโครงสร้างที่ค้าง (ไม่ขึ้นกับการเคาะฟีเจอร์)
 
 1. เดินแบบ server-authoritative + collision grid จาก Tiled `.tmj`
-2. Auth: บัญชี/session token ผูกกับ `playerId` ใน `MessageContext` (นโยบายกัน Alt-Account ขั้นสูง รอ `Q4`)
+2. Auth: บัญชี/session token ผูกกับ `playerId` ใน `MessageContext` (เกณฑ์กัน Alt-Account ตามมติ `Q4` อยู่ใน `BALANCE.antiAlt`)
 3. Rate limit ต่อ socket/บัญชี + จำกัดขนาด payload
 4. สคริปต์รายงาน Meta รายสัปดาห์ (`scripts/weekly-meta.sql`) จาก `economy_ledger`/`telemetry_events`
 5. ชุดทดสอบ service (Vitest) + CI รัน `typecheck` และ `verify-docs`
@@ -74,8 +89,8 @@ src/
 | Domain/โมดูล | แนวทางทาง tech | ติดอะไรอยู่ |
 | :--- | :--- | :--- |
 | `B` farming/inventory | พืชโตแบบ lazy จาก `planted_at`; ความสดคำนวณจาก `harvested_at` (24–48 ชม.จริง, `15`); ของใน Backpack/Silo/Barn ปลอดขโมย | `Q7` เคาะ MVP แล้ว — ตัวเลขพืชต่อชนิดยังไม่มี |
-| `C1` market | Integral Slippage ในแคช RAM + แถวตลาดล็อก `FOR UPDATE` + ledger ใน Tx เดียว (สูตรตาม `17`); Shipping Bin ตัดรอบ 24 ชม.จริงหักค่าสะดวก `10%` | สูตรเคาะแล้วใน `17`; นโยบายกัน Alt (`Q4`) ส่วนจำนำ/ประมูล |
-| `D1/D3` theft | ร่ายแบบช้า (`20 วินาที`/ต้น, `45 วินาที` Shipping Bin, `09`) เก็บ channel ใน RAM, ตรวจระยะจากตำแหน่ง server, Damage Cap `25%`/24 ชม.จริง นับจากตารางเหตุการณ์ขโมย, Shield `4–6 ชม.` | **นิยามฐานเพดาน 25% ยังไม่เคาะ (`Q2`)** — ควรทำเป็นฟังก์ชันเดียวใน `src/shared` |
+| `C1` market | Integral Slippage ในแคช RAM + แถวตลาดล็อก `FOR UPDATE` + ledger ใน Tx เดียว (สูตรตาม `17`); Shipping Bin ตัดรอบทุก `6 ชม.จริง` (`BALANCE.shippingBinCutoffHours`) หักค่าสะดวก `10%` | สูตรเคาะแล้วใน `17`; `Q4` ปิดแล้ว (ค่าใน `BALANCE.antiAlt`, `seizureAndAuction`) |
+| `D1/D3` theft | ร่ายแบบช้า (`20 วินาที`/ต้น, `45 วินาที` Shipping Bin, `09`) เก็บ channel ใน RAM, ตรวจระยะจากตำแหน่ง server, Damage Cap `25%`/24 ชม.จริง **นับรวมต่อฟาร์มเหยื่อ** (ไม่นับ Shipping Bin/แผงหน้าฟาร์ม) นับจากตารางเหตุการณ์ขโมย, Shield `4–6 ชม.` (ค่าใน `BALANCE.theft`) | เหลือ **นิยามฐาน "ผลผลิตที่โตแล้ว" และจุดเริ่มหน้าต่าง 24 ชม. (`Q2`)** — ควรทำเป็นฟังก์ชันเดียวใน `src/shared` |
 | `H` livestock | ตามกฎเดียวกับ farming (lazy จากเวลา) | `Q5` ยังไม่เคาะ |
 | `E4/H7` ตกแต่ง/ม้า | ตาราง `placed_items` + เพดานช่อง | `Q10`, นอก MVP |
-| ที่ดิน/ห้องฟาร์ม | ผูก `roomId` กับ `districtId` เพื่อขยาย Elastic Districts ภายหลัง | `Q3` |
+| ที่ดิน/ห้องฟาร์ม | ผูก `roomId` กับ `districtId` เพื่อขยาย Elastic Districts; ย้ายแปลงคนไม่ออนไลน์เข้า Archive หลัง `BALANCE.inactiveArchiveDays` | `Q3` ปิดแล้ว (ดู `docs/game-design/15`) |
