@@ -33,6 +33,7 @@
 | B4 | คลัง Silo/Barn (สถานะสด-เน่า), กระเป๋า Backpack & กระเช้าขายของ (Shipping Bin) | `ชัดระดับแนวคิด` | แยก Silo/Barn + สถานะสด 24–48 ชม. (คนคัดแยกเอง); บ้าน/ตัวปลอดภัย แต่ขโมยกระเช้าหน้าบ้านได้ ([`15-storage-backpack-and-map-layout.md`](15-storage-backpack-and-map-layout.md)) |
 | B5 | ระบบทำอาหาร & แปรรูป (Cooking & Processing) | `ยังไม่จบ` | ใช้แก้ราคาผักตก, บัฟสเตตัส, กินเพิ่ม Stamina, ขายทำกำไรส่วนต่าง |
 | B6 | การซื้อที่ดินเพิ่ม / ทำเลทอง / ประมูลที่ดิน & แผนที่ยืดหยุ่น (Elastic Districts) | `ชัดระดับแนวคิด` | รองรับคนเพิ่ม-ลด-รีเซ็ตด้วย Elastic Districts; เหลือทีมช่วยเคาะกติกาโซนความเสี่ยง (Q3) ([`15`](15-storage-backpack-and-map-layout.md)) |
+| B7 | ระบบคราฟของ & เครื่องมือสนาม (Field Crafting — รั้ว, กับดัก, เหยื่อ, เครื่องแปรรูป) | `ยังไม่จบ` | ใช้ไม้/หิน/แร่/เส้นใยคราฟของสนาม; รอสรุปขอบเขตสปริงเกอร์กับ Bottleneck และร้านช่าง (`16`) |
 
 ---
 
@@ -98,6 +99,7 @@
 | G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | `ชัดระดับแนวคิด` | Colyseus (20 Hz) + PostgreSQL + Redis + Persistent 24/7 No Menu-Pause ([`12`](12-tech-stack-and-art-pipeline.md), [`14`](14-time-and-core-decisions.md)) |
 | G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | `ชัดระดับแนวคิด` | อิงตาม [`05-art-controls-ui-spec.md`](05-art-controls-ui-spec.md) & [`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md) (Phaser 3 + Hybrid UI) |
 | G3 | Farm Edit Mode / ค้นหาไอเทม / Scenic Mode / ยืนยันธุรกรรมสำคัญ | `เสนอเพิ่ม` | QoL จาก Hay Day ที่ช่วยยกระดับประสบการณ์ผู้เล่น |
+| G4 | ระบบ Action ตัวละคร, เครื่องมือ & ท่าทาง (Tool Actions, Stamina & Animation States) | `ชัดระดับแนวคิด` | ขุดดิน, รดน้ำ, ตัดหญ้า, ตัดต้นไม้, ขุดหิน, ตกปลา, ย่อง, ร่ายขโมย, หวดไล่ ([`16-character-actions-and-crafting.md`](16-character-actions-and-crafting.md)) |
 
 ---
 

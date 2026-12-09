@@ -19,15 +19,15 @@
 
 ## สรุปสถานะฟีเจอร์ทั้งหมด (Feature Status Overview)
 
-ปัจจุบันแตกฟีเจอร์ไว้ทั้งหมด **53 ระบบย่อย** ใน **9 Domains (A–I)** *(ดูรายละเอียดเพิ่มที่ [`docs/00-feature-map.md`](docs/00-feature-map.md))*
+ปัจจุบันแตกฟีเจอร์ไว้ทั้งหมด **55 ระบบย่อย** ใน **9 Domains (A–I)** *(ดูรายละเอียดเพิ่มที่ [`docs/00-feature-map.md`](docs/00-feature-map.md))*
 
 | สถานะ | จำนวน | ความหมาย |
 | :--- | :---: | :--- |
-| 🟢 `ชัดระดับแนวคิด` | **17** | เห็นภาพตรงกันแล้ว รอแตกเป็น Spec/ตัวเลข |
+| 🟢 `ชัดระดับแนวคิด` | **18** | เห็นภาพตรงกันแล้ว รอแตกเป็น Spec/ตัวเลข |
 | 🟡 `ต้องทำสูตร` | **3** | แนวคิดชัด แต่ต้องออกแบบสมการ/Config ให้สมดุล |
 | 🔵 `เสนอเพิ่ม` | **9** | ไอเดียที่ได้จากการวิเคราะห์ Hay Day / Stardew Valley ([`02`](docs/02-hayday-benchmark.md), [`07`](docs/07-stardew-benchmark.md)) |
 | 🟠 `ยังไม่กลม` | **2** | มีความขัดแย้งหรือยังไม่เชื่อมกับระบบอื่นอย่างลงตัว |
-| 🔴 `ยังไม่จบ` | **22** | ยังขาดรายละเอียด Gameplay หลัก หรือยังไม่ได้ตัดสินใจกติกา |
+| 🔴 `ยังไม่จบ` | **23** | ยังขาดรายละเอียด Gameplay หลัก หรือยังไม่ได้ตัดสินใจกติกา |
 
 ---
 
@@ -51,6 +51,7 @@
 | B4 | คลัง Silo/Barn (สถานะสด-เน่า), กระเป๋า Backpack & กระเช้าขายของ (Shipping Bin) | 🟢 `ชัดระดับแนวคิด` | แยก Silo/Barn + สถานะสด 24–48 ชม. (คนคัดแยกเอง); บ้าน/ตัวปลอดภัย แต่ขโมยกระเช้าหน้าบ้านได้ |
 | B5 | ระบบทำอาหาร & แปรรูป (Cooking & Processing) | 🔴 `ยังไม่จบ` | ใช้แก้ราคาผักตก, บัฟสเตตัส, ฟื้น Stamina, ขายทำกำไรส่วนต่าง |
 | B6 | การซื้อที่ดินเพิ่ม / ทำเลทอง / ประมูลที่ดิน & แผนที่ยืดหยุ่น (Elastic Districts) | 🟢 `ชัดระดับแนวคิด` | รองรับคนเพิ่ม-ลด-รีเซ็ตด้วย Elastic Districts; เหลือทีมช่วยเคาะกติกาโซนความเสี่ยง (Q3) |
+| B7 | ระบบคราฟของ & เครื่องมือสนาม (Field Crafting — รั้ว, กับดัก, เหยื่อ, เครื่องแปรรูป) | 🔴 `ยังไม่จบ` | ใช้ไม้/หิน/แร่/เส้นใยคราฟของสนาม; รอสรุปขอบเขตสปริงเกอร์กับ Bottleneck และร้านช่าง |
 
 ### Domain C: Dynamic Economy, Shops, Tax & Pawn *(หัวใจ Endgame — [`03-economy-tax-pawn.md`](docs/03-economy-tax-pawn.md), [`10-town-shops-and-events.md`](docs/10-town-shops-and-events.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
@@ -101,6 +102,7 @@
 | G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | 🟢 `ชัดระดับแนวคิด` | Colyseus (20 Hz) + PostgreSQL + Redis + Persistent 24/7 No Menu-Pause |
 | G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | 🟢 `ชัดระดับแนวคิด` | Phaser 3 Pixel-Perfect + Modular Sprites + Hybrid Thai UI Overlay |
 | G3 | Farm Edit Mode / ค้นหาไอเทม / Scenic Mode / ยืนยันธุรกรรมสำคัญ | 🔵 `เสนอเพิ่ม` | QoL จาก Hay Day ช่วยให้จัดการฟาร์มและลดการกดพลาด |
+| G4 | ระบบ Action ตัวละคร, เครื่องมือ & ท่าทาง (Tool Actions, Stamina & Animation States) | 🟢 `ชัดระดับแนวคิด` | ขุดดิน, รดน้ำ, ตัดหญ้า, ตัดต้นไม้, ขุดหิน, ตกปลา, ย่อง, ร่ายขโมย, หวดไล่ |
 
 ### Domain H: Productive Livestock & Companion Pets *(สัตว์เลี้ยงทางการผลิต & สัตว์เลี้ยงคู่ใจ — [`06-livestock-and-pets.md`](docs/06-livestock-and-pets.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
@@ -149,7 +151,8 @@ harvest-syndicate/
 │   ├── 12-tech-stack-and-art-pipeline.md # สเปก Web Browser 2D (Phaser 3 + Colyseus + Postgres) & Asset Pipeline
 │   ├── 13-domain-dependency-matrix.md    # แผนผังผลกระทบข้ามระบบเวลาเคาะ Domain & Pre-Lock Checklist
 │   ├── 14-time-and-core-decisions.md     # Decision Record: เวลา 30-45 นาที/วัน, บิล 24 ชม., ขโมยช้า Anytime
-│   └── 15-storage-backpack-and-map-layout.md # สเปก Silo/Barn (สด-เน่า), Backpack, Shipping Bin & แผนที่ยืดหยุ่น
+│   ├── 15-storage-backpack-and-map-layout.md # สเปก Silo/Barn (สด-เน่า), Backpack, Shipping Bin & แผนที่ยืดหยุ่น
+│   └── 16-character-actions-and-crafting.md  # ตาราง Action ตัวละคร, Tool Tiers, Animation States & ระบบคราฟของ
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ
