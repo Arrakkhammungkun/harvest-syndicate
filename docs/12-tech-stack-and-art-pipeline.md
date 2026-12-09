@@ -13,7 +13,7 @@
 | **Monorepo** | `pnpm workspaces` + TypeScript | จัดการ `packages/shared/`, `client/`, และ `server/` ใน Repo เดียว |
 | **Game Engine (2D Client)** | **Phaser 3** + Vite | Render โลก 2D Pixel Art (WebGL), โหลด Tiled JSON (`.tmj`), Camera Follow/Zoom, Y-Sorting, Day/Night Tint & Point Lights, Animation, Audio |
 | **UI Overlay (HUD & Menus)** | **React (หรือ Preact) + Tailwind CSS** | วาดหน้าต่างข้อมูลหนักๆ ทับบน Canvas (ตลาดผันผวน, กราฟราคา, ตารางภาษี/จำนำ, ลานประมูล, สัญญาจ้าง, แชท) เพื่อให้อ่าน **ภาษาไทยคมชัด** ไม่ตกสระ |
-| **Real-Time Multiplayer** | **Colyseus** (Node.js / TypeScript) | Authoritative Room Server (แยกโซน Town / Farm District / Forest / Ruins), State Sync + Delta Compression, Rate Limiting, Reconnect |
+| **Real-Time Multiplayer** | **Colyseus** (Node.js / TypeScript) | Authoritative Room Server (แยกโซน Shared Town Hub / Elastic Farm Districts / Prime Plots / Forest / Ruins — ดู [`15`](15-storage-backpack-and-map-layout.md)), State Sync + Delta Compression, Rate Limiting, Reconnect |
 | **Shared Logic (`packages/shared`)** | TypeScript + **Zod** | Item/Crop/Pet/Fish Definitions, สูตรตลาดผันผวน + Bulk Tax, เวลา/ฤดูของโลก, Validation Schemas ใช้ร่วมทั้งหน้าบ้าน-หลังบ้าน |
 | **Primary Database** | **PostgreSQL** (+ Drizzle หรือ Prisma ORM) | เก็บข้อมูลถาวรแบบ ACID Transaction: บัญชี, เงิน, ที่ดิน, คลัง Silo/Barn (พร้อม Timestamp เน่าเสีย), ปศุสัตว์, สัตว์เลี้ยง, จำนำ/ประมูล, สัญญา, Living Records |
 | **Fast State & Cache** | **Redis** | แคชราคาตลาด Real-time, World Clock & Season State, Auction Bid Locks, Pub/Sub สื่อสารข้าม Room |
