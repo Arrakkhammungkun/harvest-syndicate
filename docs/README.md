@@ -7,11 +7,11 @@
 | :--- | :--- | :--- |
 | **`core/`** | | **ภาพรวม & การตัดสินใจ — อ่านก่อน** |
 | 00 | [`00-feature-map.md`](core/00-feature-map.md) | แตกฟีเจอร์ทั้งหมด Domain A–I พร้อมสถานะ (ต้องตรงกับ README) |
-| 01 | [`01-open-questions.md`](core/01-open-questions.md) | คำถามที่ทีมต้องเคาะ Q1–Q11 + Impact Guide |
+| 01 | [`01-open-questions.md`](core/01-open-questions.md) | คำถามที่ทีมต้องเคาะ Q1–Q12 + Impact Guide |
 | 13 | [`13-domain-dependency-matrix.md`](core/13-domain-dependency-matrix.md) | ผลกระทบข้ามระบบเวลาเคาะ Domain |
 | 14 | [`14-time-and-core-decisions.md`](core/14-time-and-core-decisions.md) | Decision Record: เวลาเซิร์ฟเวอร์, บิล 24 ชม., ขโมยช้า |
 | 20 | [`20-design-review-2026-12.md`](core/20-design-review-2026-12.md) | Design Review 2026-12: เกมกลมหรือยัง, จุดเบื่อ, Endgame + 8 ข้อที่ต้องเคาะเพิ่ม |
-| 21 | [`21-build-matrix.md`](core/21-build-matrix.md) | Build Matrix: ฟีเจอร์ × 19 สิ่งที่ต้องสร้าง, ของใช้ร่วม, ลำดับสร้าง (Audit M1 แล้ว) |
+| 21 | [`21-build-matrix.md`](core/21-build-matrix.md) | Build Matrix: ฟีเจอร์ × 19 สิ่งที่ต้องสร้าง, ของใช้ร่วม, ลำดับสร้าง (Audit M1 + มติ 7 ข้อ) |
 | **`game-design/`** | | **สเปกระบบเกม** |
 | 03 | [`03-economy-tax-pawn.md`](game-design/03-economy-tax-pawn.md) | เศรษฐกิจ ภาษี จำนำ ยึดทรัพย์ |
 | 04 | [`04-risk-social-world.md`](game-design/04-risk-social-world.md) | สายขาว/มืด, สัตว์เลี้ยง, ป่า, สังคมเมือง |
