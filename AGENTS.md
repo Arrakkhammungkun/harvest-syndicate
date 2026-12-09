@@ -43,3 +43,11 @@
 5. **โครงสร้างโค้ด (เมื่อเริ่มเขียนโค้ดจริงใน Milestone 1+):**
    - สูตรคำนวณตลาด, ภาษี, เวลาโลก, และ Data Schemas ต้องอยู่ที่ `src/shared/` เท่านั้น ห้ามก๊อปปี้สูตรแยก Client/Server
    - ระบบเงิน/คลัง/ที่ดิน/ประมูล ต้องใช้ PostgreSQL Transaction เสมอ และบันทึก `telemetry_events` เพื่อใช้สรุป Meta รายสัปดาห์
+
+---
+
+## 4. กติกา Git & Pull Request (PR-Only สำหรับทีมและ AI)
+
+1. **ห้าม Push ตรงเข้า `main`:** การแก้ไขทั้งหมดจากผู้ร่วมทีม, ผู้พัฒนาภายนอก, หรือสิ่งที่ยังไม่ได้รับการยืนยันจากเจ้าของ Repo **ต้องแตก Branch แยกแล้วเปิด Pull Request (PR) เข้ามาให้ Review เท่านั้น** (ดู [`CONTRIBUTING.md`](CONTRIBUTING.md))
+2. **ห้าม AI กด Merge หรือ Force-Push เอง:** AI Agent ทุกตัวห้ามสั่ง `git push origin main` จากผู้ร่วมพัฒนาอื่น และห้ามแก้ประวัติ Git (`--force`)
+3. **ทุก PR ต้องระบุผลกระทบ & ผ่าน Check:** กรอก [`.github/pull_request_template.md`](.github/pull_request_template.md) พร้อมระบุ Domain ที่กระทบ และรัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ให้ผ่านก่อนเปิด PR เสมอ

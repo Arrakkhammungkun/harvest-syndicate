@@ -1,0 +1,40 @@
+# Contributing to Harvest Syndicate (กติกาการร่วมพัฒนา & Pull Request)
+
+ขอบคุณที่เข้ามาช่วยพัฒนา **Harvest Syndicate** ครับ เพื่อให้เกมที่มี **55 ระบบย่อย** และเศรษฐกิจเชื่อมโยงกันไม่พังระหว่างทำร่วมกันหลายทีม/หลาย AI กรุณาทำตามกติกาด้านล่างนี้ทุกครั้ง:
+
+---
+
+## 1. กฎเหล็ก: ห้าม Push ตรงเข้า `main` — ต้องเปิด Pull Request (PR) เสมอ
+
+- **ทุกงานที่ไม่ได้ทำโดยเจ้าของ Repo หลัก (รวมถึงสมาชิกทีม, ผู้ร่วมพัฒนาภายนอก, และ AI Agent ทุกตัว)** **ห้าม Push ตรงเข้า Branch `main` หรือกด Merge เองเด็ดขาด**
+- ต้อง **Fork หรือแตก Branch ใหม่** จาก `main` แล้วเปิด **Pull Request (PR)** เข้ามาให้เจ้าของโปรเจกต์ตรวจสอบผลกระทบข้ามระบบและกด Merge เท่านั้น
+- หากเป็น **ประเด็นที่ยังเป็นสถานะ `ยังไม่จบ` / `ยังไม่กลม` / `Q2–Q9`** แนะนำให้เปิด **GitHub Issue (`Feature RFC`)** คุยทิศทางก่อนเริ่มเขียนโค้ดจริง
+
+---
+
+## 2. ขั้นตอนการสร้าง PR
+
+1. **อัปเดตและแยก Branch ตามประเภทงาน:**
+   - `docs/<topic>` — เสนอ/อัปเดตสเปกใน `docs/` หรือเคาะ Open Questions
+   - `feat/<domain-topic>` — พัฒนาฟีเจอร์ใหม่ (เช่น `feat/domain-b-farming`)
+   - `balance/<topic>` — ปรับจูนตัวเลข Meta ประจำสัปดาห์ใน `src/shared/balance-config.ts`
+   - `fix/<topic>` — แก้บั๊ก
+2. **ตรวจผลกระทบข้าม Domain ก่อนแก้ (สำคัญมาก):**
+   - อ่าน [`AGENTS.md`](AGENTS.md) และ [`docs/13-domain-dependency-matrix.md`](docs/13-domain-dependency-matrix.md)
+   - ใช้ Workspace Skills ใน `.agents/skills/` (`domain-structure-analyzer`, `domain-lock-impact`, `balance-and-exploit-check`)
+   - ระบุใน PR ให้ชัดเจนว่า **กระทบ Domain ไหนบ้าง** และ **กันช่องโหว่ Alt-Account (`Q4`) ยังไง**
+3. **ตรวจความตรงกันของเอกสาร:**
+   - หากเพิ่ม/แก้ฟีเจอร์หรือสถานะใน `docs/00-feature-map.md` ต้องอัปเดต `README.md` ให้ตรงกัน (Skill `spec-and-feature-sync`)
+   - รันคำสั่งตรวจสอบก่อน Push เสมอ:
+     ```bash
+     python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py
+     ```
+4. **Push Branch แล้วเปิด PR เข้า `main`:**
+   - กรอกรายละเอียดให้ครบตาม [`.github/pull_request_template.md`](.github/pull_request_template.md) และรอ Review ก่อน Merge
+
+---
+
+## 3. กฎสำหรับไฟล์ Art / Binary & AI Agents
+
+- **ไฟล์ภาพ/เสียง (`.aseprite`, `.png`, `.ogg`):** ต้องเก็บผ่าน **Git LFS** (ดู `.gitattributes`) ห้าม Commit ไฟล์ดิบขนาดใหญ่โดยไม่ผ่าน LFS
+- **AI Agents:** AI ที่ช่วยทำงานในเครื่องของผู้ร่วมทีมต้องทำตามกติกาใน [`AGENTS.md`](AGENTS.md) อย่างเคร่งครัด — ห้าม Push เข้า `main` เอง และห้ามปรับตัวเลข/ล็อกกติกาที่ยัง `ยังไม่จบ` โดยไม่ระบุในคำอธิบาย PR

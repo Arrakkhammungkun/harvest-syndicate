@@ -1,15 +1,22 @@
 ## สรุปการเปลี่ยนแปลง
 - 
 
-## อ้างอิง Issue / RFC
-- Closes #
+## Domain ที่เกี่ยวข้อง & อ้างอิง Issue / RFC
+- Domain: `A / B / C / D / E / F / G / H / I`
+- Related Issue / RFC: #
 
 ## ประเภทของการเปลี่ยนแปลง
-- [ ] แก้ไข/เพิ่มเติม GDD (`docs/`)
-- [ ] ปรับสมดุล/สูตรคำนวณ
-- [ ] ฟีเจอร์ฝั่ง Server / Shared / Client
-- [ ] โครงสร้าง Repo / Tooling
+- [ ] แก้ไข/เพิ่มเติม GDD หรือเคาะ Open Question (`docs/`)
+- [ ] ปรับสมดุล/ตัวเลข Meta ประจำสัปดาห์ (`src/shared/balance-config.ts`)
+- [ ] ฟีเจอร์ฝั่ง `src/shared` / `src/server` / `src/client`
+- [ ] งาน Art / Tiled Map (`.aseprite`, `.tmj`) หรือ Tooling
 
-## Checklist
-- [ ] ตรวจสอบผลกระทบต่อระบบเศรษฐกิจ/ภาษี/PvP แล้ว
-- [ ] อัปเดต `docs/00-feature-map.md` หรือ `docs/01-open-questions.md` แล้ว (ถ้าเกี่ยวข้อง)
+## ผลกระทบข้าม Domain (`docs/13-domain-dependency-matrix.md`)
+- ระบบอื่นที่โดนกระทบตาม:
+- ความเสี่ยงช่องโหว่ / Alt-Account (`Q4`) ที่เช็กแล้ว:
+
+## Checklist ก่อนส่ง Review
+- [ ] ไม่ได้ Push ตรงเข้า `main` (แตก Branch ตาม `CONTRIBUTING.md`)
+- [ ] เช็กผลกระทบข้าม Domain (`domain-lock-impact`) และสมดุล (`balance-and-exploit-check`) แล้ว
+- [ ] อัปเดต `docs/00-feature-map.md`, `docs/01-open-questions.md`, และ `README.md` ให้ตรงกันแล้ว (ถ้าเกี่ยวข้อง)
+- [ ] รัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ผ่าน `OK` แล้ว

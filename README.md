@@ -133,6 +133,7 @@ harvest-syndicate/
 ├── .gitignore
 ├── .gitattributes                  # ตั้งค่า Git LFS สำหรับไฟล์ Binary/Assets
 ├── AGENTS.md                       # กฎกลางสำหรับ AI ทุกตัวและทีมงาน (Core Guardrails + Impact Rules)
+├── CONTRIBUTING.md                 # กติกา PR-Only Workflow (ห้าม Push ตรง main — ต้องเปิด PR เข้ามา Review)
 ├── README.md
 ├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
 ├── docs/
@@ -174,7 +175,7 @@ harvest-syndicate/
 3. ก่อนเคาะหรือแก้ Domain ใด ให้เช็กผลกระทบข้ามระบบที่ [`docs/13-domain-dependency-matrix.md`](docs/13-domain-dependency-matrix.md) (หรือใช้ Skill `domain-lock-impact`)
 4. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/07-stardew-benchmark.md)
 5. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/01-open-questions.md`](docs/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
-6. แยก Branch ตามระบบเวลาสร้าง Spec หรือโค้ด เช่น `docs/time-sync`, `feat/dynamic-market`, `feat/tax-pawn` และรัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ก่อน Push
+6. **ห้าม Push ตรงเข้า `main`:** แยก Branch ตามระบบ เช่น `docs/time-sync`, `feat/dynamic-market`, `balance/week-1` รัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ให้ผ่าน แล้วเปิด **Pull Request (PR)** เข้ามาให้ Review (ดู [`CONTRIBUTING.md`](CONTRIBUTING.md))
 
 ---
 
