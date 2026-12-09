@@ -19,19 +19,19 @@
 
 ## สรุปสถานะฟีเจอร์ทั้งหมด (Feature Status Overview)
 
-ปัจจุบันแตกฟีเจอร์ไว้ทั้งหมด **37 ระบบย่อย** ใน **8 Domains (A–H)** *(ดูรายละเอียดเพิ่มที่ [`docs/00-feature-map.md`](docs/00-feature-map.md))*
+ปัจจุบันแตกฟีเจอร์ไว้ทั้งหมด **42 ระบบย่อย** ใน **9 Domains (A–I)** *(ดูรายละเอียดเพิ่มที่ [`docs/00-feature-map.md`](docs/00-feature-map.md))*
 
 | สถานะ | จำนวน | ความหมาย |
 | :--- | :---: | :--- |
-| 🟢 `ชัดระดับแนวคิด` | **11** | เห็นภาพตรงกันแล้ว รอแตกเป็น Spec/ตัวเลข |
+| 🟢 `ชัดระดับแนวคิด` | **12** | เห็นภาพตรงกันแล้ว รอแตกเป็น Spec/ตัวเลข |
 | 🟡 `ต้องทำสูตร` | **3** | แนวคิดชัด แต่ต้องออกแบบสมการ/Config ให้สมดุล |
-| 🔵 `เสนอเพิ่ม` | **4** | ไอเดียที่ได้จากการวิเคราะห์ Hay Day ([`02-hayday-benchmark.md`](docs/02-hayday-benchmark.md)) |
+| 🔵 `เสนอเพิ่ม` | **7** | ไอเดียที่ได้จากการวิเคราะห์ Hay Day / Stardew Valley ([`02`](docs/02-hayday-benchmark.md), [`07`](docs/07-stardew-benchmark.md)) |
 | 🟠 `ยังไม่กลม` | **3** | มีความขัดแย้งหรือยังไม่เชื่อมกับระบบอื่นอย่างลงตัว |
-| 🔴 `ยังไม่จบ` | **16** | ยังขาดรายละเอียด Gameplay หลัก หรือยังไม่ได้ตัดสินใจกติกา |
+| 🔴 `ยังไม่จบ` | **17** | ยังขาดรายละเอียด Gameplay หลัก หรือยังไม่ได้ตัดสินใจกติกา |
 
 ---
 
-## Domain Features Breakdown (ครบทุก Domain A–H)
+## Domain Features Breakdown (ครบทุก Domain A–I)
 
 ### Domain A: Core World, Time & Seasons *(ฐานของทุกระบบ)*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
@@ -102,6 +102,15 @@
 | H5 | ความสามารถเฉพาะสายพันธุ์สัตว์เลี้ยง (Dog, Cat, Rat, Bird Traits) | 🔴 `ยังไม่จบ` | เลือกระหว่าง Cozy ล้วน หรือมี Light Utility (เตือนภัย/กันหนู/หาของ/สอดแนม) |
 | H6 | การได้มา, คัดสายพันธุ์แรร์ & กติกาคุ้มครองสัตว์เลี้ยงคู่ใจ | 🟠 `ยังไม่กลม` | ร้านสัตว์เลี้ยง/ผสมพันธุ์/จับจากป่า และแยกกฎห้ามฆ่า/ขโมยสัตว์เลี้ยงคู่ใจ |
 
+### Domain I: Fishing, Foraging & Resource Gathering *(ตกปลา, หาของป่า & ร่อนแร่ — [`08-fishing-and-foraging.md`](docs/08-fishing-and-foraging.md))*
+| ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
+| :--- | :--- | :--- | :--- |
+| I1 | ระบบตกปลา (มินิเกม + เหยื่อ/ทุ่น + ปลาตามฤดู/เวลา/อากาศ) | 🟢 `ชัดระดับแนวคิด` | คันเบ็ด, Challenge Bait, Sonar Bobber และเวลาไม่หยุดขณะตกปลา |
+| I2 | ลอบดักปลา, ร่อนแร่ริมน้ำ & บ่อเลี้ยงปลา (Crab Pot, Panning & Fish Pond) | 🔵 `เสนอเพิ่ม` | จาก Stardew 1.6: ลอบดักไม่กิน Stamina, ร่อนแร่ในแม่น้ำ, บ่อเลี้ยงปลาแรร์ |
+| I3 | ระบบหาของป่ารายวัน & สภาพอากาศพิเศษ (Casual Foraging, Mushroom Log & Green Rain) | 🔵 `เสนอเพิ่ม` | เก็บของป่ารอบเมืองหาทุน + วันฝนเขียวกระตุ้นคนลุยทั้งเซิร์ฟ |
+| I4 | การถนอมอาหารทะเล & ของป่า (Fish Smoker & Dehydrator) | 🔵 `เสนอเพิ่ม` | รมควันปลา/อบแห้งของป่าเพื่อเพิ่มมูลค่าและยืดอายุกันเน่าเสีย (`B4`) |
+| I5 | โซนน้ำ & ป่าแยกตามความเสี่ยง + Tent Kit (Safe River vs Deep Forest Risk) | 🔴 `ยังไม่จบ` | สรุปกติกาขโมยลอบดัก, ปล้นจุดตกปลาป่าลึก และความเสี่ยงกางเต็นท์นอน |
+
 ---
 
 ## โครงสร้าง Repository
@@ -112,13 +121,15 @@ harvest-syndicate/
 ├── .gitattributes                  # ตั้งค่า Git LFS สำหรับไฟล์ Binary/Assets
 ├── README.md
 ├── docs/
-│   ├── 00-feature-map.md           # แตก Feature ทั้งหมด (Domain A–H) พร้อมสถานะ
+│   ├── 00-feature-map.md           # แตก Feature ทั้งหมด (Domain A–I) พร้อมสถานะ
 │   ├── 01-open-questions.md        # 7 จุดที่ยังไม่จบ / ยังไม่กลม สำหรับให้ทีมช่วยวิเคราะห์
 │   ├── 02-hayday-benchmark.md      # วิเคราะห์เทียบ Hay Day (หยิบ / ดัดแปลง / ตัด)
 │   ├── 03-economy-tax-pawn.md      # กลไกตลาดผันผวน ภาษี จำนำ ยึดทรัพย์ ประมูล
 │   ├── 04-risk-social-world.md     # สายขาว/มืด Status ทำอาหาร ป่า และเมือง
 │   ├── 05-art-controls-ui-spec.md  # ทิศทางการเดิน งานภาพ 2D Pixel Art และ UI แบบ Stardew Valley
-│   └── 06-livestock-and-pets.md    # แยกระบบสัตว์เลี้ยงทางการผลิต vs สัตว์เลี้ยงคู่ใจ (หมา/แมว/หนู/นก)
+│   ├── 06-livestock-and-pets.md    # แยกระบบสัตว์เลี้ยงทางการผลิต vs สัตว์เลี้ยงคู่ใจ (หมา/แมว/หนู/นก)
+│   ├── 07-stardew-benchmark.md     # วิเคราะห์เทียบ Stardew Valley 1.6 (หยิบ / ดัดแปลง / ตัด)
+│   └── 08-fishing-and-foraging.md  # ระบบตกปลา, ลอบดัก, ร่อนแร่, หาของป่ารายวัน และความเสี่ยงโซนน้ำ/ป่า
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ
@@ -134,7 +145,7 @@ harvest-syndicate/
 ## วิธีเริ่มต้นทำงานร่วมกันในทีม
 
 1. อ่านภาพรวมระบบทั้งหมดที่ [`docs/00-feature-map.md`](docs/00-feature-map.md)
-2. ดูข้อมูลเทียบอ้างอิงจาก Hay Day ที่ [`docs/02-hayday-benchmark.md`](docs/02-hayday-benchmark.md)
+2. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/07-stardew-benchmark.md)
 3. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/01-open-questions.md`](docs/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
 4. แยก Branch ตามระบบเวลาสร้าง Spec หรือโค้ด เช่น `docs/time-sync`, `feat/dynamic-market`, `feat/tax-pawn`
 
