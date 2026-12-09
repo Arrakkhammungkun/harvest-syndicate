@@ -198,6 +198,20 @@ harvest-syndicate/
 ├── drizzle.config.ts / vite.config.ts / tsconfig*.json / .env.example
 ```
 
+### สถานะ Open Questions (อัปเดตทุกครั้งที่ทีมเคาะ — ดูรายละเอียดที่ [`docs/01-open-questions.md`](docs/01-open-questions.md))
+| ข้อ | หัวข้อ | สถานะ |
+| :--- | :--- | :--- |
+| Q1 | ระบบเวลา Multiplayer | ✅ ปิดแล้ว |
+| Q2 | ขโมย/ไล่ตี/NPC Heist/ตำรวจ & คุก | 🟡 ปิดบางส่วน (เหลือตัวเลข Domain D) |
+| Q3 | โซนที่ดิน, ความโหด & แผนที่ยืดหยุ่น | 🔴 รอเคาะ |
+| Q4 | กัน Alt-Account & Collusion | 🟡 ปิดส่วนตลาด `C1` (เหลือจำนำ/ประมูล/ค่าหัว) |
+| Q5 | ทำอาหาร/ปศุสัตว์/สัตว์เลี้ยงคู่ใจ | 🔴 รอเคาะ |
+| Q6 | ตกปลา/ของป่า/Secret Quest | 🔴 รอเคาะ |
+| Q7 | ขอบเขต MVP Vertical Slice | ✅ ปิดแล้ว |
+| Q8 | Soft Seasonal Reset & Carry-over | 🔴 รอเคาะ |
+| Q9 | ระบบคราฟ & สปริงเกอร์ | ✅ ปิดแล้ว |
+| Q10 | ตกแต่งบ้าน/โรงเรือน & บทบาทม้า | 🔴 รอเคาะ |
+
 ---
 
 ## เริ่มรันบนเครื่อง (Local Dev)
@@ -221,7 +235,8 @@ pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
 3. ก่อนเคาะหรือแก้ Domain ใด ให้เช็กผลกระทบข้ามระบบที่ [`docs/13-domain-dependency-matrix.md`](docs/13-domain-dependency-matrix.md) (หรือใช้ Skill `domain-lock-impact`)
 4. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/07-stardew-benchmark.md)
 5. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/01-open-questions.md`](docs/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
-6. **ห้าม Push ตรงเข้า `main`:** แยก Branch ตามระบบ เช่น `docs/time-sync`, `feat/dynamic-market`, `balance/week-1` รัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ให้ผ่าน แล้วเปิด **Pull Request (PR)** เข้ามาให้ Review (ดู [`CONTRIBUTING.md`](CONTRIBUTING.md))
+6. **เคาะอะไรแล้วต้องแก้ README ใน PR เดียวกันเสมอ** (สถานะ Open Questions, แถวฟีเจอร์, จำนวนรวม, ผังโครงสร้าง, Milestone)
+7. **ห้าม Push ตรงเข้า `main`:** แยก Branch ตามระบบ เช่น `docs/time-sync`, `feat/dynamic-market`, `balance/week-1` รัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ให้ผ่าน แล้วเปิด **Pull Request (PR)** เข้ามาให้ Review (ดู [`CONTRIBUTING.md`](CONTRIBUTING.md))
 
 ---
 
