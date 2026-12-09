@@ -1,0 +1,42 @@
+Harvest Syndicate — Community Project Terms
+Copyright (c) 2026 Eakkaphop (eakkaphop-242) and the contributors listed in CONTRIBUTORS.md.
+All rights reserved, except as expressly permitted below.
+
+โครงการนี้เป็นงานอาสาของเพื่อนๆ ทำฟรี ไม่แสวงหากำไร และไม่ใช่ซอฟต์แวร์โอเพนซอร์ส
+This is a volunteer project made by friends, free of charge and not for profit. It is NOT open-source software.
+
+1. สิ่งที่ทำได้โดยไม่ต้องขออนุญาต / Permitted without asking
+   a) อ่านและดูโค้ดกับเอกสารบน GitHub และ Fork บน GitHub เพื่อเปิด Pull Request กลับเข้ามาที่โครงการนี้
+      (view and fork on GitHub for the purpose of proposing contributions back to this project).
+   b) ผู้ร่วมพัฒนาที่ได้รับการระบุใน CONTRIBUTORS.md ใช้ผลงานของโครงการเพื่อพัฒนาโครงการนี้ต่อได้
+      (listed contributors may use the work to develop this project).
+
+2. ต้องขออนุญาตก่อนเสมอ / Permission required for everything else
+   ผู้ที่ไม่ได้มีส่วนร่วมในโครงการ ต้องขออนุญาตเจ้าของโครงการ "ก่อน" คัดลอก แก้ไข แจกจ่าย เผยแพร่ซ้ำ
+   นำไปต่อยอด หรือนำไปใช้ในโปรเจกต์/เกม/บริการอื่น ไม่ว่าทั้งหมดหรือบางส่วน ไม่ว่าจะหารายได้หรือไม่ก็ตาม
+   Anyone who has not taken part in the project must obtain the owner's permission BEFORE copying,
+   modifying, distributing, republishing, building upon, or using any part of it (code, documents,
+   game design, art or assets) in any other project, game or service — commercial or not.
+   วิธีขอ: เปิด Issue ด้วยเทมเพลต "ขออนุญาตใช้งาน" ในที่เก็บนี้ และรอคำตอบเป็นลายลักษณ์อักษรใน Issue นั้น
+   How to ask: open an Issue using the "ขออนุญาตใช้งาน (Permission Request)" template and wait for a written reply.
+
+3. ห้ามใช้เชิงพาณิชย์ / No commercial use
+   ห้ามขาย ให้เช่า เก็บค่าบริการ หรือหารายได้จากโครงการนี้หรือผลงานต่อยอด เว้นแต่ได้รับอนุญาตเป็นลายลักษณ์อักษร
+   Selling, renting, charging for, or otherwise monetizing the project or derivatives is prohibited
+   without written permission.
+
+4. เครดิตผู้ร่วมพัฒนา / Credit
+   ผู้ที่เปิด Pull Request และถูกรวมเข้าโครงการจะได้รับเครดิตใน CONTRIBUTORS.md
+   และเครดิตนี้ต้องคงไว้ในทุกการใช้งานที่ได้รับอนุญาต (Credit must be preserved in any permitted use).
+
+5. ผลงานที่ส่งเข้ามา / Contributions
+   การเปิด Pull Request ถือว่าผู้ส่งยืนยันว่าเป็นผู้สร้างผลงานนั้นเอง (หรือมีสิทธิ์ส่ง) และยินยอมให้รวมผลงานภายใต้เงื่อนไขนี้
+   ผู้ส่งยังคงเป็นเจ้าของผลงานของตน และได้รับเครดิตตามข้อ 4
+   Opening a Pull Request confirms you created the work (or have the right to submit it) and agree it is
+   included under these terms. You keep ownership of your contribution and receive credit per section 4.
+   ห้ามส่งผลงานที่คัดลอกจากแหล่งอื่นโดยไม่มีสิทธิ์ (รวมถึงภาพ/เสียง/ฟอนต์/โค้ดที่มีลิขสิทธิ์)
+   Do not submit material copied from others without the right to do so (including images, audio, fonts, code).
+
+6. ไม่มีการรับประกัน / No warranty
+   ซอฟต์แวร์และเอกสารให้ "ตามสภาพ" ไม่มีการรับประกันใดๆ
+   Provided "as is", without warranty of any kind.
