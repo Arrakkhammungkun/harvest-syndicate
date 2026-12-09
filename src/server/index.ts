@@ -4,8 +4,7 @@ import express from "express";
 import { Server } from "@colyseus/core";
 import { WebSocketTransport } from "@colyseus/ws-transport";
 import { config } from "./core/config.js";
-import { allJobs, allModules } from "./core/registry.js";
-import { startScheduler } from "./core/scheduler.js";
+import { allModules } from "./core/registry.js";
 import { registerAllModules } from "./modules/index.js";
 import { TownRoom } from "./TownRoom.js";
 
@@ -22,5 +21,4 @@ const gameServer = new Server({ transport: new WebSocketTransport({ server: http
 gameServer.define("town", TownRoom);
 
 await gameServer.listen(config.PORT);
-await startScheduler(allJobs());
 console.log(`Harvest Syndicate listening on :${config.PORT} (modules: ${allModules().map((m) => m.id).join(", ")})`);

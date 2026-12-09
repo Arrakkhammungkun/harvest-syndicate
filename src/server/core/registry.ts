@@ -1,4 +1,4 @@
-import type { GameModule, JobDef, MessageDef } from "./module.js";
+import type { GameModule, MessageDef } from "./module.js";
 
 const modules: GameModule[] = [];
 
@@ -12,4 +12,3 @@ export function registerModule(m: GameModule) {
 
 export const allModules = (): readonly GameModule[] => modules;
 export const allMessages = (): MessageDef[] => modules.flatMap((m) => m.messages ?? []);
-export const allJobs = (): JobDef[] => modules.flatMap((m) => m.jobs ?? []);

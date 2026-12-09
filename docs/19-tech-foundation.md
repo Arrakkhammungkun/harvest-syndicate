@@ -9,10 +9,10 @@
 ## 1. หลักการ (ไม่เปลี่ยนตามฟีเจอร์)
 
 1. **Server เป็นผู้ตัดสิน:** Client ส่ง "เจตนา" ห้ามส่งผลลัพธ์ (ตำแหน่ง/เงิน/ของ)
-2. **ทรัพย์สินอยู่ใน Postgres เสมอ** เขียนผ่าน `withTx` ทรานแซกชันเดียว; RAM ใช้เก็บของชั่วคราว/แคชที่สร้างใหม่ได้
+2. **ทรัพย์สินอยู่ใน Postgres เสมอ** เขียนในทรานแซกชันเดียว; RAM ใช้เก็บของชั่วคราว/แคชที่สร้างใหม่ได้
 3. **Lazy evaluation:** สิ่งที่เปลี่ยนตามเวลา (โต, เน่า, เกราะ, Stamina) คำนวณจาก timestamp ตอนอ่าน ไม่ tick ทั้งโลก
 4. **สูตรและตัวเลขบาลานซ์อยู่ `src/shared/` ที่เดียว** — ค่าของ Domain ใดที่ทีมยังไม่เคาะ **ห้ามเดาใส่** (ใส่เมื่อเคาะแล้วพร้อมอ้างเอกสาร)
-5. **ทุกการเปลี่ยนเงิน = `recordLedger` + `logEvent` ใน Tx เดียวกัน** (ใช้ทำรายงาน Meta รายสัปดาห์)
+5. **ทุกการเปลี่ยนเงิน = แถว `economy_ledger` + `telemetry_events` ใน Tx เดียวกัน** (ใช้ทำรายงาน Meta รายสัปดาห์)
 
 ## 2. โครงสร้างโฟลเดอร์ (มีแล้วใน repo)
 
@@ -20,15 +20,12 @@
 src/
 ├── shared/                    # ใช้ร่วม Client/Server: balance-config.ts, schemas.ts (Zod, Ack)
 ├── server/
-│   ├── index.ts               # bootstrap: โหลดโมดูล → mount routes → Colyseus → scheduler
+│   ├── index.ts               # bootstrap: โหลดโมดูล → mount routes → Colyseus
 │   ├── TownRoom.ts            # Room กลาง: ผูก message ของทุกโมดูลเข้า router เดียว (validate Zod + ack)
 │   ├── core/                  # แกนกลาง (ไม่รู้จักกติกาเกม)
 │   │   ├── config.ts          #   env + Zod
 │   │   ├── module.ts          #   interface GameModule / MessageDef / JobDef
-│   │   ├── registry.ts        #   registerModule + ตรวจชื่อ message ต้องขึ้นต้นด้วย id โมดูล
-│   │   ├── tx.ts              #   withTx (retry deadlock)
-│   │   ├── ledger.ts          #   recordLedger, logEvent
-│   │   └── scheduler.ts       #   งานตามรอบ + จำรอบล่าสุดใน DB + ไล่รอบที่ตกหล่นหลัง restart
+│   │   └── registry.ts        #   registerModule + ตรวจชื่อ message ต้องขึ้นต้นด้วย id โมดูล
 │   ├── db/
 │   │   ├── index.ts           #   pool + drizzle
 │   │   └── schema/            #   core.ts (แกนกลาง) + <domain>.ts (เพิ่มตามโมดูล) → index.ts re-export
@@ -38,14 +35,14 @@ src/
 └── client/                    # Phaser + Preact (ออกแบบแยก)
 ```
 
-**ตารางแกนกลาง (มีแล้ว):** `players`, `economy_ledger`, `telemetry_events`, `scheduler_state` (กันงานรอบรันซ้ำ), `idempotency_keys` (กันคำสั่งเงินซ้ำ) — ตารางของ Domain เพิ่มที่ `db/schema/<domain>.ts` พร้อม migration ของ PR ที่เพิ่มโมดูลนั้น
+**ตารางแกนกลาง (มีแล้ว):** `players`, `economy_ledger`, `telemetry_events` — ตารางของ Domain เพิ่มที่ `db/schema/<domain>.ts` พร้อม migration ของ PR ที่เพิ่มโมดูลนั้น
 
 ## 3. วิธีเพิ่มโมดูลของ Domain ใหม่
 
-1. สร้าง `src/server/modules/<id>/index.ts` ส่งออก `GameModule { id, domain, routes?, messages?, jobs? }` (ดู `modules/world` เป็นแม่แบบ)
+1. สร้าง `src/server/modules/<id>/index.ts` ส่งออก `GameModule { id, domain, routes?, messages? }` (ดู `modules/world` เป็นแม่แบบ)
 2. ตรรกะธุรกิจเขียนเป็น **service ล้วน** (ไม่ import Colyseus) ให้ทดสอบได้ — message handler เป็นแค่ตัวเรียก service
 3. message ตั้งชื่อ `<id>.<action>` (เช่น `market.sell`) พร้อม Zod schema; ผิดรูปแบบ router ปฏิเสธเอง (`ack {ok:false, error:"invalid_payload"}`)
-4. งานเป็นรอบ (บิล 24 ชม.จริง, ก้าวฟื้นราคา ฯลฯ) ประกาศใน `jobs` ต้อง **idempotent**; รับ `missedRuns` เมื่อ server ดับคร่อมรอบ
+4. **เพิ่มเมื่อมีโมดูลแรกที่ใช้จริง (ยังไม่สร้างไว้ล่วงหน้า):** ตัวช่วยทรานแซกชัน `withTx` (retry deadlock), ตัวบันทึก `economy_ledger`/`telemetry_events`, scheduler งานตามรอบ 24 ชม.จริงที่ idempotent และไล่รอบที่ตกหล่นหลัง restart, ตารางกันคำสั่งเงินซ้ำ (`idempotency_keys`) — กติกา: เงิน/ของ/ที่ดินต้องเปลี่ยนใน Tx เดียวพร้อมแถว ledger
 5. ตารางใหม่ → `db/schema/<id>.ts` + export ใน `schema/index.ts` + `pnpm db:generate` และ commit ไฟล์ migration
 6. ค่าบาลานซ์ → หัวข้อใหม่ใน `src/shared/balance-config.ts` **เฉพาะค่าที่ทีมเคาะแล้ว** พร้อมคอมเมนต์อ้างเอกสาร
 7. ตามกฎ `AGENTS.md`: อัปเดต Feature Map/README/Open Questions ใน PR เดียวกัน

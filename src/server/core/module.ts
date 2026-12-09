@@ -16,14 +16,6 @@ export interface MessageDef<T = unknown> {
   handler: (ctx: MessageContext, payload: T) => void | Promise<void>;
 }
 
-export interface JobDef {
-  id: string;
-  /** รอบเวลา (ms) — งานเป็นรอบต้อง idempotent */
-  intervalMs: number;
-  /** missedRuns > 0 เมื่อ server ดับคร่อมรอบ */
-  run: (info: { missedRuns: number }) => void | Promise<void>;
-}
-
 /**
  * หนึ่ง Domain (หรือกลุ่มฟีเจอร์) = หนึ่งโมดูลใน src/server/modules/<id>/
  * โมดูลไม่ import กันตรงๆ — คุยกันผ่าน services ที่ export จาก index ของตัวเอง
@@ -34,5 +26,4 @@ export interface GameModule {
   domain: DomainId;
   routes?: (router: Router) => void;
   messages?: MessageDef<any>[];
-  jobs?: JobDef[];
 }
