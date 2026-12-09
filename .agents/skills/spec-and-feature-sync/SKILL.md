@@ -25,7 +25,7 @@ description: >-
    - อัปเดตตาราง **Domain Features Breakdown** ให้มี ID, ชื่อฟีเจอร์, และสถานะตรงกับ `docs/00-feature-map.md`
    - อัปเดตตาราง **Feature Status Overview** (จำนวนรวมและจำนวนแยกตามสถานะทั้ง 5 สี)
    - หากมีการเพิ่มไฟล์ใหม่ใน `docs/` ให้อัปเดตผัง **โครงสร้าง Repository** ใน `README.md`
-4. **อัปเดต `docs/01-open-questions.md` (ถ้ามีผลต่อ `Q1–Q8`):**
+4. **อัปเดต `docs/01-open-questions.md` (ถ้ามีผลต่อ `Q1–Q9`):**
    - ปิดคำถามที่ตอบแล้วหรือเพิ่มประเด็นใหม่ที่ยังไม่จบ
 5. **รันสคริปต์ตรวจสอบอัตโนมัติ (Validation Step):**
    ```bash

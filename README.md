@@ -137,7 +137,7 @@ harvest-syndicate/
 ├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
 ├── docs/
 │   ├── 00-feature-map.md           # แตก Feature ทั้งหมด (Domain A–I) พร้อมสถานะ
-│   ├── 01-open-questions.md        # 8 จุดที่ยังไม่จบ / ยังไม่กลม สำหรับให้ทีมช่วยวิเคราะห์
+│   ├── 01-open-questions.md        # 9 จุดที่ยังไม่จบ + คำแนะนำว่าถ้าเลือกทางไหนจะกระทบอะไรบ้าง
 │   ├── 02-hayday-benchmark.md      # วิเคราะห์เทียบ Hay Day (หยิบ / ดัดแปลง / ตัด)
 │   ├── 03-economy-tax-pawn.md      # กลไกตลาดผันผวน ภาษี จำนำ ยึดทรัพย์ ประมูล
 │   ├── 04-risk-social-world.md     # สายขาว/มืด Status ทำอาหาร ป่า และเมือง
@@ -178,7 +178,7 @@ harvest-syndicate/
 
 ## แนะนำ Milestone ระยะแรก
 
-- **Milestone 0 (Design Lock):** ปิด 8 Open Questions และเลือก Tech Stack / Perspective
+- **Milestone 0 (Design Lock):** ปิด Open Questions (`Q2–Q9`) ที่ยังค้าง และสรุปขอบเขต MVP Vertical Slice
 - **Milestone 1 (Core Loop & Time Sync):** เดินได้ ปลูก/เก็บเกี่ยวผักได้ เวลาในเกมและฤดูเดินตรงกันทุกเครื่อง
 - **Milestone 2 (Dynamic Economy & Land):** ตลาดผันผวน ซื้อที่ดิน ค่าบำรุงรักษา ภาษี จำนำ ยึดทรัพย์
 - **Milestone 3 (Risk-Reward & Defense):** ขโมย/ทำลายผัก หมาเฝ้าแปลง ตำรวจ กับดัก ระบบปะทะเบาๆ ค่าหัว

@@ -24,7 +24,7 @@
   - `server/`: PostgreSQL Plot/Tile States, Shipping Bin Daily Cutoff Worker (`24h`), District Plot Allocator/Deallocator
   - `client/`: Tile Grid Hitbox, Plant Growth Sprites, Silo/Barn/Backpack UI (แสดง Badge สถานะสด-เน่าให้คนคัดเอง), Workbench & Cooking UI
   - `Art`: Crop 4–5 Growth Stages + Withered/Stale State, Fruit Trees, Craftable Objects (`16x16`–`32x32 px`)
-- **Blockers ที่ต้องเคาะ:** โซนปลอดภัย vs ทำเลทอง (`Q3`), สมดุลอาหารใน `Q5`, ขอบเขตสปริงเกอร์กับ Time Bottleneck (`B7`)
+- **Blockers ที่ต้องเคาะ:** โซนปลอดภัย vs ทำเลทอง (`Q3`), สมดุลอาหารใน `Q5`, ขอบเขตสปริงเกอร์กับ Time Bottleneck (`B7` / `Q9`)
 
 ---
 

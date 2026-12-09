@@ -17,7 +17,7 @@ description: >-
    - อ่าน `AGENTS.md` และ `docs/00-feature-map.md`
    - เปิดดูโครงสร้างเฉพาะของ Domain เป้าหมายใน [`references/domain-blueprints.md`](./references/domain-blueprints.md)
 2. **ตรวจ Open Questions และเอกสารหลักของ Domain นั้น:**
-   - อ่าน `docs/01-open-questions.md` ในข้อ `Q1–Q8` ที่ผูกกับ Domain เป้าหมาย
+   - อ่าน `docs/01-open-questions.md` ในข้อ `Q1–Q9` ที่ผูกกับ Domain เป้าหมาย
    - อ่านเอกสาร `docs/*.md` ที่อ้างถึงใน Blueprint ของ Domain นั้นก่อนเสนอหรือแก้ไข
 3. **แยกขอบเขตงานออกเป็น 5 ชั้น (Architecture Slice):**
    - **`packages/shared/`:** Data Schemas (Zod), Constants/Config, สูตรคำนวณที่ใช้ร่วมกัน
@@ -28,6 +28,7 @@ description: >-
 4. **ตรวจผลกระทบและความสมดุล (Mandatory Cross-Check):**
    - เรียกใช้ขั้นตอนใน `domain-lock-impact` (`docs/13-domain-dependency-matrix.md`) เพื่อระบุว่าหากเคาะ Domain นี้จะมีผลกระทบต่อระบบไหนบ้าง
    - หากมีตัวเลขเศรษฐกิจ รางวัล หรือบทลงโทษ ให้ตรวจตาม `balance-and-exploit-check`
+   - ดูแนวทางเทียบจาก `Impact Guide` ใน `docs/01-open-questions.md` (`Q1–Q9`) ด้วยว่าทางเลือกที่เสนอส่งผลข้างเคียงอะไรบ้าง
 5. **รูปแบบรายงานวิเคราะห์สำหรับทีม (Output Template):**
    สรุปผลให้ทีมอ่านง่ายตามหัวข้อนี้:
    - **1) สถานะปัจจุบันของ Domain (`ชัดแล้ว` vs `ยังค้าง/ต้องเคาะ`)**
