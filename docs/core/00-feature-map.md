@@ -16,10 +16,10 @@
 | ID | ฟีเจอร์ | สถานะ | หมายเหตุ |
 | :--- | :--- | :--- | :--- |
 | A1 | ระบบเวลาในเกม (Day/Night & Server Clock) | `ชัดระดับแนวคิด` | Persistent 24/7, 1 วันเกม = 30–45 นาทีจริง, No Menu-Pause, แยกบิลเศรษฐกิจ 24 ชม.จริง ([`14-time-and-core-decisions.md`](14-time-and-core-decisions.md)) |
-| A2 | ระบบฤดู 4 ฤดู & สภาพอากาศ (ฝน/พายุ/หนาว) | `ชัดระดับแนวคิด` | `1 ฤดู = 144 วันเกม` (`72 ชม.จริง`, ขั้นต่ำ `>= 48 ชม.`) + `Post-Season Buffer` ([`17-dynamic-market-and-economy-spec.md`](17-dynamic-market-and-economy-spec.md)) |
+| A2 | ระบบฤดู 4 ฤดู & สภาพอากาศ (ฝน/พายุ/หนาว) | `ชัดระดับแนวคิด` | `1 ฤดู = 144 วันเกม` (`72 ชม.จริง`, ขั้นต่ำ `>= 48 ชม.`) + `Post-Season Buffer` ([`17-dynamic-market-and-economy-spec.md`](../game-design/17-dynamic-market-and-economy-spec.md)) |
 | A3 | วิกฤตประจำปี / ภัยธรรมชาติ (Seasonal Calamities) | `ยังไม่จบ` | อีเวนต์ใหญ่ครบรอบ 4 ฤดูที่ต้องร่วมกันรับมือทั้งเมือง |
 | A4 | โหมดพักฟาร์ม / ฝากดูแล (Safe Hibernation) | `ยังไม่จบ` | ป้องกันผู้เล่นติดธุระในชีวิตจริงแล้วโดนปล้น/ยึดจนเลิก |
-| A5 | วัฏจักร Soft Seasonal Reset & Legacy Cycle (New Charter Cycle) | `ยังไม่จบ` | รีเซ็ตเงินล้นระบบ/สัมปทานทำเลทอง/ตำแหน่งเมืองเมื่อจบยุค โดยเก็บแฟชั่น สัตว์เลี้ยงคู่ใจ และเกียรติยศ ([`11-endgame-systems.md`](11-endgame-systems.md)) |
+| A5 | วัฏจักร Soft Seasonal Reset & Legacy Cycle (New Charter Cycle) | `ยังไม่จบ` | รีเซ็ตเงินล้นระบบ/สัมปทานทำเลทอง/ตำแหน่งเมืองเมื่อจบยุค โดยเก็บแฟชั่น สัตว์เลี้ยงคู่ใจ และเกียรติยศ ([`11-endgame-systems.md`](../game-design/11-endgame-systems.md)) |
 
 ---
 
@@ -30,9 +30,9 @@
 | B1 | การปลูกผักตามฤดู (โต/คุณภาพ/เน่าเสียตามสภาพอากาศ) | `ชัดระดับแนวคิด` | พืชแต่ละฤดูให้ผลตอบแทนและความทนทานต่างกัน |
 | B2 | ไม้ยืนต้น / พืชหลายรอบ + การเคลียร์พื้นที่ (เลื่อย/ขวาน) | `เสนอเพิ่ม` | จาก Hay Day: เพิ่มตัวดูดทรัพยากรและเครื่องมือ |
 | B3 | การเพาะพันธุ์ / กลายพันธุ์พืช (Crop Genetics & Limited Seeds) | `ยังไม่จบ` | ปั้นเมล็ดพันธุ์สูตรเฉพาะ/จำนวนจำกัดเพื่อขายต่อ |
-| B4 | คลัง Silo/Barn (สถานะสด-เน่า), กระเป๋า Backpack & กระเช้าขายของ (Shipping Bin) | `ชัดระดับแนวคิด` | แยก Silo/Barn + สด `24–48 ชม.` (ห้องเย็น `2.5x–3x`); Shipping Bin ตัดรอบแบบ Staggered ทุก `6 ชม.` ([`15`](15-storage-backpack-and-map-layout.md), [`17`](17-dynamic-market-and-economy-spec.md)) |
+| B4 | คลัง Silo/Barn (สถานะสด-เน่า), กระเป๋า Backpack & กระเช้าขายของ (Shipping Bin) | `ชัดระดับแนวคิด` | แยก Silo/Barn + สด `24–48 ชม.` (ห้องเย็น `2.5x–3x`); Shipping Bin ตัดรอบแบบ Staggered ทุก `6 ชม.` ([`15`](../game-design/15-storage-backpack-and-map-layout.md), [`17`](../game-design/17-dynamic-market-and-economy-spec.md)) |
 | B5 | ระบบทำอาหาร & แปรรูป (Cooking & Processing) | `ยังไม่จบ` | ใช้แก้ราคาผักตก, บัฟสเตตัส, กินเพิ่ม Stamina, ขายทำกำไรส่วนต่าง |
-| B6 | การซื้อที่ดินเพิ่ม / ทำเลทอง / ประมูลที่ดิน & แผนที่ยืดหยุ่น (Elastic Districts) | `ชัดระดับแนวคิด` | รองรับคนเพิ่ม-ลด-รีเซ็ตด้วย Elastic Districts; เหลือทีมช่วยเคาะกติกาโซนความเสี่ยง (Q3) ([`15`](15-storage-backpack-and-map-layout.md)) |
+| B6 | การซื้อที่ดินเพิ่ม / ทำเลทอง / ประมูลที่ดิน & แผนที่ยืดหยุ่น (Elastic Districts) | `ชัดระดับแนวคิด` | รองรับคนเพิ่ม-ลด-รีเซ็ตด้วย Elastic Districts; เหลือทีมช่วยเคาะกติกาโซนความเสี่ยง (Q3) ([`15`](../game-design/15-storage-backpack-and-map-layout.md)) |
 | B7 | ระบบคราฟของ & เครื่องมือสนาม (Field Crafting — รั้ว, กับดัก, เหยื่อ, เครื่องแปรรูป) | `ยังไม่จบ` | ใช้ไม้/หิน/แร่/เส้นใยคราฟของสนาม; สปริงเกอร์ต้องเติมน้ำ/Upkeep 24 ชม. และเครื่องมือหลักซื้อจากร้านช่างเท่านั้น (Q9 ปิดแล้ว); เหลือสเปกสูตรคราฟรายชิ้น (`16`) |
 
 ---
@@ -41,24 +41,24 @@
 
 | ID | ฟีเจอร์ | สถานะ | หมายเหตุ |
 | :--- | :--- | :--- | :--- |
-| C1 | ตลาดผันผวนตามปริมาณปลูก/ขาย + ภาษีค้าส่ง (Bulk Tax) | `ชัดระดับแนวคิด` | Hybrid Integral Slippage + Recovery `24–36 ชม.` + Demand Quotas + `own_produced_credit` Bulk Tax ([`17-dynamic-market-and-economy-spec.md`](17-dynamic-market-and-economy-spec.md)) |
-| C2 | ช่องทางระบายสินค้า NPC + ตลาดผู้เล่น / แผงค้า | `เสนอเพิ่ม` | กำหนดสูตร Price Floor แบบจำกัดโควตาต่อบัญชี (`0.65x–0.85x`) ใน [`17`](17-dynamic-market-and-economy-spec.md); เหลือ UX แผงค้าผู้เล่น |
-| C3 | ค่าบำรุงรักษาต่อเนื่อง (Land/Building Upkeep) | `ชัดระดับแนวคิด` | สูตรห้องเย็น (`8%/24 ชม.`) + Progressive Plot & Building Upkeep ([`17-dynamic-market-and-economy-spec.md`](17-dynamic-market-and-economy-spec.md)) |
-| C4 | ระบบภาษี → ค้างชำระ → จำนำ → ยึดทรัพย์ → ลานประมูลเมือง | `ชัดระดับแนวคิด` | รอบบิลทุก 24 ชม.จริง + Grace Period 1–2 รอบบิล ([`03-economy-tax-pawn.md`](03-economy-tax-pawn.md), [`14-time-and-core-decisions.md`](14-time-and-core-decisions.md)) |
+| C1 | ตลาดผันผวนตามปริมาณปลูก/ขาย + ภาษีค้าส่ง (Bulk Tax) | `ชัดระดับแนวคิด` | Hybrid Integral Slippage + Recovery `24–36 ชม.` + Demand Quotas + `own_produced_credit` Bulk Tax ([`17-dynamic-market-and-economy-spec.md`](../game-design/17-dynamic-market-and-economy-spec.md)) |
+| C2 | ช่องทางระบายสินค้า NPC + ตลาดผู้เล่น / แผงค้า | `เสนอเพิ่ม` | กำหนดสูตร Price Floor แบบจำกัดโควตาต่อบัญชี (`0.65x–0.85x`) ใน [`17`](../game-design/17-dynamic-market-and-economy-spec.md); เหลือ UX แผงค้าผู้เล่น |
+| C3 | ค่าบำรุงรักษาต่อเนื่อง (Land/Building Upkeep) | `ชัดระดับแนวคิด` | สูตรห้องเย็น (`8%/24 ชม.`) + Progressive Plot & Building Upkeep ([`17-dynamic-market-and-economy-spec.md`](../game-design/17-dynamic-market-and-economy-spec.md)) |
+| C4 | ระบบภาษี → ค้างชำระ → จำนำ → ยึดทรัพย์ → ลานประมูลเมือง | `ชัดระดับแนวคิด` | รอบบิลทุก 24 ชม.จริง + Grace Period 1–2 รอบบิล ([`03-economy-tax-pawn.md`](../game-design/03-economy-tax-pawn.md), [`14-time-and-core-decisions.md`](14-time-and-core-decisions.md)) |
 | C5 | ทางรอดผู้เล่นล้มละลาย (Basic Survival Jobs) | `ยังไม่จบ` | กันกรณีโดนยึดจนเหลือ 0 แล้วกลับมาเล่นไม่ได้ |
-| C6 | ระบบร้านค้า NPC, พ่อค้าเร่ & ตลาดมืด (Shops & Black Market) | `ชัดระดับแนวคิด` | ร้านเมล็ด/ช่าง/อุปกรณ์/สัตว์เลี้ยง, พ่อค้าเร่ และตลาดมืดฟอกของร้อน ([`10-town-shops-and-events.md`](10-town-shops-and-events.md)) |
-| C7 | การส่งออกท่าเรือ & ขบวนขนส่งผู้เล่น (Port Export & Player Caravans) | `ยังไม่จบ` | ส่งออกล็อตใหญ่ให้คนรวยเหมาซื้อของจากรายย่อย + ขบวนคาราวานที่ต้องจ้างคุ้มกันและดักปล้นได้ ([`11-endgame-systems.md`](11-endgame-systems.md)) |
-| C8 | สัญญาซื้อขายล่วงหน้า & ประกันภัยความเสี่ยง (Futures & Risk Insurance) | `ยังไม่จบ` | นายทุนจองผลผลิตข้ามฤดูกับชาวไร่ + กรมธรรม์ประกันภัยพิบัติ/โจรปล้น ([`11-endgame-systems.md`](11-endgame-systems.md)) |
+| C6 | ระบบร้านค้า NPC, พ่อค้าเร่ & ตลาดมืด (Shops & Black Market) | `ชัดระดับแนวคิด` | ร้านเมล็ด/ช่าง/อุปกรณ์/สัตว์เลี้ยง, พ่อค้าเร่ และตลาดมืดฟอกของร้อน ([`10-town-shops-and-events.md`](../game-design/10-town-shops-and-events.md)) |
+| C7 | การส่งออกท่าเรือ & ขบวนขนส่งผู้เล่น (Port Export & Player Caravans) | `ยังไม่จบ` | ส่งออกล็อตใหญ่ให้คนรวยเหมาซื้อของจากรายย่อย + ขบวนคาราวานที่ต้องจ้างคุ้มกันและดักปล้นได้ ([`11-endgame-systems.md`](../game-design/11-endgame-systems.md)) |
+| C8 | สัญญาซื้อขายล่วงหน้า & ประกันภัยความเสี่ยง (Futures & Risk Insurance) | `ยังไม่จบ` | นายทุนจองผลผลิตข้ามฤดูกับชาวไร่ + กรมธรรม์ประกันภัยพิบัติ/โจรปล้น ([`11-endgame-systems.md`](../game-design/11-endgame-systems.md)) |
 
 ---
 
-## Domain D: Risk-Reward, Crime, Defense & Jail *(สายขาว vs สายมืด — [`09-crime-defense-and-jail.md`](09-crime-defense-and-jail.md))*
+## Domain D: Risk-Reward, Crime, Defense & Jail *(สายขาว vs สายมืด — [`09-crime-defense-and-jail.md`](../game-design/09-crime-defense-and-jail.md))*
 
 | ID | ฟีเจอร์ | สถานะ | หมายเหตุ |
 | :--- | :--- | :--- | :--- |
-| D1 | ระบบขโมย / ทำลายผักของผู้เล่นอื่น | `ยังไม่จบ` | เคาะแล้ว: ร่ายผัก `20 วินาที`/ต้น, Shipping Bin `45 วินาที`, ขโมยโกดัง Silo/Barn ไม่ได้, Damage Cap `25%`/ฟาร์ม/`24 ชม.จริง`, เกราะ `4–6 ชม.` นับตอนออฟไลน์, ขโมยตอนออฟไลน์ได้, ขโมยฟาร์มเดิมซ้ำได้ไม่จำกัด (เหลือนิยามเพดาน/Q4 ดู [`09`](09-crime-defense-and-jail.md) หัวข้อ 6) |
+| D1 | ระบบขโมย / ทำลายผักของผู้เล่นอื่น | `ยังไม่จบ` | เคาะแล้ว: ร่ายผัก `20 วินาที`/ต้น, Shipping Bin `45 วินาที`, ขโมยโกดัง Silo/Barn ไม่ได้, Damage Cap `25%`/ฟาร์ม/`24 ชม.จริง`, เกราะ `4–6 ชม.` นับตอนออฟไลน์, ขโมยตอนออฟไลน์ได้, ขโมยฟาร์มเดิมซ้ำได้ไม่จำกัด (เหลือนิยามเพดาน/Q4 ดู [`09`](../game-design/09-crime-defense-and-jail.md) หัวข้อ 6) |
 | D2 | ระบบป้องกัน: หมาเฝ้าแปลง, ตำรวจลาดตระเวน, รั้ว/กับดัก/บอดี้การ์ด | `ยังไม่จบ` | ห้ามกัน 100%; ต้องเป็นสัญญาจ้าง/ค่าเลี้ยงดูต่อเนื่อง และมี Counter-play; ป้องกันรวมลดความเสียหายได้ไม่เกิน `65%` (ยิ่งของหายากยิ่งกันได้น้อย — ระดับความหายากยังไม่นิยาม); หมาตรวจจับด้วยรัศมี |
-| D3 | ระบบปะทะ/ไล่ตีผู้บุกรุกแบบเบาๆ (Light PvP / จับกุม / ผลัก) | `ชัดระดับแนวคิด` | เหวี่ยงเครื่องมือ/ผลักมี Knockback + Slow แนว Stardew Mines ([`05-art-controls-ui-spec.md`](05-art-controls-ui-spec.md)); ตีไล่กันได้ทุกที่ทั้งสองฝ่าย |
+| D3 | ระบบปะทะ/ไล่ตีผู้บุกรุกแบบเบาๆ (Light PvP / จับกุม / ผลัก) | `ชัดระดับแนวคิด` | เหวี่ยงเครื่องมือ/ผลักมี Knockback + Slow แนว Stardew Mines ([`05-art-controls-ui-spec.md`](../05-art-controls-ui-spec.md)); ตีไล่กันได้ทุกที่ทั้งสองฝ่าย |
 | D4 | ระบบร่องรอย เบาะแส ค่าหัว (Bounty/Notoriety) & ค่าปรับ | `ยังไม่จบ` | ให้ผู้เล่นเอาคืนได้ด้วยตัวเองหรือจ้างนักสืบ/นักล่าค่าหัว; ค่าหัวไม่ลดเอง ต้องจ่ายเงินหรือติดคุกเพื่อล้าง; ตีผู้เล่นที่ไม่ได้ทำผิดทำให้ค่าหัวเพิ่ม (อัตราและราคายังไม่กำหนด) |
 | D5 | ทางเลือกสายขาว vs สายมืดแบบยืดหยุ่น (ไม่ล็อกอาชีพ) | `ชัดระดับแนวคิด` | ขึ้นกับการกระทำและผลลัพธ์ทางสังคม/กฎหมาย ไม่ใช่คลาสตายตัว |
 | D6 | ระบบขโมยของ NPC, งัดร้าน & ปล้นรถขนส่ง (NPC Heist & Stolen Goods) | `ยังไม่จบ` | ล้วงกระเป๋า/งัดร้านกลางคืน/ปล้นคาราวาน; ของร้อนขายร้านปกติไม่ได้ต้องผ่านตลาดมืด; ฟอกสถานะได้หลัง `60 นาทีจริง` (เพดานรายได้ต่อวัน/กฎโกดัง NPC ยังไม่กำหนด) |
@@ -73,11 +73,11 @@
 | E1 | Status & ทักษะโตจากการกระทำ (Action-based Progression) | `ยังไม่จบ` | ปลูกผัก, ทำอาหาร, เลี้ยงสัตว์, ลอบเร้น/ป้องกัน, ค่า Stamina |
 | E2 | ระบบแต่งตัว / สกิน / ฉายา / บ้านและคฤหาสน์ (Prestige & Flex) | `ชัดระดับแนวคิด` | จุดลงเงิน Endgame ที่อวดสถานะในสังคมเมืองได้จริง |
 | E3 | ระบบของป่า & Secret Quest (เบาะแสข้ามฤดู + High-Stakes Expedition) | `ยังไม่จบ` | ลงป่าลึกต้องใช้ทุน/เสบียง และเสี่ยงเสียของระหว่างทาง |
-| E4 | ตกแต่งบ้าน & โรงเรือน (Home & Building Decoration — บ้าน, เล้าไก่, เล้าหมู, คอกวัว, คอกม้า) | `เสนอเพิ่ม` | Cosmetic เป็นหลัก + Comfort Item จำกัดเพดาน; ภายในบ้านปลอดขโมย; ดู [`18`](18-home-and-building-decoration.md) (`Q10`) |
+| E4 | ตกแต่งบ้าน & โรงเรือน (Home & Building Decoration — บ้าน, เล้าไก่, เล้าหมู, คอกวัว, คอกม้า) | `เสนอเพิ่ม` | Cosmetic เป็นหลัก + Comfort Item จำกัดเพดาน; ภายในบ้านปลอดขโมย; ดู [`18`](../game-design/18-home-and-building-decoration.md) (`Q10`) |
 
 ---
 
-## Domain F: Town Hub, Society, Politics & Events *([`10-town-shops-and-events.md`](10-town-shops-and-events.md))*
+## Domain F: Town Hub, Society, Politics & Events *([`10-town-shops-and-events.md`](../game-design/10-town-shops-and-events.md))*
 
 | ID | ฟีเจอร์ | สถานะ | หมายเหตุ |
 | :--- | :--- | :--- | :--- |
@@ -88,8 +88,8 @@
 | F5 | การแข่งขันประจำฤดู / กิจกรรมหมุนเวียน (แนว Derby / Valley) | `เสนอเพิ่ม` | ดัดแปลงจาก Hay Day เพื่อดึงการเล่นร่วมกันของสหกรณ์/แก๊ง |
 | F6 | ตัวเมือง, อาคารบริการ & NPC ประจำเมือง (Town Hub & Facilities) | `ชัดระดับแนวคิด` | จัตุรัส, ย่านตลาด, ศาลากลาง, สถานีตำรวจ-คุก, ท่าเรือ และประตูสู่ป่า |
 | F7 | ระบบ Event & ปฏิทินเทศกาลประจำฤดู (Festivals, Night Market & World Events) | `เสนอเพิ่ม` | เทศกาล 4 ฤดู, Derby ตกปลา, คาราวานพ่อค้า — เวลาเซิร์ฟเวอร์เดินต่อเนื่อง |
-| F8 | สายลับ, สงครามการค้า & การถอดถอนตำแหน่ง (Espionage, Embargo & Impeachment) | `ยังไม่จบ` | สืบสต็อก/เส้นทางคู่แข่ง, คว่ำบาตรทางการค้า, โหวตปลดตำแหน่งเมืองกลางวาระ ([`11-endgame-systems.md`](11-endgame-systems.md)) |
-| F9 | พิพิธภัณฑ์เมือง & สิ่งปลูกสร้างตำนาน (Grand Museum & Founder Monuments) | `เสนอเพิ่ม` | บริจาคของหายากชิ้นแรกของเซิร์ฟเวอร์สลักชื่อ + สร้าง Landmark สหกรณ์ ([`11-endgame-systems.md`](11-endgame-systems.md)) |
+| F8 | สายลับ, สงครามการค้า & การถอดถอนตำแหน่ง (Espionage, Embargo & Impeachment) | `ยังไม่จบ` | สืบสต็อก/เส้นทางคู่แข่ง, คว่ำบาตรทางการค้า, โหวตปลดตำแหน่งเมืองกลางวาระ ([`11-endgame-systems.md`](../game-design/11-endgame-systems.md)) |
+| F9 | พิพิธภัณฑ์เมือง & สิ่งปลูกสร้างตำนาน (Grand Museum & Founder Monuments) | `เสนอเพิ่ม` | บริจาคของหายากชิ้นแรกของเซิร์ฟเวอร์สลักชื่อ + สร้าง Landmark สหกรณ์ ([`11-endgame-systems.md`](../game-design/11-endgame-systems.md)) |
 
 ---
 
@@ -97,32 +97,32 @@
 
 | ID | ฟีเจอร์ | สถานะ | หมายเหตุ |
 | :--- | :--- | :--- | :--- |
-| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | `ชัดระดับแนวคิด` | Single Node/Colyseus App (20 Hz) + PostgreSQL ก้อนเดียว (In-Memory RAM, No Redis) + No Menu-Pause ([`12`](12-tech-stack-and-art-pipeline.md), [`14`](14-time-and-core-decisions.md)); โครงสร้าง tech กลางใน [`19`](19-tech-foundation.md) |
-| G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | `ชัดระดับแนวคิด` | อิงตาม [`05-art-controls-ui-spec.md`](05-art-controls-ui-spec.md) & [`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md) (Phaser 3 + Hybrid UI) |
+| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | `ชัดระดับแนวคิด` | Single Node/Colyseus App (20 Hz) + PostgreSQL ก้อนเดียว (In-Memory RAM, No Redis) + No Menu-Pause ([`12`](../tech/12-tech-stack-and-art-pipeline.md), [`14`](14-time-and-core-decisions.md)); โครงสร้าง tech กลางใน [`19`](../tech/19-tech-foundation.md) |
+| G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | `ชัดระดับแนวคิด` | อิงตาม [`05-art-controls-ui-spec.md`](../05-art-controls-ui-spec.md) & [`12-tech-stack-and-art-pipeline.md`](../tech/12-tech-stack-and-art-pipeline.md) (Phaser 3 + Hybrid UI) |
 | G3 | Farm Edit Mode / ค้นหาไอเทม / Scenic Mode / ยืนยันธุรกรรมสำคัญ | `เสนอเพิ่ม` | QoL จาก Hay Day ที่ช่วยยกระดับประสบการณ์ผู้เล่น |
-| G4 | ระบบ Action ตัวละคร, เครื่องมือ & ท่าทาง (Tool Actions, Stamina & Animation States) | `ชัดระดับแนวคิด` | ขุดดิน, รดน้ำ, ตัดหญ้า, ตัดต้นไม้, ขุดหิน, ตกปลา, ย่อง, ร่ายขโมย, หวดไล่ ([`16-character-actions-and-crafting.md`](16-character-actions-and-crafting.md)) |
+| G4 | ระบบ Action ตัวละคร, เครื่องมือ & ท่าทาง (Tool Actions, Stamina & Animation States) | `ชัดระดับแนวคิด` | ขุดดิน, รดน้ำ, ตัดหญ้า, ตัดต้นไม้, ขุดหิน, ตกปลา, ย่อง, ร่ายขโมย, หวดไล่ ([`16-character-actions-and-crafting.md`](../game-design/16-character-actions-and-crafting.md)) |
 
 ---
 
 ## Domain H: Productive Livestock & Companion Pets *(สัตว์เลี้ยงทางการผลิต & สัตว์เลี้ยงคู่ใจ)*
 
-> ดูรายละเอียดแยก 2 กลุ่มได้ที่ [`06-livestock-and-pets.md`](06-livestock-and-pets.md)
+> ดูรายละเอียดแยก 2 กลุ่มได้ที่ [`06-livestock-and-pets.md`](../game-design/06-livestock-and-pets.md)
 
 | ID | ฟีเจอร์ | สถานะ | หมายเหตุ |
 | :--- | :--- | :--- | :--- |
 | H1 | โรงเรือน, คอกเลี้ยง & ทุ่งหญ้า (Coop, Barn & Pasture + Upkeep) | `ชัดระดับแนวคิด` | สัตว์ผลิต (ไก่, วัว, แกะ, แพะ, หมู, ผึ้ง) มีโรงเรือนและค่าดูแลต่อเนื่อง |
-| H2 | วงจรอาหารสัตว์ & การเก็บผลผลิต (Feed, Yields & Quality) | `ชัดระดับแนวคิด` | สูตรบดพืช `Fresh 1:1 / Stale 1.35:1` (vs NPC `1.15x`), รอบดูแล `12–24 ชม.` ([`17-dynamic-market-and-economy-spec.md`](17-dynamic-market-and-economy-spec.md)) |
+| H2 | วงจรอาหารสัตว์ & การเก็บผลผลิต (Feed, Yields & Quality) | `ชัดระดับแนวคิด` | สูตรบดพืช `Fresh 1:1 / Stale 1.35:1` (vs NPC `1.15x`), รอบดูแล `12–24 ชม.` ([`17-dynamic-market-and-economy-spec.md`](../game-design/17-dynamic-market-and-economy-spec.md)) |
 | H3 | สุขภาพ, โรคระบาด, การตาย & ความเสี่ยงจากโจร/ยึดทรัพย์ | `ยังไม่กลม` | ปศุสัตว์ป่วย/ตายได้หากละเลย; ยังต้องสรุปว่าขโมยหรือยึดเข้าลานประมูลได้ไหม |
 | H4 | สัตว์เลี้ยงคู่ใจพื้นฐาน (หมา, แมว, หนู, นก — Cozy, Bond & Cosmetics) | `ชัดระดับแนวคิด` | เดินตาม/อยู่บ้าน, ลูบหัวเพิ่มความสนิท, ใส่ปลอกคอ/หมวกอวดในเมือง, Cozy Buff เบาๆ |
 | H5 | ความสามารถเฉพาะสายพันธุ์สัตว์เลี้ยง (Dog, Cat, Rat, Bird Traits) | `ยังไม่จบ` | เคาะบทบาทนกเป็น Price Alert ข้ามแผนที่ (`17`) — เหลือสรุปขอบเขตหมา/แมว/หนูใน Q5 |
 | H6 | การได้มา, คัดสายพันธุ์แรร์ & กติกาคุ้มครองสัตว์เลี้ยงคู่ใจ | `ยังไม่กลม` | ร้านสัตว์เลี้ยง/ผสมพันธุ์/จับจากป่า และแยกกฎห้ามฆ่า/ขโมยสัตว์เลี้ยงคู่ใจ |
-| H7 | ม้า & คอกม้า (Horse & Stable) | `เสนอเพิ่ม` | ยังไม่มีบทบาทในสเปก: เริ่ม Cosmetic/Prestige, ค่อยเพิ่มขนของ; ห้ามเป็นพาหนะหนีโจรในแปลงคนอื่น ([`18`](18-home-and-building-decoration.md), `Q10`) |
+| H7 | ม้า & คอกม้า (Horse & Stable) | `เสนอเพิ่ม` | ยังไม่มีบทบาทในสเปก: เริ่ม Cosmetic/Prestige, ค่อยเพิ่มขนของ; ห้ามเป็นพาหนะหนีโจรในแปลงคนอื่น ([`18`](../game-design/18-home-and-building-decoration.md), `Q10`) |
 
 ---
 
 ## Domain I: Fishing, Foraging, Mining & Gathering *(ตกปลา, หาของป่า & ขุดเหมือง)*
 
-> ดูรายละเอียดเพิ่มเติมได้ที่ [`08-fishing-and-foraging.md`](08-fishing-and-foraging.md), [`07-stardew-benchmark.md`](07-stardew-benchmark.md) และ [`11-endgame-systems.md`](11-endgame-systems.md)
+> ดูรายละเอียดเพิ่มเติมได้ที่ [`08-fishing-and-foraging.md`](../game-design/08-fishing-and-foraging.md), [`07-stardew-benchmark.md`](../benchmarks/07-stardew-benchmark.md) และ [`11-endgame-systems.md`](../game-design/11-endgame-systems.md)
 
 | ID | ฟีเจอร์ | สถานะ | หมายเหตุ |
 | :--- | :--- | :--- | :--- |
@@ -131,4 +131,4 @@
 | I3 | ระบบหาของป่ารายวัน & สภาพอากาศพิเศษ (Casual Foraging, Mushroom Log & Green Rain) | `เสนอเพิ่ม` | เก็บของป่ารอบเมืองสำหรับผู้เล่นใหม่หาทุน + วันฝนเขียวเพิ่มของป่าทั้งเซิร์ฟ |
 | I4 | การถนอมอาหารทะเล & ของป่า (Fish Smoker & Dehydrator) | `เสนอเพิ่ม` | รมควันปลา/อบแห้งของป่าเพื่อเพิ่มมูลค่าและยืดอายุกันเน่าเสีย (`B4`) |
 | I5 | โซนน้ำ & ป่าแยกตามความเสี่ยง + Tent Kit (Safe River vs Deep Forest Risk) | `ยังไม่จบ` | สรุปกติกาขโมยลอบดัก, การปล้นจุดตกปลาป่าลึก และความเสี่ยงกางเต็นท์ค้างคืน |
-| I6 | ระบบขุดเหมือง & โบราณสถานใต้ป่า (Mining & Ancient Ruins) | `ยังไม่จบ` | เหมืองใกล้เมืองปลอดภัย vs โบราณสถานใต้ป่าลึก (High-Risk PvE+PvP) แย่งแร่สูงและโบราณวัตถุ ([`11-endgame-systems.md`](11-endgame-systems.md)) |
+| I6 | ระบบขุดเหมือง & โบราณสถานใต้ป่า (Mining & Ancient Ruins) | `ยังไม่จบ` | เหมืองใกล้เมืองปลอดภัย vs โบราณสถานใต้ป่าลึก (High-Risk PvE+PvP) แย่งแร่สูงและโบราณวัตถุ ([`11-endgame-systems.md`](../game-design/11-endgame-systems.md)) |

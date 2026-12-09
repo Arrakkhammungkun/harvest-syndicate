@@ -44,7 +44,7 @@
   - ลด Stamina ต่อการใช้ และลดจำนวนครั้งในการฟันต้นไม้ใหญ่/ทุบหินแข็ง
   - ระดับสูงสามารถ **กดค้างชาร์จ** เพื่อพรวนดิน/รดน้ำทีเดียว `1x3` หรือ `3x3` ช่อง *(ต้องคุม Stamina เพื่อไม่ให้ทำลายการจ้างงานผู้เล่นใหม่)*
 
-### 2.2 รายการ Animation States (ต่อยอดจาก [`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md))
+### 2.2 รายการ Animation States (ต่อยอดจาก [`12-tech-stack-and-art-pipeline.md`](../tech/12-tech-stack-and-art-pipeline.md))
 ทีม Art วาดบน Canvas **`32x32 px`** (4 ทิศหลัก: Down, Up, Left/Right Mirror) แยก Layer เครื่องมือ/อาวุธ:
 1. `Idle` (2 เฟรม)
 2. `Walk` (4 เฟรม) & `Sneak` (4 เฟรม — ท่าย่อตัวเดินช้า)
