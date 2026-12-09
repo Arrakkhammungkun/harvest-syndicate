@@ -41,13 +41,14 @@
 
 ## Domain D: Risk-Reward, Crime, Defense & Jail *(7 ระบบ: `D1–D7`)*
 - **เอกสารหลัก:** `docs/09-crime-defense-and-jail.md`, `docs/04-risk-social-world.md`, `docs/14-time-and-core-decisions.md`
-- **สถานะปัจจุบัน:** `D3` (Light PvP Knockback+Slow), `D5` (สายขาว/มืดจากการกระทำ) = `ชัดระดับแนวคิด` | **ค้าง:** `D1` (ขโมย Anytime ช้า — เหลือตัวเลข `Q2/Q3`), `D2` (หมาสัญญาจ้าง/รั้ว/กับดัก), `D4` (ร่องรอย/ค่าหัว — `Q4`), `D6` (ขโมย NPC & ของร้อน), `D7` (ตำรวจ & ระบบคุก)
+- **สถานะปัจจุบัน:** `D3` (Light PvP Knockback+Slow), `D5` (สายขาว/มืดจากการกระทำ) = `ชัดระดับแนวคิด` | **ค้าง:** `D1` (ขโมย Anytime ช้า — เคาะตัวเลขร่าย/เพดาน `25%` แล้ว เหลือนิยามเพดานและ `Q4`), `D2` (หมาสัญญาจ้าง/รั้ว/กับดัก), `D4` (ร่องรอย/ค่าหัว — `Q4`), `D6` (ขโมย NPC & ของร้อน), `D7` (ตำรวจ & ระบบคุก)
 - **Ownership:**
   - `src/shared/`: Steal Channeling Config, Damage Cap & Post-Raid Shield Rules, Knockback/Slow Combat Constants, Stolen/Hot Tag & Bounty Rules
   - `src/server/`: Colyseus AI (หมาเฝ้าแปลง, ตำรวจ Cone of Vision & Chase), Channeling Validation & Interrupt, Jail Timer & Prison Labor Sync
   - `src/client/`: Stealth Tint/Indicator, Channeling Progress Bar, Raid Toast Alerts, Cone of Vision ไฟฉายตำรวจ
   - `Art`: `Sneak`, `Channel_Interact`, `Hurt_Knockback`, Rope Trap, Guard Dog, Police Officer, Jail Cells
-- **Blockers ที่ต้องเคาะ:** เวลาร่าย & เพดาน `D1` (`Q2/Q3`), ระยะตรวจจับหมา/ตำรวจ (`Q2`), เวลาฟอกของร้อน & แหกคุก (`D6`, `D7`), กันปั๊มค่าหัว (`Q4`)
+- **เคาะแล้ว (รอทีมยืนยัน):** เวลาร่าย `20 วินาที`/Shipping Bin `45 วินาที`, เพดาน `25%`/ฟาร์ม/`24 ชม.จริง`, หมาใช้รัศมี/ตำรวจใช้ Cone of Vision, ของร้อนฟอก `60 นาที`, ติดคุกสูงสุด `15 นาที`, แหกคุก `5 รอบ`/ครั้ง
+- **Blockers ที่ต้องเคาะ:** อัตราค่าหัว, ราคาล้างค่าหัว/ประกันตัว, เพดานรายได้ขโมย NPC ต่อวัน, ระดับความหายากและ % ป้องกัน, กฎโกดัง NPC (`D6`), ผู้เล่นออฟไลน์กับการจับกุม, Prison Labor, เพดานต่อฟาร์ม/ต่อโจรเมื่อมีหลายไอดี (`Q4`) — ดู `docs/09` หัวข้อ 6
 
 ---
 

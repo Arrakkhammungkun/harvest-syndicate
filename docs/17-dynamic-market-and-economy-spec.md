@@ -82,7 +82,7 @@ $$S_i(t + \Delta t_{\text{day}}) = S_i(t) \cdot \exp\!\left(-\lambda_{\text{hr}}
    - เพดาน Demand ของสินค้าแปรรูปต้อง **ไม่ต่ำกว่าวัตถุดิบดิบ**:
      $$M^{\text{ceil}}_p(t) = \min\!\left(2.00,\; \max\!\left(1.75,\; \frac{\sum_k n_k P^{\text{live}}_{r_k}(t) \cdot (1 + m_{\text{proc}})}{P^{\text{base}}_p}\right)\right)$$
 2. **Stale / Spoiled / Stolen Isolation:**
-   - **ห้าม** นำยอดขาย `Near-Expiry / Stale`, `Spoiled`, หรือของร้อน `Stolen` (`D6`) ไปเพิ่ม $S_i$ ของสินค้า `Fresh` และ **ห้าม** ใช้เติมโควตา Demand ของ `Fresh`
+   - **ห้าม** นำยอดขาย `Near-Expiry / Stale`, `Spoiled`, หรือของร้อน `Stolen` (`D6`) ไปเพิ่ม $S_i$ ของสินค้า `Fresh` และ **ห้าม** ใช้เติมโควตา Demand ของ `Fresh` *(และแม้ของร้อน `D6` จะฟอกสถานะครบ `60 นาทีจริง` ตาม `09` แล้ว ก็ยังมี `own_produced_credit = 0` ทำให้โดน Reseller Bulk Tax `+25%` หากนำมาเทขายในตลาดกลาง)*
    - ราคาขายของ `Stale` (รับซื้อเฉพาะตลาดทั่วไปแบบจำกัดหรือไม่รับใน `C7` ส่งออก) คูณ Freshness Penalty **หลัง** Floor และ **ไม่รับโบนัสขาดแคลน `> 1.00x`**:
      $$P_{\text{stale}} = P^{\text{base}}_i \cdot \min\big(M^{\text{supply}}_i(S_i),\; 1.00\big) \cdot \mu_{\text{stale}}, \quad \mu_{\text{stale}} = 0.50$$
      *(ตัวอย่าง: ถ้าตลาดตกอยู่ที่ `0.35x`, ของ `Stale` ได้ `0.35 × 0.50 = 0.175x`; ถ้านอกฤดู `Fresh` อยู่ที่ `1.80x`, ของ `Stale` จาก Silo ฟรีได้สูงสุดแค่ `1.00 × 0.50 = 0.50x`)*
