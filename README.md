@@ -191,7 +191,7 @@
 | E2 | ระบบแต่งตัว / สกิน / ฉายา / บ้านและคฤหาสน์ (Prestige & Flex) | 🟢 `ชัดระดับแนวคิด` | รองรับด้วย Modular Pixel Sprites สำหรับอวดสถานะ Endgame |
 | E3 | ระบบของป่า & Secret Quest (เบาะแสข้ามฤดู + High-Stakes Expedition) | 🔴 `ยังไม่จบ` | ต้องเชื่อมของป่าให้จำเป็นต่อสายฟาร์มและเมืองจริง |
 | E4 | ตกแต่งบ้าน & โรงเรือน (Home & Building Decoration — บ้าน, เล้าไก่, เล้าหมู, คอกวัว, คอกม้า) | 🔵 `เสนอเพิ่ม` | Cosmetic เป็นหลัก + Comfort Item จำกัดเพดาน; ภายในบ้านปลอดขโมย ([`18`](docs/game-design/18-home-and-building-decoration.md), Q10) |
-| E5 | สุขภาพผู้เล่น & เจ็บป่วยจากสภาพอากาศ (นอน, เสื้อกันหนาว, ร่ม/เสื้อกันฝน, โรงพยาบาล & NPC หมอ) | 🔵 `เสนอเพิ่ม` | ไม่นอน/ตากฝน/หนาวไม่ใส่เสื้อ → มีโอกาสป่วย (ไม่ตาย ไม่เสียของ); รักษาที่บ้าน/ยาสมุนไพร/โรงพยาบาล (`Q11`) |
+| E5 | สุขภาพผู้เล่น & เจ็บป่วยจากสภาพอากาศ (นอน, เสื้อกันหนาว, ร่ม/เสื้อกันฝน, ร้านชุดตามฤดู, โรงพยาบาล & NPC หมอ) | 🔵 `เสนอเพิ่ม` | ไม่นอน/ตากฝน/หนาวไม่ใส่เสื้อ → มีโอกาสป่วย (ไม่ตาย ไม่เสียของ); รักษาที่บ้าน/ยาสมุนไพร/โรงพยาบาล; ร้านชุดขายของตามฤดู (`Q11` — 10 คำถามให้ทีมเลือก) |
 
 ### Domain F: Town Hub, Society, Politics & Events *([`10-town-shops-and-events.md`](docs/game-design/10-town-shops-and-events.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
@@ -248,7 +248,7 @@ harvest-syndicate/
 ├── LICENSE                         # เงื่อนไข: งานอาสา ไม่แสวงหากำไร ไม่ใช่โอเพนซอร์ส — คนนอกต้องขออนุญาตก่อนใช้
 ├── CONTRIBUTORS.md                 # เครดิตผู้ร่วมพัฒนา (เพิ่มตอน Merge PR)
 ├── README.md
-├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
+├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check, feature-proposal)
 ├── docs/                           # ดูสารบัญที่ docs/README.md
 │   ├── README.md                   # สารบัญเอกสารทั้งหมด (หาไฟล์จากเลขได้ที่นี่)
 │   ├── core/                       # ภาพรวม & การตัดสินใจ: 00 Feature Map, 01 Open Questions, 13 Dependency Matrix, 14 Decision Record, 20 Design Review
@@ -289,7 +289,7 @@ harvest-syndicate/
 | Q8 | Soft Seasonal Reset & Carry-over | ✅ ปิดแล้ว *(มติเจ้าของงาน รอทีมยืนยัน · รอบ `36 วันจริง`)* |
 | Q9 | ระบบคราฟ & สปริงเกอร์ | ✅ ปิดแล้ว |
 | Q10 | ตกแต่งบ้าน/โรงเรือน & บทบาทม้า | 🔴 รอเคาะ |
-| Q11 | สุขภาพผู้เล่น & เจ็บป่วยจากสภาพอากาศ (`E5`) | 🔴 รอเคาะ *(เสนอใหม่)* |
+| Q11 | สุขภาพผู้เล่น & เจ็บป่วยจากสภาพอากาศ + ร้านชุดตามฤดู (`E5`) | 🔴 รอเคาะ *(เสนอใหม่ · 10 คำถามแบบเลือกตอบ)* |
 
 ---
 
@@ -313,6 +313,7 @@ pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
 1. อ่านกฎกลางใน [`AGENTS.md`](AGENTS.md) และภาพรวมระบบทั้งหมดที่ [`docs/core/00-feature-map.md`](docs/core/00-feature-map.md)
 2. หากเพิ่งเข้ามาดูแล Domain ใดให้ใช้ Skill `domain-structure-analyzer` เพื่อดูโครงสร้าง `src/shared / src/server / src/client / art` และจุดที่ค้างของ Domain นั้นก่อน
 3. ก่อนเคาะหรือแก้ Domain ใด ให้เช็กผลกระทบข้ามระบบที่ [`docs/core/13-domain-dependency-matrix.md`](docs/core/13-domain-dependency-matrix.md) (หรือใช้ Skill `domain-lock-impact`)
+   - **อยากเสนอฟีเจอร์ใหม่หรือช่วยเคาะ Open Question:** ใช้ Skill `feature-proposal` — AI จะไล่ว่าต้องสร้างอะไรเพิ่ม (กติกา, Server, UI, NPC, อาคาร/แมป, ร้าน/การขาย, ไอเทม, Art, เศรษฐกิจ, คนเล่นน้อย, Guardrails, Scope) แล้วถามเป็นตัวเลือก ก/ข/ค ให้เลือก
 4. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/benchmarks/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/benchmarks/07-stardew-benchmark.md)
 5. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/core/01-open-questions.md`](docs/core/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
 6. **เคาะอะไรแล้วต้องแก้ README ใน PR เดียวกันเสมอ** (สถานะ Open Questions, แถวฟีเจอร์, จำนวนรวม, ผังโครงสร้าง, Milestone)
