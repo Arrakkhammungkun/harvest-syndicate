@@ -5,8 +5,8 @@ This is a placeholder mood image, NOT the art direction (owned by the UX/Art tea
 see docs/art-direction/). Style follows the current spec in docs/05: 16x16 tiles,
 16x32 characters, top-down 3/4 view, warm palette, coloured (non-black) outlines.
 
-Pure Python; with Pillow installed the SVG wraps a small 4x PNG (recommended),
-without it the SVG falls back to one <rect> per pixel run (~1 MB). Usage:
+Pure Python, no dependencies: the SVG is vector-only (one <path> per colour) because
+GitHub's SVG CSP blocks embedded images. Usage:
     python3 scripts/make-cover.py            # writes docs/assets/cover-concept.svg
     python3 scripts/make-cover.py out.png    # also writes a PNG preview (needs Pillow)
 """
@@ -363,8 +363,11 @@ draw_text(note, W - text_width(note, 1) - 4, H - 10, 1, (150, 160, 190))
 
 # --- export ----------------------------------------------------------------------------
 def to_svg():
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W*SCALE}" height="{H*SCALE}" '
-           f'shape-rendering="crispEdges" role="img" aria-label="Harvest Syndicate concept cover">']
+    """Pure vector SVG: one <path> per colour, made of horizontal pixel runs.
+
+    GitHub serves SVGs with CSP `default-src 'none'`, which blocks embedded data: images,
+    so the cover must be drawn with shapes only (no <image>)."""
+    runs = {}
     for y in range(H):
         x = 0
         while x < W:
@@ -372,29 +375,28 @@ def to_svg():
             x2 = x + 1
             while x2 < W and px[y][x2] == c:
                 x2 += 1
-            out.append(f'<rect x="{x}" y="{y}" width="{x2-x}" height="1" fill="#{c[0]:02x}{c[1]:02x}{c[2]:02x}"/>')
+            runs.setdefault(c, []).append(f"M{x} {y}h{x2-x}v1h-{x2-x}z")
             x = x2
+    bg = max(runs, key=lambda c: len(runs[c]))
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W*SCALE}" height="{H*SCALE}" '
+           f'shape-rendering="crispEdges" role="img" aria-label="Harvest Syndicate concept cover">',
+           f'<rect width="{W}" height="{H}" fill="#{bg[0]:02x}{bg[1]:02x}{bg[2]:02x}"/>']
+    for c, segs in runs.items():
+        if c != bg:
+            out.append(f'<path fill="#{c[0]:02x}{c[1]:02x}{c[2]:02x}" d="{"".join(segs)}"/>')
     out.append("</svg>")
-    return "\n".join(out)
+    return "\n".join(out) + "\n"
 
 
 root = Path(__file__).resolve().parent.parent
 svg_path = root / "docs" / "assets" / "cover-concept.svg"
 svg_path.parent.mkdir(parents=True, exist_ok=True)
-try:
-    from PIL import Image  # preferred: tiny SVG wrapping a 4x nearest-neighbour PNG (no Git LFS needed)
-    import base64, io
+svg_path.write_text(to_svg())
+print(f"wrote {svg_path} ({svg_path.stat().st_size // 1024} KB)")
+
+if len(sys.argv) > 1:
+    from PIL import Image  # optional PNG preview
     img = Image.new("RGB", (W, H))
     img.putdata([c for row in px for c in row])
-    big = img.resize((W * SCALE, H * SCALE), Image.NEAREST)
-    buf = io.BytesIO(); big.save(buf, "PNG", optimize=True)
-    b64 = base64.b64encode(buf.getvalue()).decode()
-    svg_path.write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W*SCALE} {H*SCALE}" width="{W*SCALE}" height="{H*SCALE}" '
-        f'role="img" aria-label="Harvest Syndicate concept cover">'
-        f'<image width="{W*SCALE}" height="{H*SCALE}" href="data:image/png;base64,{b64}"/></svg>\n')
-    if len(sys.argv) > 1:
-        big.save(sys.argv[1]); print(f"wrote {sys.argv[1]}")
-except ImportError:
-    svg_path.write_text(to_svg())  # fallback: one <rect> per pixel run (larger file)
-print(f"wrote {svg_path} ({svg_path.stat().st_size // 1024} KB)")
+    img.resize((W * SCALE, H * SCALE), Image.NEAREST).save(sys.argv[1])
+    print(f"wrote {sys.argv[1]}")
