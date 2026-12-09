@@ -66,7 +66,7 @@
 
 ## Domain F: Town Hub, Society, Politics & Events *(9 ระบบ: `F1–F9`)*
 - **เอกสารหลัก:** `docs/game-design/10-town-shops-and-events.md`, `docs/game-design/11-endgame-systems.md`, `docs/game-design/04-risk-social-world.md`
-- **สถานะปัจจุบัน:** `F4` (Living Records & Chronicle), `F6` (Town Hub & Facilities) = `ชัดระดับแนวคิด`; `F5` (Derby/Valley), `F7` (Events Calendar), `F9` (Museum & Monuments) = `เสนอเพิ่ม` | **ค้าง:** `F1` (สหกรณ์/แก๊ง/สัญญาจ้าง/ปล่อยกู้), `F2` (ตำแหน่งเมือง), `F3` (Town Eras), `F8` (สายลับ/คว่ำบาตร/ถอดถอน)
+- **สถานะปัจจุบัน:** `F4` (Living Records & Chronicle), `F6` (Town Hub & Facilities) = `ชัดระดับแนวคิด`; `F5` (Derby/Valley), `F7` (Events Calendar), `F9` (Museum & Monuments) = `เสนอเพิ่ม` | **ค้าง:** `F1` (สหกรณ์/แก๊ง/สัญญาจ้าง — ตัดปล่อยกู้ไป `C9`), `F2` (ตำแหน่งเมือง), `F3` (Town Eras), `F8` (สายลับ/คว่ำบาตร/ถอดถอน)
 - **Ownership:**
   - `src/shared/`: Contract/Loan Schemas, Town Era Thresholds, Election/Term Rules, Event Calendar Definitions
   - `src/server/`: Persistent Town Hub Colyseus Room, Contract Escrow & Loan Enforcement (PG), Town Era Pool, Chronicle Recorder

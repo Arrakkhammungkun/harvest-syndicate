@@ -21,7 +21,7 @@
    - `fix/<topic>` — แก้บั๊ก
 2. **ตรวจผลกระทบข้าม Domain ก่อนแก้ (สำคัญมาก):**
    - อ่าน [`AGENTS.md`](AGENTS.md) และ [`docs/core/13-domain-dependency-matrix.md`](docs/core/13-domain-dependency-matrix.md)
-   - ใช้ Workspace Skills ใน `.agents/skills/` (`domain-structure-analyzer`, `domain-lock-impact`, `balance-and-exploit-check`)
+   - ใช้ Workspace Skills ใน `.agents/skills/` (`domain-structure-analyzer`, `domain-lock-impact`, `balance-and-exploit-check`, `feature-proposal` — เสนอฟีเจอร์/เคาะแบบเลือกตอบ)
    - ระบุใน PR ให้ชัดเจนว่า **กระทบ Domain ไหนบ้าง** และ **กันช่องโหว่ Alt-Account (`Q4`) ยังไง**
 3. **ตรวจความตรงกันของเอกสาร:**
    - หากเพิ่ม/แก้ฟีเจอร์หรือสถานะใน `docs/core/00-feature-map.md` ต้องอัปเดต `README.md` ให้ตรงกัน (Skill `spec-and-feature-sync`)
