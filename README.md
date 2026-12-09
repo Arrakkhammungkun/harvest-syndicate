@@ -1,7 +1,10 @@
 # Harvest Syndicate *(Working Title)*
 
-<p align="center"><img src="docs/assets/cover-concept.svg" alt="Harvest Syndicate concept cover — ฟาร์มกลางวัน / โจรใต้แสงตะเกียงกลางคืน" width="720"></p>
-<p align="center"><sub>🖼️ <b>ภาพปกชั่วคราว (Concept)</b> สไตล์ Pixel 16px มุมบนเอียงแบบเกมฟาร์ม ตามสเปกปัจจุบันใน <a href="docs/05-art-controls-ui-spec.md"><code>docs/05</code></a> — <b>ยังไม่ใช่ Art Direction จริง</b> (ทีม UX กำลังโหวตที่ <a href="docs/art-direction/index.html">Art Direction Board</a>) · สร้างด้วย <a href="scripts/make-cover.py"><code>scripts/make-cover.py</code></a><br>🤖 ภาพจาก AI ใช้ได้แค่เป็น concept/mood เท่านั้น ห้ามเป็น asset ในเกม — ดู <a href="docs/references/22-ai-art-prompt-guide.md">AI Art Prompt Guide</a></sub></p>
+<p align="center"><img src="docs/assets/keyart-ai-concept.jpg" alt="Harvest Syndicate AI concept key art — ฟาร์มกลางวัน / โจรใต้แสงตะเกียงกลางคืน" width="720"></p>
+<p align="center"><sub>🤖 <b>Key Art จาก AI (Concept เท่านั้น)</b> — บอกอารมณ์เกม "ฟาร์มกลางวัน วางแผนกลางคืน" <b>ไม่ใช่หน้าตาในเกมจริง</b> (ภาพจาก AI ใช้เป็น concept/mood เท่านั้น ห้ามเป็น asset ในเกม — ดู <a href="docs/references/22-ai-art-prompt-guide.md">AI Art Prompt Guide</a>)</sub></p>
+
+<p align="center"><img src="docs/assets/cover-concept.svg" alt="Harvest Syndicate pixel concept — ภาพแนว 16px ใกล้เคียงหน้าตาในเกม" width="560"></p>
+<p align="center"><sub>🎮 <b>หน้าตาในเกมจะใกล้แบบนี้</b> — Pixel 16px มุมบนเอียง ตามสเปกปัจจุบันใน <a href="docs/05-art-controls-ui-spec.md"><code>docs/05</code></a> (ภาพชั่วคราว ยังไม่ใช่ Art Direction จริง — ทีม UX กำลังโหวตที่ <a href="docs/art-direction/index.html">Art Direction Board</a>) · สร้างด้วย <a href="scripts/make-cover.py"><code>scripts/make-cover.py</code></a></sub></p>
 
 > 📖 **อ่านเอกสารแบบ Wiki:** [github.com/eakkaphop-242/harvest-syndicate/wiki](https://github.com/eakkaphop-242/harvest-syndicate/wiki) — สำเนาอ่านง่ายของ `docs/` มีเมนูข้างแยกหมวด (**แก้ที่ repo ผ่าน PR เท่านั้น** แล้วรัน `python3 scripts/sync-wiki.py --push`)
 
@@ -264,7 +267,7 @@ harvest-syndicate/
 │   ├── benchmarks/                 # เทียบเกมอ้างอิง: 02 Hay Day, 07 Stardew Valley
 │   ├── tech/                       # สถาปัตยกรรม: 12 Tech Stack & Art Pipeline, 19 Tech Foundation
 │   ├── references/                 # ไฟล์อ้างอิง: 22 AI Art Prompt Guide (ภาพ AI ใช้เป็น concept/mood เท่านั้น)
-│   ├── assets/cover-concept.svg    # ภาพปกชั่วคราว (concept) ใน README/Wiki — สร้างจาก scripts/make-cover.py
+│   ├── assets/                     # ภาพใน README/Wiki: keyart-ai-concept.jpg (AI concept) + cover-concept.svg (pixel 16px จาก scripts/make-cover.py)
 │   ├── 05-art-controls-ui-spec.md  # สเปกภาพ/การควบคุม/UI (ทีม UX ดูแล)
 │   └── art-direction/index.html    # Art Direction Board: ตัวอย่างแนวภาพ 8 แบบให้ทีมโหวต (ทีม UX ดูแล)
 ├── .github/
