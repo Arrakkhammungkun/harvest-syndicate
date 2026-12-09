@@ -16,4 +16,4 @@ Vite เสิร์ฟโฟลเดอร์นี้ที่ `/game/...` �
 - เลเยอร์ตาม [`docs/tech/12`](../../docs/tech/12-tech-stack-and-art-pipeline.md): `Ground`, `Water`, `Paths`, `Collision`, `YSortObjects`, `LightSources`, `Zones`
 - **อาคารแต่ละหลังเป็นแมปแยก** (แบบ Stardew) — ประตูเป็น object ใน `Zones`: `type = door`, properties `targetMap`, `targetSpawn`; จุดเกิดเป็น object `type = spawn`, `name = <ชื่อจุด>`
 - ภายในบ้านผู้เล่นเป็นเขตปลอดขโมย (`docs/game-design/15`) — ใส่ property `safeZone = true` ที่แมปภายในบ้าน
-- การแบ่ง/ขยาย Farm District รอเคาะ `Q3` — ตอนนี้ทำ `farm-district-01` แมปเดียวพอ
+- การแบ่ง/ขยาย Farm District เคาะแล้วใน `Q3` (ดู `docs/game-design/15`) — เริ่มจาก `farm-district-01` แมปเดียว แล้วค่อยเพิ่มตามจำนวนผู้เล่น
