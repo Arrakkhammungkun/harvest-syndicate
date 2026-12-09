@@ -6,5 +6,5 @@ export default defineConfig({
   publicDir: "../../public",
   plugins: [preact()],
   build: { outDir: "../../dist/client", emptyOutDir: true },
-  server: { proxy: { "/api": "http://localhost:2567", "/ws": { target: "ws://localhost:2567", ws: true } } },
+  server: { proxy: { "/api": "http://localhost:2567" } },
 });

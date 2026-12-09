@@ -220,12 +220,13 @@ harvest-syndicate/
 ```bash
 pnpm install
 cp .env.example .env     # DATABASE_URL, PORT
-pnpm db:up               # เปิด PostgreSQL ผ่าน Docker
-pnpm dev                 # server (tsx watch) + client (vite) พร้อมกัน
+pnpm db:up               # เปิด PostgreSQL ผ่าน Docker (ต้องเปิด Docker/OrbStack ก่อน)
+pnpm db:migrate          # สร้างตารางจาก drizzle/ (แก้ schema แล้วรัน pnpm db:generate ก่อน)
+pnpm dev                 # server :2567 + client http://localhost:5173 (dev ต่อ WebSocket ตรงที่ :2567)
 pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
 ```
 
-> สถานะโค้ดตอนนี้เป็นโครงเริ่มต้น (scaffold): เดินในห้อง `town` + นาฬิกาโลก + schema DB — ยังไม่มีระบบเกมจริง
+> สถานะโค้ดตอนนี้เป็นโครงเริ่มต้น (scaffold) ทดสอบแล้ว: Postgres ขึ้น + migrate ได้ 3 ตาราง, หน้าเกมต่อห้อง `town` ได้ — ยังไม่มีระบบเกมจริง และ server ยังไม่ได้เขียน/อ่าน DB
 
 ---
 
