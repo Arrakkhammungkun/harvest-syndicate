@@ -7,7 +7,7 @@
 | :--- | :--- | :--- |
 | **`core/`** | | **ภาพรวม & การตัดสินใจ — อ่านก่อน** |
 | 00 | [`00-feature-map.md`](core/00-feature-map.md) | แตกฟีเจอร์ทั้งหมด Domain A–I พร้อมสถานะ (ต้องตรงกับ README) |
-| 01 | [`01-open-questions.md`](core/01-open-questions.md) | คำถามที่ทีมต้องเคาะ Q1–Q12 + Impact Guide |
+| 01 | [`01-open-questions.md`](core/01-open-questions.md) | คำถามที่ทีมต้องเคาะ Q1–Q13 + Impact Guide |
 | 13 | [`13-domain-dependency-matrix.md`](core/13-domain-dependency-matrix.md) | ผลกระทบข้ามระบบเวลาเคาะ Domain |
 | 14 | [`14-time-and-core-decisions.md`](core/14-time-and-core-decisions.md) | Decision Record: เวลาเซิร์ฟเวอร์, บิล 24 ชม., ขโมยช้า |
 | 20 | [`20-design-review-2026-12.md`](core/20-design-review-2026-12.md) | Design Review 2026-12: เกมกลมหรือยัง, จุดเบื่อ, Endgame + 8 ข้อที่ต้องเคาะเพิ่ม |
