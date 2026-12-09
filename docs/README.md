@@ -1,6 +1,6 @@
 # สารบัญเอกสาร (Docs Index)
 
-เอกสารแยกโฟลเดอร์ตามประเภท แต่ **เลขหน้าไฟล์ (`00`–`21`) คงเดิม** — เวลาเอกสารอ้าง "ดู `17`" หรือ `docs/12` ให้หาเลขนั้นในตารางนี้
+เอกสารแยกโฟลเดอร์ตามประเภท แต่ **เลขหน้าไฟล์ (`00`–`22`) คงเดิม** — เวลาเอกสารอ้าง "ดู `17`" หรือ `docs/12` ให้หาเลขนั้นในตารางนี้
 เพิ่มเอกสารใหม่: ใช้เลขถัดไป วางในโฟลเดอร์ที่ตรงประเภท และเพิ่มแถวในตารางนี้ + ผังโครงสร้างใน [`README.md`](../README.md) (ลิงก์ทุกตัวถูกตรวจโดย `verify-docs.py`)
 
 | เลข | ไฟล์ | เรื่อง |
@@ -30,6 +30,8 @@
 | **`tech/`** | | **สถาปัตยกรรม & เทคนิค** |
 | 12 | [`12-tech-stack-and-art-pipeline.md`](tech/12-tech-stack-and-art-pipeline.md) | Tech Stack & Art Asset Pipeline |
 | 19 | [`19-tech-foundation.md`](tech/19-tech-foundation.md) | โครง tech กลาง & วิธีเพิ่มโมดูล Domain |
+| **`references/`** | | **ไฟล์อ้างอิง (ไม่ใช่มติ/สเปก)** |
+| 22 | [`22-ai-art-prompt-guide.md`](references/22-ai-art-prompt-guide.md) | บรีฟ AI ทำภาพ concept/mood เท่านั้น (ห้ามเป็น asset ในเกม, ห้ามใส่ชื่อเกมอื่นใน prompt) |
 | **งานภาพ (ทีม UX ดูแล)** | | |
 | 05 | [`05-art-controls-ui-spec.md`](05-art-controls-ui-spec.md) | สเปกภาพ การควบคุม UI |
 | — | [`art-direction/index.html`](art-direction/index.html) | Art Direction Board 8 แนวภาพ |
