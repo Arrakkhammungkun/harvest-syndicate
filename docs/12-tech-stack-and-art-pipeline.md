@@ -27,7 +27,7 @@
    - Server ตรวจระยะเดิน, Stamina, ระยะเวลาร่ายขุด/ขโมย, AI หมาเฝ้าแปลง/ตำรวจ, และสุ่มดรอปของทั้งหมด
 2. **แยก Real-Time RAM Loop ออกจาก PostgreSQL Transaction:**
    - **In-Memory Loop (`20 Hz` tick):** การเดิน, Light PvP, ตรวจสายตาตำรวจ, ตกปลา, ขุดเหมือง, World Clock
-   - **PostgreSQL Transaction:** การซื้อขายตลาด, จ่ายภาษี, จำนำ/ไถ่ถอน, ประมูล, Shipping Bin Cutoff (`24 ชม.`) — ใช้ DB Transaction + Row Lock (`SELECT ... FOR UPDATE`) กันเงินเบิ้ลหรือประมูลชนกัน
+   - **PostgreSQL Transaction:** การซื้อขายตลาด, จ่ายภาษี, จำนำ/ไถ่ถอน, ประมูล, Shipping Bin Staggered Cutoff (`6 ชม.`) — ใช้ DB Transaction + Row Lock (`SELECT ... FOR UPDATE`) กันเงินเบิ้ลหรือประมูลชนกัน
 3. **Weekly Meta & Balance Summary (สรุปผลรายสัปดาห์จาก PostgreSQL):**
    - บันทึก **`telemetry_events` & `economy_ledger`** สำหรับทุกธุรกรรมสำคัญ (พืชที่ปลูก/ขาย, ราคาตลาดเฉลี่ย, รายได้ปศุสัตว์/ตกปลา/ของป่า, อัตราขโมยสำเร็จ vs โดนจับติดคุก, เงินเข้า vs เงินออกจากระบบ)
    - มี **Weekly SQL Report / Script** สรุปทุกสัปดาห์ให้ทีมดูว่าสายไหน OP, พืชไหนล้น/ร้าง, หรือโจรเก่ง/อ่อนเกินไป แล้วแก้ตัวเลขใน `src/shared/balance-config.ts` ได้ทันที

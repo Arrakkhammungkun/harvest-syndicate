@@ -5,8 +5,8 @@
 ---
 
 ## Domain A: Core World, Time & Seasons *(5 ระบบ: `A1–A5`)*
-- **เอกสารหลัก:** `docs/14-time-and-core-decisions.md`, `docs/11-endgame-systems.md`
-- **สถานะปัจจุบัน:** `A1` (`ชัดระดับแนวคิด`: Persistent 24/7, 1 วัน = 30–45 นาทีจริง, No Menu-Pause, บิล 24 ชม.), `A2` (`ชัดระดับแนวคิด`: 4 ฤดู + อากาศ) | **ค้าง:** `A3` (Calamities), `A4` (Safe Hibernation), `A5` (Soft Reset — `Q8`)
+- **เอกสารหลัก:** `docs/14-time-and-core-decisions.md`, `docs/11-endgame-systems.md`, `docs/17-dynamic-market-and-economy-spec.md`
+- **สถานะปัจจุบัน:** `A1` (`ชัดระดับแนวคิด`: Persistent 24/7, 1 วัน = 30–45 นาทีจริง, No Menu-Pause, บิล 24 ชม.), `A2` (`ชัดระดับแนวคิด`: 4 ฤดู, `1 ฤดู = 144 วันเกม / 72 ชม.จริง` + `Post-Season Buffer` + อากาศ) | **ค้าง:** `A3` (Calamities), `A4` (Safe Hibernation), `A5` (Soft Reset — `Q8`)
 - **Ownership:**
   - `src/shared/`: `WorldClock`, `SeasonEnum`, `WeatherState`, `CharterCycleConfig`
   - `src/server/`: In-Memory World Clock Daemon, Seasonal Transition Job, Hibernation Guard (ตรวจหนี้/ค่าหัว/สถานะถูกปล้น), Soft Reset Migration Script
@@ -21,7 +21,7 @@
 - **สถานะปัจจุบัน:** `B1` (ปลูกผัก), `B4` (Silo/Barn สด-เน่า + Backpack + Shipping Bin), `B6` (ซื้อ/ประมูลที่ดิน & Elastic Districts — รอเคาะโซนเสี่ยง `Q3`) = `ชัดระดับแนวคิด`; `B2` (ไม้ยืนต้น+เลื่อย/ขวาน) = `เสนอเพิ่ม` | **ค้าง:** `B3` (Genetics), `B5` (ทำอาหาร/แปรรูป — `Q5`), `B7` (คราฟของ & ขอบเขตสปริงเกอร์)
 - **Ownership:**
   - `src/shared/`: Crop Growth & Freshness Formulas (`24–48h` fresh → `Stale` → `Spoiled`), Silo/Barn Capacity, Backpack Limit, Crafting/Cooking Recipe Schemas
-  - `src/server/`: PostgreSQL Plot/Tile States, Shipping Bin Daily Cutoff Worker (`24h`), District Plot Allocator/Deallocator
+  - `src/server/`: PostgreSQL Plot/Tile States, Shipping Bin Staggered Cutoff Worker (`6h`), District Plot Allocator/Deallocator
   - `src/client/`: Tile Grid Hitbox, Plant Growth Sprites, Silo/Barn/Backpack UI (แสดง Badge สถานะสด-เน่าให้คนคัดเอง), Workbench & Cooking UI
   - `Art`: Crop 4–5 Growth Stages + Withered/Stale State, Fruit Trees, Craftable Objects (`16x16`–`32x32 px`)
 - **Blockers ที่ต้องเคาะ:** โซนปลอดภัย vs ทำเลทอง (`Q3`), สมดุลอาหารใน `Q5`, ขอบเขตสปริงเกอร์กับ Time Bottleneck (`B7` / `Q9`)
@@ -29,13 +29,13 @@
 ---
 
 ## Domain C: Dynamic Economy, Shops, Tax & Export *(8 ระบบ: `C1–C8`)*
-- **เอกสารหลัก:** `docs/03-economy-tax-pawn.md`, `docs/10-town-shops-and-events.md`, `docs/11-endgame-systems.md`
-- **สถานะปัจจุบัน:** `C4` (ภาษี→จำนำ→ยึด→ประมูล — รอบบิล 24 ชม.), `C6` (ร้าน NPC, พ่อค้าเร่ & ตลาดมืด) = `ชัดระดับแนวคิด`; `C2` (Price Floor NPC Orders + แผงค้า) = `เสนอเพิ่ม` | **ค้าง:** `C1` (`ต้องทำสูตร` ตลาดผันผวน + Bulk Tax), `C3` (`ต้องทำสูตร` Upkeep), `C5` (ทางรอดล้มละลาย — `Q4`), `C7` (Port Export & Caravans), `C8` (Futures & Insurance)
+- **เอกสารหลัก:** `docs/03-economy-tax-pawn.md`, `docs/10-town-shops-and-events.md`, `docs/11-endgame-systems.md`, `docs/17-dynamic-market-and-economy-spec.md`
+- **สถานะปัจจุบัน:** `C1` (Hybrid Integral Slippage, Recovery 24–36 ชม., Demand Quotas, `own_produced_credit` Bulk Tax), `C3` (Cold Storage 8%/24 ชม. & Progressive Land Upkeep), `C4` (ภาษี→จำนำ→ยึด→ประมูล — รอบบิล 24 ชม.), `C6` (ร้าน NPC, พ่อค้าเร่ & ตลาดมืด) = `ชัดระดับแนวคิด`; `C2` (Price Floor Quota + แผงค้า) = `เสนอเพิ่ม` | **ค้าง:** `C5` (ทางรอดล้มละลาย — `Q4`), `C7` (Port Export & Caravans), `C8` (Futures & Insurance)
 - **Ownership:**
-  - `src/shared/`: Supply/Demand Price Curve, Bulk Tax Tiers, Upkeep Cost Calculator, Pawn Interest & Auction Rules
+  - `src/shared/`: Supply/Demand Integral Curves, Bulk Tax + `own_produced_credit` Rules, Upkeep Cost Calculator, Pawn Interest & Auction Rules
   - `src/server/`: PostgreSQL ACID Ledger (Wallet, Orders, Pawn Contracts, Auction Bids, Futures) + Weekly Meta Telemetry, In-Memory Price Cache, 24h Billing Cron
   - `src/client/`: Preact / HTML+CSS UI Overlay สำหรับ Market Board, Bulk Tax Preview, Pawn/Auction House, Shop Modals (ฟอนต์ไทยคมชัด)
-- **Blockers ที่ต้องเคาะ:** สูตร `C1/C3`, กฎกัน Alt-Account (`Q4`), ขอบเขต `C5` ไม่ให้บอทฟาร์มเงิน, กติกา Caravan PvP (`C7`)
+- **Blockers ที่ต้องเคาะ:** กฎกัน Alt-Account ที่เหลือใน `C4/C5/C8` (`Q4`), ขอบเขต `C5` ไม่ให้บอทฟาร์มเงิน, กติกา Caravan PvP (`C7`)
 
 ---
 
@@ -86,8 +86,8 @@
 ---
 
 ## Domain H: Productive Livestock & Companion Pets *(6 ระบบ: `H1–H6`)*
-- **เอกสารหลัก:** `docs/06-livestock-and-pets.md`
-- **สถานะปัจจุบัน:** `H1` (โรงเรือน/ทุ่งหญ้า), `H4` (สัตว์เลี้ยงคู่ใจ: หมา/แมว/หนู/นก — Cozy/Cosmetics) = `ชัดระดับแนวคิด` | **ค้าง:** `H2` (`ต้องทำสูตร` อาหารสัตว์ & ผลผลิต), `H3` (`ยังไม่กลม` สุขภาพ/ตาย/โดนขโมย-ยึดไหม — `Q5`), `H5` (ความสามารถเฉพาะ หมา/แมว/หนู/นก), `H6` (`ยังไม่กลม` การได้มา/ผสมพันธุ์/กฎคุ้มครองสัตว์คู่ใจ)
+- **เอกสารหลัก:** `docs/06-livestock-and-pets.md`, `docs/17-dynamic-market-and-economy-spec.md`
+- **สถานะปัจจุบัน:** `H1` (โรงเรือน/ทุ่งหญ้า), `H2` (สูตรอาหารสัตว์ `Fresh 1:1 / Stale 1.35:1` vs NPC `1.15x`), `H4` (สัตว์เลี้ยงคู่ใจ: หมา/แมว/หนู/นก — Cozy/Cosmetics) = `ชัดระดับแนวคิด` | **ค้าง:** `H3` (`ยังไม่กลม` สุขภาพ/ตาย/โดนขโมย-ยึดไหม — `Q5`), `H5` (ความสามารถเฉพาะ หมา/แมว/หนู — ส่วนนกเคาะเป็น Price Alert แล้ว), `H6` (`ยังไม่กลม` การได้มา/ผสมพันธุ์/กฎคุ้มครองสัตว์คู่ใจ)
 - **Ownership:**
   - `src/shared/`: Animal Types (Coop/Barn/Apiary vs Companion), Feed & Production Timers (`12–24h` feed trough!), Pet Bond & Cosmetic Slots
   - `src/server/`: Livestock Health/Hunger Job, Pet Follow/Emote State, Shelter Recovery Logic (`H6`)
