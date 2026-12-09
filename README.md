@@ -183,7 +183,8 @@ harvest-syndicate/
 │   ├── 15-storage-backpack-and-map-layout.md # สเปก Silo/Barn (สด-เน่า), Backpack, Shipping Bin & แผนที่ยืดหยุ่น
 │   ├── 16-character-actions-and-crafting.md  # ตาราง Action ตัวละคร, Tool Tiers, Animation States & ระบบคราฟของ
 │   ├── 17-dynamic-market-and-economy-spec.md # สเปกสูตรตลาดผันผวน, Bulk Tax, Upkeep, ฤดู 72 ชม. & อาหารสัตว์ (`C1–C3, H2`)
-│   └── 18-home-and-building-decoration.md    # ตกแต่งบ้าน/เล้าไก่/เล้าหมู/คอกวัว/คอกม้า + ม้า (`E4, H7`, Q10)
+│   ├── 18-home-and-building-decoration.md    # ตกแต่งบ้าน/เล้าไก่/เล้าหมู/คอกวัว/คอกม้า + ม้า (`E4, H7`, Q10)
+│   └── art-direction/index.html  # Art Direction Board: ตัวอย่างแนวภาพ 8 แบบ (เคลื่อนไหว) ให้ทีมโหวต — ยังไม่ล็อก
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ
