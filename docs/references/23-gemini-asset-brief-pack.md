@@ -18,13 +18,47 @@
 
 ## ด่าน 1 — Prompt ให้ Gemini ช่วยทำบรีฟ (ข้อความ)
 
+### 1.0 ก้อนกติกาที่ตัดสินแล้ว (Locked Rules)
+
+ใส่ก้อนนี้ทุกครั้งเพื่อให้ Gemini **ไม่ถามซ้ำ** เรื่องที่ใช้กับทุกชิ้น — แหล่งที่มาอยู่ในตาราง แก้ที่ตารางนี้ก่อนแล้วค่อยแก้ก้อน prompt
+
+| กติกา | ค่า | สถานะ / ที่มา |
+| :--- | :--- | :--- |
+| ขนาด | tile `16×16`, ตัวละคร `16×32` ใน canvas `32×32`, ขยาย 3x/4x แบบ nearest-neighbor | ✅ [`docs/05`](../05-art-controls-ui-spec.md) |
+| เลเยอร์ตัวละคร | body → pants/shoes → shirt/outfit → hair → hat/accessory → tool | ✅ `docs/05` |
+| ฤดู | palette swap หญ้า/ต้นไม้/น้ำ/หลังคา — ไม่วาดใหม่ | ✅ `docs/05` |
+| กลางวัน/กลางคืน | tint shader + point light (เสาไฟ ตะเกียง ไฟฉาย) — ไม่วาดใหม่ | ✅ `docs/05` |
+| คุณภาพผลผลิต | 3 ขั้น ปกติ / เงิน / ทอง | ✅ `B1` |
+| พืชไม่รดน้ำ | แค่หยุดโตวันนั้น **ไม่เหี่ยว** — ภาพเหี่ยว/เน่าใช้เฉพาะผักค้างแปลงข้ามฤดู | ✅ `B1` + Audit M1 |
+| กลางคืน | โจรต้องมองออกว่าแปลงไหนโตแล้ว → สีพืชโตเต็มที่ต้องไม่มืดเท่าดินเมื่อโดน tint | ✅ ธีมเกม (Domain D) |
+| เส้นขอบ | `{OUTLINE}` | 🟡 รอทีม UX (ตัวเลือกบน [Art Direction Board](../art-direction/index.html)) |
+| ทิศแสงหลัก | บนเฉียงซ้าย | 🟡 ข้อเสนอ รอทีม UX |
+| ล้นช่อง | พืชเตี้ยอยู่ใน `16×16` เป๊ะ · พืชสูงใช้ `16×32` ล้นขึ้นด้านบนเท่านั้น · ห้ามล้นด้านข้าง | 🟡 ข้อเสนอ รอทีม UX |
+| บอกว่าพร้อมเก็บ | รูปทรงพืชบอกเอง (MUST) · ประกาย/ไฮไลต์เป็น LATER | 🟡 ข้อเสนอ รอทีม UX |
+| ป้ายคุณภาพ | overlay `16×16` ชุดกลาง 1 ชุดใช้กับทุกไอเทม | 🟡 ข้อเสนอ รอทีม UX |
+| สีต่อชิ้น | ไม่เกิน 16 สี จาก palette กลางของทีม | 🟡 ข้อเสนอ รอทีม UX กำหนด palette |
+
+> 🟡 = ใส่ใน prompt ได้เลยเพื่อลดคำถาม แต่ทีม UX เปลี่ยนได้ — เมื่อเคาะแล้วเปลี่ยนเป็น ✅ และแก้ก้อน prompt ให้ตรง
+
+### 1.1 Prompt ทำบรีฟ
+
 Copy ทั้งก้อน แล้วแก้ช่อง `{…}`:
 
 ```text
 You are helping a small indie team plan ONE pixel-art game asset. Do not draw anything. Reply as a checklist in Thai.
 
 Game: top-down 3/4 view multiplayer farming game. Players farm by day; at night some players sneak around as light-hearted thieves while others guard. 4 seasons, day/night lighting, weather.
-Art spec (fixed, do not change): tiles {TILE}x{TILE} px, characters 16x32 px inside a 32x32 canvas, scaled up with nearest-neighbor, limited palette, no anti-aliasing. Characters use paper-doll layers: base body, pants/shoes, shirt/outfit, hair, hat/accessory, held tool.
+LOCKED RULES (already decided for the whole game; do not ask about these, do not change them):
+- Tiles {TILE}x{TILE} px; characters 16x32 px inside a 32x32 canvas; scaled up 3x/4x with nearest-neighbor; no anti-aliasing.
+- Max 16 colors per asset from the team palette. Outline: {OUTLINE}. Main light from the top-left.
+- Characters use paper-doll layers: base body, pants/shoes, shirt/outfit, hair, hat/accessory, held tool.
+- Seasons = palette swap; day/night = tint shader + point lights. No redraw for either.
+- Short crops stay inside one 16x16 tile; tall crops use 16x32 and may extend upward only; never overflow sideways.
+- Crop quality has 3 tiers (normal/silver/gold) shown by one shared 16x16 badge overlay used on every item.
+- Unwatered crops just pause growth (no wilting). A withered/rotten look is only for crops left in the field when the season changes.
+- Ready-to-harvest must read from the crop's shape itself; sparkle effects are LATER.
+- At night thieves must still tell grown crops from soil, so mature plants must stay brighter than the soil under the night tint.
+- Do not add new content (new crop variants, colors, items) that is not in the asset request.
 
 Asset to plan: {ASSET NAME} — {ONE LINE: what it is and where it appears}
 Category: {character | tile | building | interior | item icon | UI | effect}
@@ -35,13 +69,15 @@ List:
 3. Seasonal and night versions needed (or say "handled by tint/lighting, no redraw").
 4. Layers to keep separate in the source file.
 5. Readability risks at small size (silhouette, contrast with grass/soil).
-6. Questions the art team must decide before drawing.
+6. At most 3 questions that are specific to THIS asset only (skip anything covered by the locked rules).
 Do not invent gameplay numbers. Do not mention or imitate any existing game, artist or brand.
 ```
 
 > ใส่คำตอบของ Gemini ลงหัวข้อ "บรีฟ" ใน Issue แล้วให้ทีม UX ตัด/แก้ก่อน — **Gemini เสนอ ทีมตัดสิน**
 
 ## ด่าน 2 — Prompt ภาพอ้างอิง (เจนภาพ)
+
+> 🧪 **ผลทดลองจริง (กะหล่ำ 5 ระยะ, 2026-12-10):** ภาพสวยและใช้เป็น ref เรื่องทรง/ลำดับโต/สีได้ดี แต่วัดแล้ว **1 ช่องมี ~9,600 สี** (noise + ไล่สี), รายละเอียดจริงราว **32px ไม่ใช่ 16px**, ขนาดพิกเซลไม่สม่ำเสมอ และระยะสุดท้าย **ล้นช่อง** — ลองย่อเป็น 16×16 จริงแล้วต้นกล้าและเส้นขอบหายเกือบหมด → ยืนยันว่า **ต้องวาดใหม่บน grid** โดยเน้นทรงให้อ่านออกมากกว่ารายละเอียด
 
 ### 2.1 ก้อนล็อกสไตล์ (วางหน้าทุก prompt)
 
