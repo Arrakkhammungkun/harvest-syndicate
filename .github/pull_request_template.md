@@ -19,4 +19,5 @@
 - [ ] ไม่ได้ Push ตรงเข้า `main` (แตก Branch ตาม `CONTRIBUTING.md`)
 - [ ] เช็กผลกระทบข้าม Domain (`domain-lock-impact`) และสมดุล (`balance-and-exploit-check`) แล้ว
 - [ ] อัปเดต `docs/00-feature-map.md`, `docs/01-open-questions.md`, และ `README.md` ให้ตรงกันแล้ว (ถ้าเกี่ยวข้อง)
+- [ ] **ถ้า PR นี้เคาะ/ตัดสินใจอะไร ได้แก้ `README.md` ใน PR นี้แล้ว** (สถานะ Open Questions, แถวฟีเจอร์, จำนวนรวม, ผังโครงสร้าง, Milestone)
 - [ ] รัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ผ่าน `OK` แล้ว
