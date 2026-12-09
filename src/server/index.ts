@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+try { process.loadEnvFile(); } catch { /* ไม่มี .env — ใช้ค่า default */ }
 import path from "node:path";
 import express from "express";
 import { Server } from "@colyseus/core";
