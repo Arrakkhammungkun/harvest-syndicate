@@ -47,7 +47,7 @@ src/
 6. ค่าบาลานซ์ → หัวข้อใหม่ใน `src/shared/balance-config.ts` **เฉพาะค่าที่ทีมเคาะแล้ว** พร้อมคอมเมนต์อ้างเอกสาร
 7. ตามกฎ `AGENTS.md`: อัปเดต Feature Map/README/Open Questions ใน PR เดียวกัน
 
-**ข้อห้ามข้ามโมดูล:** โมดูลไม่ import โมดูลอื่นตรงๆ ให้เรียกผ่านฟังก์ชันที่ export จาก `index.ts` ของโมดูลนั้น (จุดเชื่อมข้าม Domain ดูที่ [`13-domain-dependency-matrix.md`](13-domain-dependency-matrix.md))
+**ข้อห้ามข้ามโมดูล:** โมดูลไม่ import โมดูลอื่นตรงๆ ให้เรียกผ่านฟังก์ชันที่ export จาก `index.ts` ของโมดูลนั้น (จุดเชื่อมข้าม Domain ดูที่ [`13-domain-dependency-matrix.md`](../core/13-domain-dependency-matrix.md))
 
 ## 4. Protocol กลาง (สัญญาที่ FE ใช้)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify feature IDs, statuses, and summary counts across docs/00-feature-map.md and README.md."""
+"""Verify feature IDs, statuses, and summary counts across docs/core/00-feature-map.md and README.md."""
 
 from collections import Counter
 from pathlib import Path
@@ -7,7 +7,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[4]
-FEATURE_MAP = ROOT / "docs" / "00-feature-map.md"
+FEATURE_MAP = ROOT / "docs" / "core" / "00-feature-map.md"
 README = ROOT / "README.md"
 
 VALID_STATUSES = {
@@ -45,7 +45,7 @@ def main() -> int:
     rm_rows = re.findall(r"^\| ([A-Z]\d+) \| .*? \| [^`]*`([^`]+)` \|", rm_text, re.M)
 
     if not fm_rows:
-        print("ERROR: No feature rows found in docs/00-feature-map.md", file=sys.stderr)
+        print("ERROR: No feature rows found in docs/core/00-feature-map.md", file=sys.stderr)
         return 1
 
     bad_fm = [(fid, st) for fid, st in fm_rows if st not in VALID_STATUSES]
@@ -54,7 +54,7 @@ def main() -> int:
         return 1
 
     if fm_rows != rm_rows:
-        print("ERROR: Feature rows mismatch between docs/00-feature-map.md and README.md", file=sys.stderr)
+        print("ERROR: Feature rows mismatch between docs/core/00-feature-map.md and README.md", file=sys.stderr)
         print(f"  Feature Map count: {len(fm_rows)}", file=sys.stderr)
         print(f"  README count:      {len(rm_rows)}", file=sys.stderr)
         fm_set = set(fm_rows)

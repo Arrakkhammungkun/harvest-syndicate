@@ -5,7 +5,7 @@
 ---
 
 ## Domain A: Core World, Time & Seasons *(5 ระบบ: `A1–A5`)*
-- **เอกสารหลัก:** `docs/14-time-and-core-decisions.md`, `docs/11-endgame-systems.md`, `docs/17-dynamic-market-and-economy-spec.md`
+- **เอกสารหลัก:** `docs/core/14-time-and-core-decisions.md`, `docs/game-design/11-endgame-systems.md`, `docs/game-design/17-dynamic-market-and-economy-spec.md`
 - **สถานะปัจจุบัน:** `A1` (`ชัดระดับแนวคิด`: Persistent 24/7, 1 วัน = 30–45 นาทีจริง, No Menu-Pause, บิล 24 ชม.), `A2` (`ชัดระดับแนวคิด`: 4 ฤดู, `1 ฤดู = 144 วันเกม / 72 ชม.จริง` + `Post-Season Buffer` + อากาศ) | **ค้าง:** `A3` (Calamities), `A4` (Safe Hibernation), `A5` (Soft Reset — `Q8`)
 - **Ownership:**
   - `src/shared/`: `WorldClock`, `SeasonEnum`, `WeatherState`, `CharterCycleConfig`
@@ -17,7 +17,7 @@
 ---
 
 ## Domain B: Farming, Crafting & Land *(7 ระบบ: `B1–B7`)*
-- **เอกสารหลัก:** `docs/02-hayday-benchmark.md`, `docs/15-storage-backpack-and-map-layout.md`, `docs/16-character-actions-and-crafting.md`
+- **เอกสารหลัก:** `docs/benchmarks/02-hayday-benchmark.md`, `docs/game-design/15-storage-backpack-and-map-layout.md`, `docs/game-design/16-character-actions-and-crafting.md`
 - **สถานะปัจจุบัน:** `B1` (ปลูกผัก), `B4` (Silo/Barn สด-เน่า + Backpack + Shipping Bin), `B6` (ซื้อ/ประมูลที่ดิน & Elastic Districts — รอเคาะโซนเสี่ยง `Q3`) = `ชัดระดับแนวคิด`; `B2` (ไม้ยืนต้น+เลื่อย/ขวาน) = `เสนอเพิ่ม` | **ค้าง:** `B3` (Genetics), `B5` (ทำอาหาร/แปรรูป — `Q5`), `B7` (คราฟของ & ขอบเขตสปริงเกอร์)
 - **Ownership:**
   - `src/shared/`: Crop Growth & Freshness Formulas (`24–48h` fresh → `Stale` → `Spoiled`), Silo/Barn Capacity, Backpack Limit, Crafting/Cooking Recipe Schemas
@@ -29,7 +29,7 @@
 ---
 
 ## Domain C: Dynamic Economy, Shops, Tax & Export *(8 ระบบ: `C1–C8`)*
-- **เอกสารหลัก:** `docs/03-economy-tax-pawn.md`, `docs/10-town-shops-and-events.md`, `docs/11-endgame-systems.md`, `docs/17-dynamic-market-and-economy-spec.md`
+- **เอกสารหลัก:** `docs/game-design/03-economy-tax-pawn.md`, `docs/game-design/10-town-shops-and-events.md`, `docs/game-design/11-endgame-systems.md`, `docs/game-design/17-dynamic-market-and-economy-spec.md`
 - **สถานะปัจจุบัน:** `C1` (Hybrid Integral Slippage, Recovery 24–36 ชม., Demand Quotas, `own_produced_credit` Bulk Tax), `C3` (Cold Storage 8%/24 ชม. & Progressive Land Upkeep), `C4` (ภาษี→จำนำ→ยึด→ประมูล — รอบบิล 24 ชม.), `C6` (ร้าน NPC, พ่อค้าเร่ & ตลาดมืด) = `ชัดระดับแนวคิด`; `C2` (Price Floor Quota + แผงค้า) = `เสนอเพิ่ม` | **ค้าง:** `C5` (ทางรอดล้มละลาย — `Q4`), `C7` (Port Export & Caravans), `C8` (Futures & Insurance)
 - **Ownership:**
   - `src/shared/`: Supply/Demand Integral Curves, Bulk Tax + `own_produced_credit` Rules, Upkeep Cost Calculator, Pawn Interest & Auction Rules
@@ -40,7 +40,7 @@
 ---
 
 ## Domain D: Risk-Reward, Crime, Defense & Jail *(7 ระบบ: `D1–D7`)*
-- **เอกสารหลัก:** `docs/09-crime-defense-and-jail.md`, `docs/04-risk-social-world.md`, `docs/14-time-and-core-decisions.md`
+- **เอกสารหลัก:** `docs/game-design/09-crime-defense-and-jail.md`, `docs/game-design/04-risk-social-world.md`, `docs/core/14-time-and-core-decisions.md`
 - **สถานะปัจจุบัน:** `D3` (Light PvP Knockback+Slow), `D5` (สายขาว/มืดจากการกระทำ) = `ชัดระดับแนวคิด` | **ค้าง:** `D1` (ขโมย Anytime ช้า — เคาะตัวเลขร่าย/เพดาน `25%` แล้ว เหลือนิยามเพดานและ `Q4`), `D2` (หมาสัญญาจ้าง/รั้ว/กับดัก), `D4` (ร่องรอย/ค่าหัว — `Q4`), `D6` (ขโมย NPC & ของร้อน), `D7` (ตำรวจ & ระบบคุก)
 - **Ownership:**
   - `src/shared/`: Steal Channeling Config, Damage Cap & Post-Raid Shield Rules, Knockback/Slow Combat Constants, Stolen/Hot Tag & Bounty Rules
@@ -53,7 +53,7 @@
 ---
 
 ## Domain E: Character Status, Dressing & Forest Quests *(4 ระบบ: `E1–E4`)*
-- **เอกสารหลัก:** `docs/04-risk-social-world.md`, `docs/05-art-controls-ui-spec.md`, `docs/08-fishing-and-foraging.md`
+- **เอกสารหลัก:** `docs/game-design/04-risk-social-world.md`, `docs/05-art-controls-ui-spec.md`, `docs/game-design/08-fishing-and-foraging.md`
 - **สถานะปัจจุบัน:** `E2` (แต่งตัว/บ้าน/คฤหาสน์ Modular Sprites) = `ชัดระดับแนวคิด` | **ค้าง:** `E1` (Action Status Progression), `E3` (ของป่าลึก & Secret Quest — `Q6`)
 - **Ownership:**
   - `src/shared/`: Skill XP Curves (Farming, Mining, Foraging, Fishing, Combat, Stealth, Animal Care), Stamina Reduction Caps, Secret Quest Clue Flags
@@ -65,7 +65,7 @@
 ---
 
 ## Domain F: Town Hub, Society, Politics & Events *(9 ระบบ: `F1–F9`)*
-- **เอกสารหลัก:** `docs/10-town-shops-and-events.md`, `docs/11-endgame-systems.md`, `docs/04-risk-social-world.md`
+- **เอกสารหลัก:** `docs/game-design/10-town-shops-and-events.md`, `docs/game-design/11-endgame-systems.md`, `docs/game-design/04-risk-social-world.md`
 - **สถานะปัจจุบัน:** `F4` (Living Records & Chronicle), `F6` (Town Hub & Facilities) = `ชัดระดับแนวคิด`; `F5` (Derby/Valley), `F7` (Events Calendar), `F9` (Museum & Monuments) = `เสนอเพิ่ม` | **ค้าง:** `F1` (สหกรณ์/แก๊ง/สัญญาจ้าง/ปล่อยกู้), `F2` (ตำแหน่งเมือง), `F3` (Town Eras), `F8` (สายลับ/คว่ำบาตร/ถอดถอน)
 - **Ownership:**
   - `src/shared/`: Contract/Loan Schemas, Town Era Thresholds, Election/Term Rules, Event Calendar Definitions
@@ -76,7 +76,7 @@
 ---
 
 ## Domain G: Web 2D Multiplayer Infrastructure, Actions & UX *(4 ระบบ: `G1–G4`)*
-- **เอกสารหลัก:** `docs/05-art-controls-ui-spec.md`, `docs/12-tech-stack-and-art-pipeline.md`, `docs/16-character-actions-and-crafting.md`
+- **เอกสารหลัก:** `docs/05-art-controls-ui-spec.md`, `docs/tech/12-tech-stack-and-art-pipeline.md`, `docs/game-design/16-character-actions-and-crafting.md`
 - **สถานะปัจจุบัน:** `G1` (Single Node/Colyseus App + PG, No Redis, No Menu-Pause), `G2` (Phaser 3 + Hybrid Thai HUD), `G4` (Action/Tool Matrix & Animation States) = `ชัดระดับแนวคิด`; `G3` (Edit Mode / QoL) = `เสนอเพิ่ม`
 - **Ownership:**
   - `src/shared/`: Input Intent Payloads, Validation Helpers, Shared Tile/Map Constants
@@ -87,7 +87,7 @@
 ---
 
 ## Domain H: Productive Livestock & Companion Pets *(7 ระบบ: `H1–H7`)*
-- **เอกสารหลัก:** `docs/06-livestock-and-pets.md`, `docs/17-dynamic-market-and-economy-spec.md`
+- **เอกสารหลัก:** `docs/game-design/06-livestock-and-pets.md`, `docs/game-design/17-dynamic-market-and-economy-spec.md`
 - **สถานะปัจจุบัน:** `H1` (โรงเรือน/ทุ่งหญ้า), `H2` (สูตรอาหารสัตว์ `Fresh 1:1 / Stale 1.35:1` vs NPC `1.15x`), `H4` (สัตว์เลี้ยงคู่ใจ: หมา/แมว/หนู/นก — Cozy/Cosmetics) = `ชัดระดับแนวคิด` | **ค้าง:** `H3` (`ยังไม่กลม` สุขภาพ/ตาย/โดนขโมย-ยึดไหม — `Q5`), `H5` (ความสามารถเฉพาะ หมา/แมว/หนู — ส่วนนกเคาะเป็น Price Alert แล้ว), `H6` (`ยังไม่กลม` การได้มา/ผสมพันธุ์/กฎคุ้มครองสัตว์คู่ใจ)
 - **Ownership:**
   - `src/shared/`: Animal Types (Coop/Barn/Apiary vs Companion), Feed & Production Timers (`12–24h` feed trough!), Pet Bond & Cosmetic Slots
@@ -98,7 +98,7 @@
 ---
 
 ## Domain I: Fishing, Foraging, Mining & Gathering *(6 ระบบ: `I1–I6`)*
-- **เอกสารหลัก:** `docs/08-fishing-and-foraging.md`, `docs/07-stardew-benchmark.md`, `docs/11-endgame-systems.md`
+- **เอกสารหลัก:** `docs/game-design/08-fishing-and-foraging.md`, `docs/benchmarks/07-stardew-benchmark.md`, `docs/game-design/11-endgame-systems.md`
 - **สถานะปัจจุบัน:** `I1` (ตกปลา Stardew-style ไม่หยุดเวลา) = `ชัดระดับแนวคิด`; `I2` (Crab Pot/Panning/Fish Pond), `I3` (Casual Foraging/Mushroom Log/Green Rain), `I4` (Fish Smoker/Dehydrator) = `เสนอเพิ่ม` | **ค้าง:** `I5` (ความเสี่ยงบึงป่าลึก, ขโมย Crab Pot, Tent Kit — `Q6`), `I6` (เหมือง & โบราณสถาน PvE+PvP)
 - **Ownership:**
   - `src/shared/`: Fish/Forage/Ore Loot Tables (Season + Weather + Time), Fishing Minigame Params, Node Respawn Rules
