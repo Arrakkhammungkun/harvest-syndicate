@@ -44,12 +44,12 @@
 - **Mood & Lighting:** กลางวันสีสดใสอบอุ่น → กลางคืน/ฝน/ตลาดมืด Tint น้ำเงินเข้ม + **Point Light** (เสาไฟ, ตะเกียง, ไฟฉายตำรวจ)
 
 ### 3.2 มาตรฐานขนาด Sprite & งบ Animation
-- **Tileset พื้นฐาน:** `16x16 px`
-- **ตัวละครผู้เล่น & NPC (`E2` Modular Paper-Doll):** Canvas **`32x32 px`** ทุก Layer (`Base`, `Pants`, `Shirt`, `Hair`, `Hat`, `Tool`, `Shoulder Pet`)
+- **Tileset พื้นฐาน:** `32x32 px` (32px Hi-bit — มติเจ้าของงาน 2026-12-10, เดิม 16px)
+- **ตัวละครผู้เล่น & NPC (`E2` Modular Paper-Doll):** Canvas **`64x64 px`** (ตัวละคร `32x64`) ทุก Layer (`Base`, `Pants`, `Shirt`, `Hair`, `Hat`, `Tool`, `Shoulder Pet`)
 - **Animation ขั้นต่ำต่อ 1 ทิศ (4 ทิศหลัก — ดูรายละเอียด Action ทั้งหมดใน [`16-character-actions-and-crafting.md`](../game-design/16-character-actions-and-crafting.md)):**
   - `Idle` (2 เฟรม), `Walk` (4 เฟรม), `Sneak` (4 เฟรม), `Swing_Tool` (3 เฟรม), `Water_Pour` (2–3 เฟรม), `Channel_Interact` (2–3 เฟรม), `Fish_Cast/Reel`, `Carry` (4 เฟรม), `Hurt_Knockback` (1–2 เฟรม)
-- **พืชผล (`B1`, `B3`):** `16x16 px` (`16x32 px` สำหรับพืชสูง/ไม้ยืนต้น) 4–5 ระยะโต + เฟรมเหี่ยว/เน่า
-- **สัตว์ (`06-livestock-and-pets.md`):** ปศุสัตว์ใหญ่ `24x24`–`32x32 px`, ไก่/หมา/แมว `16x16 px`, หนู/นก `8x8`–`12x12 px`
+- **พืชผล (`B1`, `B3`):** `32x32 px` (`32x64 px` สำหรับพืชสูง/ไม้ยืนต้น) 4–5 ระยะโต + เฟรมเหี่ยว/เน่า
+- **สัตว์ (`06-livestock-and-pets.md`):** ปศุสัตว์ใหญ่ `48x48`–`64x64 px`, ไก่/หมา/แมว `32x32 px`, หนู/นก `16x16`–`24x24 px`
 
 ### 3.3 Hybrid UI (โลก Pixel Art + UI ภาษาไทยคมชัด)
 - **World & Canvas:** Pixel Art 100% (รวมกรอบ Tile เล็งช่อง, ไอคอน `!` `?` หัวใจ บนหัวตัวละคร)
@@ -69,6 +69,6 @@
   - รัน **Node App (`1 Process`) + PostgreSQL (`1 DB` พร้อม Auto Daily Backup)** หลัง **Caddy/Nginx (`HTTPS + wss://`)** (หรือวาง Cloudflare หน้าเว็บกัน DDoS)
 - **ลำดับขึ้นโค้ด Milestone 1:**
   1. Init `package.json` เดียว (`src/shared`, `src/client`, `src/server`) + Drizzle + PostgreSQL schema
-  2. ตั้งค่า Express/Fastify + Colyseus + Vite/Phaser 3 (`16x16` Tiled test map) บน Port เดียว
+  2. ตั้งค่า Express/Fastify + Colyseus + Vite/Phaser 3 (`32x32` Tiled test map) บน Port เดียว
   3. เพิ่ม Server World Clock (In-Memory) + เดิน/ปลูก/เก็บเกี่ยวลง PostgreSQL + `telemetry_events`
   4. เพิ่ม Preact/HTML HUD Overlay + Weekly Meta Summary query ตัวแรก
