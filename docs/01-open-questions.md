@@ -90,7 +90,14 @@
 
 ---
 
-## Q7: ขอบเขตของ MVP Vertical Slice แรก *(ล็อก Platform & Tech Stack เป็น Web Browser 2D แล้ว)*
+## Q7: ขอบเขตของ MVP Vertical Slice แรก *(ปิดแล้ว ✅ — ล็อก Platform & Tech Stack เป็น Web Browser 2D แล้ว)*
+- **ข้อสรุปที่เคาะแล้ว (MVP V0.1):**
+  1. **อยู่ใน MVP:** เดิน/ฟาร์ม + ปลูก/รดน้ำ/เก็บเกี่ยว (`B`), เวลาเซิร์ฟเวอร์ 24/7 + บิล 24 ชม.จริง (`A`), ตลาดราคาผันผวนแบบพื้นฐาน (`C1`), ขโมยแบบช้า (Anytime Channeling) + หวดไล่ (`D1`/`D3`), Backpack + Shipping Bin (`B4`)
+  2. **ตัดออกจาก MVP (หลัง V0.1):** ปศุสัตว์/สัตว์เลี้ยงคู่ใจ (Q5), ตกปลา/ของป่า/Secret Quest (Q6), คุก/การเมือง/Endgame (Q8), จำนำ/ประมูล
+  3. **เหตุผล:** เทสต์แกนหลักของเกม (ตลาดราคาตก + ขโมยช้า + หวดไล่) ให้เร็วที่สุด โดยไม่ตัดความเสี่ยงออกจนเทสต์ไม่ได้
+  4. **เงื่อนไข:** ต้องมีกฎกัน Alt Account (Q4) ขั้นต่ำก่อนเปิดตลาดให้ผู้เล่นหลายคน
+
+*(ตัวเลือกเดิมที่เคยเปิดไว้ — เก็บไว้เป็นบันทึก)*
 - **สิ่งที่เลือกแล้ว (อ้างอิง [`05-art-controls-ui-spec.md`](05-art-controls-ui-spec.md) และ [`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md)):**
   - มุมมอง **2D 3/4 Top-Down Pixel Art** (Tile `16x16 px`, Modular Canvas `32x32 px`), Hybrid UI ภาษาไทยคมชัด
   - **Web Browser 2D Stack (Less is More):** `Single Node/TS App + Phaser 3 + Preact/HTML UI + Embedded Colyseus + PostgreSQL (No Redis)` (`src/shared`, `src/client`, `src/server`) + Weekly Meta Telemetry
@@ -114,7 +121,13 @@
 
 ---
 
-## Q9: ขอบเขตระบบคราฟ & สปริงเกอร์ (`B7`) กับ Time/Stamina Bottleneck *(อ้างอิง [`16-character-actions-and-crafting.md`](16-character-actions-and-crafting.md))*
+## Q9: ขอบเขตระบบคราฟ & สปริงเกอร์ (`B7`) กับ Time/Stamina Bottleneck *(ปิดแล้ว ✅ — อ้างอิง [`16-character-actions-and-crafting.md`](16-character-actions-and-crafting.md))*
+- **ข้อสรุปที่เคาะแล้ว:**
+  1. **สปริงเกอร์:** คราฟได้ แต่ **ต้องเติมน้ำ/เชื้อเพลิง + เสีย Upkeep ทุก 24 ชม.จริง** และครอบคลุมพื้นที่จำกัด ไม่ใช่รดฟรีอัตโนมัติ 100% (รักษาแรงจ้างผู้เล่นใหม่ `F1` และเป็นตัวดูดเงินออกจากระบบ)
+  2. **ต้องซื้อจากร้านช่าง (`C6`) เท่านั้น:** เครื่องมือหลัก (Hoe/Axe/Pickaxe/Scythe/Watering Can ระดับอัปเกรด) และโรงเรือน/โกดังขนาดใหญ่; ส่วนรั้ว หีบ กับดัก เหยื่อ คบเพลิง คราฟเองได้
+  3. **ติดตามหลังเปิดเทสต์:** ปรับรัศมี/ค่า Upkeep ของสปริงเกอร์ใน `src/shared/balance-config.ts` ตาม Weekly Meta Report
+
+*(ตัวเลือกเดิมที่เคยเปิดไว้ — เก็บไว้เป็นบันทึก)*
 - **บริบท:** มีระบบคราฟของสนาม (รั้ว, กับดัก, เครื่องแปรรูป) แยกจากการทำอาหาร (`B5`) และร้านช่างในเมือง (`C6`)
 - **คำถามให้ทีมสรุป:**
   1. **สปริงเกอร์ (Sprinklers):** ควร **ตัดออกทั้งหมด** หรือ **อนุญาตให้คราฟได้แต่ต้องเติมน้ำ/เชื้อเพลิง + เสีย Upkeep ทุก 24 ชม.**?
