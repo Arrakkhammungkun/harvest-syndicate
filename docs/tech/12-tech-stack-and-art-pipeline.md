@@ -64,8 +64,8 @@
 ## 4. Infrastructure & Deployment (จบใน VPS 1 เครื่อง + 1 DB)
 
 - **Local Dev:** ใช้แค่ **Node.js 20+**, **PostgreSQL 16+** (ลงเครื่องหรือ Docker 1 ตัว), และ `npm run dev` คำสั่งเดียว (ไม่ต้องเปิด Redis, ไม่ต้องรันหลาย Terminal)
-- **Production (ช่วงทดสอบ – 300+ คนพร้อมกัน):**
-  - **1 Linux VPS** (`2–4 vCPU / 4–8 GB RAM`, Region **สิงคโปร์** เพื่อ Ping ~30–50 ms สำหรับผู้เล่นไทย/SEA)
+- **Production (ผู้เล่นจริง 3–10 คน กลุ่มเพื่อน — มติเจ้าของงาน 2026-12-10; สเปกเดิมเผื่อไว้ 300+ คน):**
+  - **1 Linux VPS ขนาดเล็กสุดที่หาได้** (สเปกเดิมเผื่อคนเยอะ `2–4 vCPU / 4–8 GB RAM`; Region **สิงคโปร์** เพื่อ Ping ~30–50 ms สำหรับผู้เล่นไทย/SEA)
   - รัน **Node App (`1 Process`) + PostgreSQL (`1 DB` พร้อม Auto Daily Backup)** หลัง **Caddy/Nginx (`HTTPS + wss://`)** (หรือวาง Cloudflare หน้าเว็บกัน DDoS)
 - **ลำดับขึ้นโค้ด Milestone 1:**
   1. Init `package.json` เดียว (`src/shared`, `src/client`, `src/server`) + Drizzle + PostgreSQL schema
