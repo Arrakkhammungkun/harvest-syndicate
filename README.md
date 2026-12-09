@@ -134,7 +134,7 @@ harvest-syndicate/
 ├── .gitattributes                  # ตั้งค่า Git LFS สำหรับไฟล์ Binary/Assets
 ├── AGENTS.md                       # กฎกลางสำหรับ AI ทุกตัวและทีมงาน (Core Guardrails + Impact Rules)
 ├── README.md
-├── .agents/skills/                 # Workspace Skills (domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
+├── .agents/skills/                 # Workspace Skills (domain-structure-analyzer, domain-lock-impact, spec-and-feature-sync, balance-and-exploit-check)
 ├── docs/
 │   ├── 00-feature-map.md           # แตก Feature ทั้งหมด (Domain A–I) พร้อมสถานะ
 │   ├── 01-open-questions.md        # 8 จุดที่ยังไม่จบ / ยังไม่กลม สำหรับให้ทีมช่วยวิเคราะห์
@@ -168,10 +168,11 @@ harvest-syndicate/
 ## วิธีเริ่มต้นทำงานร่วมกันในทีม (ทั้งคนและ AI)
 
 1. อ่านกฎกลางใน [`AGENTS.md`](AGENTS.md) และภาพรวมระบบทั้งหมดที่ [`docs/00-feature-map.md`](docs/00-feature-map.md)
-2. ก่อนเคาะหรือแก้ Domain ใด ให้เช็กผลกระทบข้ามระบบที่ [`docs/13-domain-dependency-matrix.md`](docs/13-domain-dependency-matrix.md) (หรือใช้ Skill `domain-lock-impact`)
-3. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/07-stardew-benchmark.md)
-4. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/01-open-questions.md`](docs/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
-5. แยก Branch ตามระบบเวลาสร้าง Spec หรือโค้ด เช่น `docs/time-sync`, `feat/dynamic-market`, `feat/tax-pawn` และรัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ก่อน Push
+2. หากเพิ่งเข้ามาดูแล Domain ใดให้ใช้ Skill `domain-structure-analyzer` เพื่อดูโครงสร้าง `shared / server / client / art` และจุดที่ค้างของ Domain นั้นก่อน
+3. ก่อนเคาะหรือแก้ Domain ใด ให้เช็กผลกระทบข้ามระบบที่ [`docs/13-domain-dependency-matrix.md`](docs/13-domain-dependency-matrix.md) (หรือใช้ Skill `domain-lock-impact`)
+4. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/07-stardew-benchmark.md)
+5. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/01-open-questions.md`](docs/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**
+6. แยก Branch ตามระบบเวลาสร้าง Spec หรือโค้ด เช่น `docs/time-sync`, `feat/dynamic-market`, `feat/tax-pawn` และรัน `python3 .agents/skills/spec-and-feature-sync/scripts/verify-docs.py` ก่อน Push
 
 ---
 
