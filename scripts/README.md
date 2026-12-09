@@ -2,6 +2,8 @@
 
 | ไฟล์ (เพิ่มเมื่อเริ่มใช้) | หน้าที่ | เฟส |
 | :--- | :--- | :--- |
+| `sync-wiki.py` | สร้าง/อัปเดต [GitHub Wiki](https://github.com/eakkaphop-242/harvest-syndicate/wiki) จาก `docs/` + `README.md` (`--out <dir>` ดูตัวอย่าง, `--push` ส่งขึ้น Wiki) — Wiki เป็นสำเนาอ่านอย่างเดียว ห้ามแก้ในหน้าเว็บ | ใช้แล้ว |
+| `make-cover.py` | สร้างภาพปก concept `docs/assets/cover-concept.svg` (pixel art ชั่วคราว ไม่ใช่ Art Direction — มี Pillow จะได้ไฟล์เล็ก) | ใช้แล้ว |
 | `seed.ts` | ใส่ข้อมูลตั้งต้นลง DB dev (พืช ไอเทม ผู้เล่นทดสอบ) | M1 |
 | `weekly-meta.sql` | รายงาน Meta รายสัปดาห์จาก `economy_ledger` / `telemetry_events` | M2 |
 

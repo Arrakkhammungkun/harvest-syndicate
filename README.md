@@ -1,5 +1,10 @@
 # Harvest Syndicate *(Working Title)*
 
+<p align="center"><img src="docs/assets/cover-concept.svg" alt="Harvest Syndicate concept cover — ฟาร์มกลางวัน / โจรใต้แสงตะเกียงกลางคืน" width="720"></p>
+<p align="center"><sub>🖼️ <b>ภาพปกชั่วคราว (Concept)</b> สไตล์ Pixel 16px มุมบนเอียงแบบเกมฟาร์ม ตามสเปกปัจจุบันใน <a href="docs/05-art-controls-ui-spec.md"><code>docs/05</code></a> — <b>ยังไม่ใช่ Art Direction จริง</b> (ทีม UX กำลังโหวตที่ <a href="docs/art-direction/index.html">Art Direction Board</a>) · สร้างด้วย <a href="scripts/make-cover.py"><code>scripts/make-cover.py</code></a></sub></p>
+
+> 📖 **อ่านเอกสารแบบ Wiki:** [github.com/eakkaphop-242/harvest-syndicate/wiki](https://github.com/eakkaphop-242/harvest-syndicate/wiki) — สำเนาอ่านง่ายของ `docs/` มีเมนูข้างแยกหมวด (**แก้ที่ repo ผ่าน PR เท่านั้น** แล้วรัน `python3 scripts/sync-wiki.py --push`)
+
 > **เกมปลูกผัก Multiplayer แนว Risk-Reward, Dynamic Economy และ Town Politics**  
 > *(ชื่อโปรเจกต์ตั้งต้นชั่วคราว — สามารถเปลี่ยนชื่อภายหลังได้)*
 
@@ -258,6 +263,7 @@ harvest-syndicate/
 │   ├── game-design/                # สเปกระบบเกม: 03, 04, 06, 08, 09, 10, 11, 15, 16, 17, 18
 │   ├── benchmarks/                 # เทียบเกมอ้างอิง: 02 Hay Day, 07 Stardew Valley
 │   ├── tech/                       # สถาปัตยกรรม: 12 Tech Stack & Art Pipeline, 19 Tech Foundation
+│   ├── assets/cover-concept.svg    # ภาพปกชั่วคราว (concept) ใน README/Wiki — สร้างจาก scripts/make-cover.py
 │   ├── 05-art-controls-ui-spec.md  # สเปกภาพ/การควบคุม/UI (ทีม UX ดูแล)
 │   └── art-direction/index.html    # Art Direction Board: ตัวอย่างแนวภาพ 8 แบบให้ทีมโหวต (ทีม UX ดูแล)
 ├── .github/
@@ -268,7 +274,7 @@ harvest-syndicate/
 │   └── pull_request_template.md
 ├── art/                            # ไฟล์ต้นฉบับงานภาพ .aseprite (Git LFS) — ทีม UX/Art
 ├── public/game/                    # ไฟล์ที่เกมโหลดจริง: sprites, tilesets, maps (Tiled), audio — เสิร์ฟที่ /game/
-├── scripts/                        # สคริปต์ทีม: seed, รายงาน Meta รายสัปดาห์ (เพิ่มตามเฟส)
+├── scripts/                        # สคริปต์ทีม: sync Wiki, สร้างภาพปก, seed, รายงาน Meta รายสัปดาห์ (เพิ่มตามเฟส)
 ├── src/                            # Single Unified TS App (ไม่ต้องแยก Deploy FE/BE) — แต่ละโฟลเดอร์มี README จองที่ตามเฟส
 │   ├── shared/                     # balance-config.ts (ตัวเลขบาลานซ์จุดเดียว), Zod schemas, สูตรเศรษฐกิจ
 │   ├── server/                     # core/ (config, module, registry) + modules/<domain>/ (ชื่อโมดูลจองตามเฟสใน modules/README.md) + rooms/ + db/schema/
