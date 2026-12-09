@@ -8,9 +8,9 @@
 - **เอกสารหลัก:** `docs/14-time-and-core-decisions.md`, `docs/11-endgame-systems.md`
 - **สถานะปัจจุบัน:** `A1` (`ชัดระดับแนวคิด`: Persistent 24/7, 1 วัน = 30–45 นาทีจริง, No Menu-Pause, บิล 24 ชม.), `A2` (`ชัดระดับแนวคิด`: 4 ฤดู + อากาศ) | **ค้าง:** `A3` (Calamities), `A4` (Safe Hibernation), `A5` (Soft Reset — `Q8`)
 - **Ownership:**
-  - `packages/shared/`: `WorldClock`, `SeasonEnum`, `WeatherState`, `CharterCycleConfig`
-  - `server/`: Redis Global World Clock Daemon, Seasonal Transition Job, Hibernation Guard (ตรวจหนี้/ค่าหัว/สถานะถูกปล้น), Soft Reset Migration Script
-  - `client/`: Day/Night Tint Shader, Weather Particles (ฝน/หิมะ/พายุ), กล่องเวลา/ฤดูมุมขวาบน
+  - `src/shared/`: `WorldClock`, `SeasonEnum`, `WeatherState`, `CharterCycleConfig`
+  - `src/server/`: In-Memory World Clock Daemon, Seasonal Transition Job, Hibernation Guard (ตรวจหนี้/ค่าหัว/สถานะถูกปล้น), Soft Reset Migration Script
+  - `src/client/`: Day/Night Tint Shader, Weather Particles (ฝน/หิมะ/พายุ), กล่องเวลา/ฤดูมุมขวาบน
   - `Art`: 4-Season Tile Palettes, Weather Overlays
 - **Blockers ที่ต้องเคาะ:** กติกา `A4` ต่อปศุสัตว์ `H3` และค่าธรรมเนียม; กติกา `Q8` (`A5`)
 
@@ -20,9 +20,9 @@
 - **เอกสารหลัก:** `docs/02-hayday-benchmark.md`, `docs/15-storage-backpack-and-map-layout.md`, `docs/16-character-actions-and-crafting.md`
 - **สถานะปัจจุบัน:** `B1` (ปลูกผัก), `B4` (Silo/Barn สด-เน่า + Backpack + Shipping Bin), `B6` (ซื้อ/ประมูลที่ดิน & Elastic Districts — รอเคาะโซนเสี่ยง `Q3`) = `ชัดระดับแนวคิด`; `B2` (ไม้ยืนต้น+เลื่อย/ขวาน) = `เสนอเพิ่ม` | **ค้าง:** `B3` (Genetics), `B5` (ทำอาหาร/แปรรูป — `Q5`), `B7` (คราฟของ & ขอบเขตสปริงเกอร์)
 - **Ownership:**
-  - `packages/shared/`: Crop Growth & Freshness Formulas (`24–48h` fresh → `Stale` → `Spoiled`), Silo/Barn Capacity, Backpack Limit, Crafting/Cooking Recipe Schemas
-  - `server/`: PostgreSQL Plot/Tile States, Shipping Bin Daily Cutoff Worker (`24h`), District Plot Allocator/Deallocator
-  - `client/`: Tile Grid Hitbox, Plant Growth Sprites, Silo/Barn/Backpack UI (แสดง Badge สถานะสด-เน่าให้คนคัดเอง), Workbench & Cooking UI
+  - `src/shared/`: Crop Growth & Freshness Formulas (`24–48h` fresh → `Stale` → `Spoiled`), Silo/Barn Capacity, Backpack Limit, Crafting/Cooking Recipe Schemas
+  - `src/server/`: PostgreSQL Plot/Tile States, Shipping Bin Daily Cutoff Worker (`24h`), District Plot Allocator/Deallocator
+  - `src/client/`: Tile Grid Hitbox, Plant Growth Sprites, Silo/Barn/Backpack UI (แสดง Badge สถานะสด-เน่าให้คนคัดเอง), Workbench & Cooking UI
   - `Art`: Crop 4–5 Growth Stages + Withered/Stale State, Fruit Trees, Craftable Objects (`16x16`–`32x32 px`)
 - **Blockers ที่ต้องเคาะ:** โซนปลอดภัย vs ทำเลทอง (`Q3`), สมดุลอาหารใน `Q5`, ขอบเขตสปริงเกอร์กับ Time Bottleneck (`B7` / `Q9`)
 
@@ -32,9 +32,9 @@
 - **เอกสารหลัก:** `docs/03-economy-tax-pawn.md`, `docs/10-town-shops-and-events.md`, `docs/11-endgame-systems.md`
 - **สถานะปัจจุบัน:** `C4` (ภาษี→จำนำ→ยึด→ประมูล — รอบบิล 24 ชม.), `C6` (ร้าน NPC, พ่อค้าเร่ & ตลาดมืด) = `ชัดระดับแนวคิด`; `C2` (Price Floor NPC Orders + แผงค้า) = `เสนอเพิ่ม` | **ค้าง:** `C1` (`ต้องทำสูตร` ตลาดผันผวน + Bulk Tax), `C3` (`ต้องทำสูตร` Upkeep), `C5` (ทางรอดล้มละลาย — `Q4`), `C7` (Port Export & Caravans), `C8` (Futures & Insurance)
 - **Ownership:**
-  - `packages/shared/`: Supply/Demand Price Curve, Bulk Tax Tiers, Upkeep Cost Calculator, Pawn Interest & Auction Rules
-  - `server/`: PostgreSQL ACID Ledger (Wallet, Orders, Pawn Contracts, Auction Bids, Futures), Redis Real-time Price Cache, 24h Billing Cron
-  - `client/`: React/Preact UI Overlay สำหรับ Market Board, Bulk Tax Preview, Pawn/Auction House, Shop Modals (ฟอนต์ไทยคมชัด)
+  - `src/shared/`: Supply/Demand Price Curve, Bulk Tax Tiers, Upkeep Cost Calculator, Pawn Interest & Auction Rules
+  - `src/server/`: PostgreSQL ACID Ledger (Wallet, Orders, Pawn Contracts, Auction Bids, Futures) + Weekly Meta Telemetry, In-Memory Price Cache, 24h Billing Cron
+  - `src/client/`: Preact / HTML+CSS UI Overlay สำหรับ Market Board, Bulk Tax Preview, Pawn/Auction House, Shop Modals (ฟอนต์ไทยคมชัด)
 - **Blockers ที่ต้องเคาะ:** สูตร `C1/C3`, กฎกัน Alt-Account (`Q4`), ขอบเขต `C5` ไม่ให้บอทฟาร์มเงิน, กติกา Caravan PvP (`C7`)
 
 ---
@@ -43,9 +43,9 @@
 - **เอกสารหลัก:** `docs/09-crime-defense-and-jail.md`, `docs/04-risk-social-world.md`, `docs/14-time-and-core-decisions.md`
 - **สถานะปัจจุบัน:** `D3` (Light PvP Knockback+Slow), `D5` (สายขาว/มืดจากการกระทำ) = `ชัดระดับแนวคิด` | **ค้าง:** `D1` (ขโมย Anytime ช้า — เหลือตัวเลข `Q2/Q3`), `D2` (หมาสัญญาจ้าง/รั้ว/กับดัก), `D4` (ร่องรอย/ค่าหัว — `Q4`), `D6` (ขโมย NPC & ของร้อน), `D7` (ตำรวจ & ระบบคุก)
 - **Ownership:**
-  - `packages/shared/`: Steal Channeling Config, Damage Cap & Post-Raid Shield Rules, Knockback/Slow Combat Constants, Stolen/Hot Tag & Bounty Rules
-  - `server/`: Colyseus AI (หมาเฝ้าแปลง, ตำรวจ Cone of Vision & Chase), Channeling Validation & Interrupt, Jail Timer & Prison Labor Sync
-  - `client/`: Stealth Tint/Indicator, Channeling Progress Bar, Raid Toast Alerts, Cone of Vision ไฟฉายตำรวจ
+  - `src/shared/`: Steal Channeling Config, Damage Cap & Post-Raid Shield Rules, Knockback/Slow Combat Constants, Stolen/Hot Tag & Bounty Rules
+  - `src/server/`: Colyseus AI (หมาเฝ้าแปลง, ตำรวจ Cone of Vision & Chase), Channeling Validation & Interrupt, Jail Timer & Prison Labor Sync
+  - `src/client/`: Stealth Tint/Indicator, Channeling Progress Bar, Raid Toast Alerts, Cone of Vision ไฟฉายตำรวจ
   - `Art`: `Sneak`, `Channel_Interact`, `Hurt_Knockback`, Rope Trap, Guard Dog, Police Officer, Jail Cells
 - **Blockers ที่ต้องเคาะ:** เวลาร่าย & เพดาน `D1` (`Q2/Q3`), ระยะตรวจจับหมา/ตำรวจ (`Q2`), เวลาฟอกของร้อน & แหกคุก (`D6`, `D7`), กันปั๊มค่าหัว (`Q4`)
 
@@ -55,9 +55,9 @@
 - **เอกสารหลัก:** `docs/04-risk-social-world.md`, `docs/05-art-controls-ui-spec.md`, `docs/08-fishing-and-foraging.md`
 - **สถานะปัจจุบัน:** `E2` (แต่งตัว/บ้าน/คฤหาสน์ Modular Sprites) = `ชัดระดับแนวคิด` | **ค้าง:** `E1` (Action Status Progression), `E3` (ของป่าลึก & Secret Quest — `Q6`)
 - **Ownership:**
-  - `packages/shared/`: Skill XP Curves (Farming, Mining, Foraging, Fishing, Combat, Stealth, Animal Care), Stamina Reduction Caps, Secret Quest Clue Flags
-  - `server/`: Player Profile & Cosmetic Ownership (PG), Expedition Loot & Clue State
-  - `client/`: Modular Paper-Doll Layer Composer (`32x32 px`), Status/Skill Window, Cosmetic Wardrobe
+  - `src/shared/`: Skill XP Curves (Farming, Mining, Foraging, Fishing, Combat, Stealth, Animal Care), Stamina Reduction Caps, Secret Quest Clue Flags
+  - `src/server/`: Player Profile & Cosmetic Ownership (PG), Expedition Loot & Clue State
+  - `src/client/`: Modular Paper-Doll Layer Composer (`32x32 px`), Status/Skill Window, Cosmetic Wardrobe
   - `Art`: `32x32 px` Modular Layers (`Body`, `Pants`, `Shirt`, `Hair`, `Hat`, `Tool`)
 - **Blockers ที่ต้องเคาะ:** ตัวคูณของ `E1` ไม่ให้ผู้เล่นเก่าผูกขาดตลาด, การเชื่อมของป่าเข้าวัตถุดิบจำเป็นของฟาร์ม/เมือง (`Q6`)
 
@@ -67,20 +67,20 @@
 - **เอกสารหลัก:** `docs/10-town-shops-and-events.md`, `docs/11-endgame-systems.md`, `docs/04-risk-social-world.md`
 - **สถานะปัจจุบัน:** `F4` (Living Records & Chronicle), `F6` (Town Hub & Facilities) = `ชัดระดับแนวคิด`; `F5` (Derby/Valley), `F7` (Events Calendar), `F9` (Museum & Monuments) = `เสนอเพิ่ม` | **ค้าง:** `F1` (สหกรณ์/แก๊ง/สัญญาจ้าง/ปล่อยกู้), `F2` (ตำแหน่งเมือง), `F3` (Town Eras), `F8` (สายลับ/คว่ำบาตร/ถอดถอน)
 - **Ownership:**
-  - `packages/shared/`: Contract/Loan Schemas, Town Era Thresholds, Election/Term Rules, Event Calendar Definitions
-  - `server/`: Persistent Town Hub Colyseus Room, Contract Escrow & Loan Enforcement (PG), Town Era Pool, Chronicle Recorder
-  - `client/`: Tiled Map ของ Town Hub (`F6`), Notice Board / Guild / Election / Museum UI Overlays
+  - `src/shared/`: Contract/Loan Schemas, Town Era Thresholds, Election/Term Rules, Event Calendar Definitions
+  - `src/server/`: Persistent Town Hub Colyseus Room, Contract Escrow & Loan Enforcement (PG), Town Era Pool, Chronicle Recorder
+  - `src/client/`: Tiled Map ของ Town Hub (`F6`), Notice Board / Guild / Election / Museum UI Overlays
 - **Blockers ที่ต้องเคาะ:** ขอบเขตอำนาจของนายก/สารวัตร/เจ้าตลาด (`F2`) และกลไกถอดถอน (`F8`), สัญญาจ้างกัน Alt-Account (`Q4`)
 
 ---
 
 ## Domain G: Web 2D Multiplayer Infrastructure, Actions & UX *(4 ระบบ: `G1–G4`)*
 - **เอกสารหลัก:** `docs/05-art-controls-ui-spec.md`, `docs/12-tech-stack-and-art-pipeline.md`, `docs/16-character-actions-and-crafting.md`
-- **สถานะปัจจุบัน:** `G1` (Colyseus + PG + Redis 24/7), `G2` (Phaser 3 + Hybrid Thai HUD), `G4` (Action/Tool Matrix & Animation States) = `ชัดระดับแนวคิด`; `G3` (Edit Mode / QoL) = `เสนอเพิ่ม`
+- **สถานะปัจจุบัน:** `G1` (Single Node/Colyseus App + PG, No Redis, No Menu-Pause), `G2` (Phaser 3 + Hybrid Thai HUD), `G4` (Action/Tool Matrix & Animation States) = `ชัดระดับแนวคิด`; `G3` (Edit Mode / QoL) = `เสนอเพิ่ม`
 - **Ownership:**
-  - `packages/shared/`: Input Intent Payloads, Validation Helpers, Shared Tile/Map Constants
-  - `server/`: Colyseus Room Lifecycle, Zone Teleport/Handshake (Town ↔ Farm District ↔ Wilds), Rate Limiter
-  - `client/`: Phaser 3 Boot/Scene Pipeline, Camera Pixel-Perfect (`pixelArt: true`), Hotbar/HUD React Overlay, Mobile Fallback Controls
+  - `src/shared/`: Input Intent Payloads, Validation Helpers, Shared Tile/Map Constants
+  - `src/server/`: Embedded Colyseus Room Lifecycle, Zone Teleport/Handshake (Town ↔ Farm District ↔ Wilds), Rate Limiter, Weekly Telemetry Views
+  - `src/client/`: Phaser 3 Boot/Scene Pipeline, Camera Pixel-Perfect (`pixelArt: true`), Hotbar/HUD Preact Overlay, Mobile Fallback Controls
 - **Blockers ที่ต้องเคาะ:** เลือก Scope ของ **MVP Vertical Slice** แรก (`Q7`)
 
 ---
@@ -89,9 +89,9 @@
 - **เอกสารหลัก:** `docs/06-livestock-and-pets.md`
 - **สถานะปัจจุบัน:** `H1` (โรงเรือน/ทุ่งหญ้า), `H4` (สัตว์เลี้ยงคู่ใจ: หมา/แมว/หนู/นก — Cozy/Cosmetics) = `ชัดระดับแนวคิด` | **ค้าง:** `H2` (`ต้องทำสูตร` อาหารสัตว์ & ผลผลิต), `H3` (`ยังไม่กลม` สุขภาพ/ตาย/โดนขโมย-ยึดไหม — `Q5`), `H5` (ความสามารถเฉพาะ หมา/แมว/หนู/นก), `H6` (`ยังไม่กลม` การได้มา/ผสมพันธุ์/กฎคุ้มครองสัตว์คู่ใจ)
 - **Ownership:**
-  - `packages/shared/`: Animal Types (Coop/Barn/Apiary vs Companion), Feed & Production Timers (`12–24h` feed trough!), Pet Bond & Cosmetic Slots
-  - `server/`: Livestock Health/Hunger Job, Pet Follow/Emote State, Shelter Recovery Logic (`H6`)
-  - `client/` & `Art`: Animal Sprites (`8x8`–`32x32 px`), Shoulder-Pet Layer (หนู/นก), Pet Hats/Collars
+  - `src/shared/`: Animal Types (Coop/Barn/Apiary vs Companion), Feed & Production Timers (`12–24h` feed trough!), Pet Bond & Cosmetic Slots
+  - `src/server/`: Livestock Health/Hunger Job, Pet Follow/Emote State, Shelter Recovery Logic (`H6`)
+  - `src/client/` & `Art`: Animal Sprites (`8x8`–`32x32 px`), Shoulder-Pet Layer (หนู/นก), Pet Hats/Collars
 - **Blockers ที่ต้องเคาะ:** ตอบ `Q5` ทั้ง 4 ข้อ — โดยเฉพาะการแยกบทบาทหมาคู่ใจ (`H5`) กับหมาเฝ้าแปลง (`D2`) และปศุสัตว์โดนยึด/ขโมยได้ไหม (`H3`)
 
 ---
@@ -100,7 +100,7 @@
 - **เอกสารหลัก:** `docs/08-fishing-and-foraging.md`, `docs/07-stardew-benchmark.md`, `docs/11-endgame-systems.md`
 - **สถานะปัจจุบัน:** `I1` (ตกปลา Stardew-style ไม่หยุดเวลา) = `ชัดระดับแนวคิด`; `I2` (Crab Pot/Panning/Fish Pond), `I3` (Casual Foraging/Mushroom Log/Green Rain), `I4` (Fish Smoker/Dehydrator) = `เสนอเพิ่ม` | **ค้าง:** `I5` (ความเสี่ยงบึงป่าลึก, ขโมย Crab Pot, Tent Kit — `Q6`), `I6` (เหมือง & โบราณสถาน PvE+PvP)
 - **Ownership:**
-  - `packages/shared/`: Fish/Forage/Ore Loot Tables (Season + Weather + Time), Fishing Minigame Params, Node Respawn Rules
-  - `server/`: Server-Authoritative Loot & Spawn Nodes, Crab Pot Ownership/Theft Check, Ruins PvE+PvP Room
-  - `client/`: Fishing Minigame UI, Water Sparkle (Panning), Mine/Ruins Lighting
+  - `src/shared/`: Fish/Forage/Ore Loot Tables (Season + Weather + Time), Fishing Minigame Params, Node Respawn Rules
+  - `src/server/`: Server-Authoritative Loot & Spawn Nodes, Crab Pot Ownership/Theft Check, Ruins PvE+PvP Room
+  - `src/client/`: Fishing Minigame UI, Water Sparkle (Panning), Mine/Ruins Lighting
 - **Blockers ที่ต้องเคาะ:** กฎความเสี่ยงโซนน้ำ/ลอบดัก/Tent Kit (`I5`, `Q6`) และกฎ PvP ในโบราณสถาน (`I6`)

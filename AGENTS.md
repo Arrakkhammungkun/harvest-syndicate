@@ -7,10 +7,10 @@
 ## 1. ภาพรวมที่ล็อกไว้แล้ว (Non-Negotiable Baseline)
 
 - **Genre & Vision:** เกมปลูกผัก 2D Multiplayer แนว **Cozy Farming + Dynamic Market + Risk-Reward (สายขาว vs สายมืด) + Harsh Economy + Town Politics**
-- **Platform & Tech Stack (`docs/12-tech-stack-and-art-pipeline.md`):**
-  - **Web Browser 2D** (`pnpm` TypeScript monorepo: `packages/shared/`, `client/`, `server/`)
-  - **Client:** TypeScript + Vite + **Phaser 3** (`pixelArt: true`, Tiled `.tmj`) + **React/Preact UI Overlay** (รองรับภาษาไทยคมชัด)
-  - **Server:** Node.js/TS + **Colyseus** (Authoritative `20 Hz` Room Sync, **No Menu-Pause**) + **PostgreSQL** (ACID Economy Transactions) + **Redis**
+- **Platform & Tech Stack (`docs/12-tech-stack-and-art-pipeline.md` — Less is More):**
+  - **Web Browser 2D แบบ Single Unified App** (`package.json` เดียว: `src/shared/`, `src/client/`, `src/server/` — ไม่แยก Deploy FE/BE)
+  - **Client:** TypeScript + Vite + **Phaser 3** (`pixelArt: true`, Tiled `.tmj`) + **Preact / HTML+CSS UI Overlay** (รองรับภาษาไทยคมชัด)
+  - **Server & DB:** Node.js/TS + **Express/Fastify + Colyseus** (ฝังใน HTTP Server เดียวกัน, Authoritative `20 Hz` Room Sync, **No Menu-Pause**, เก็บ World Clock & Real-Time State ใน RAM — **ตัด Redis ออก**) + **PostgreSQL 16+ ก้อนเดียว** (ACID Economy Transactions + Weekly Meta Telemetry)
 - **Art Standard (`docs/05-art-controls-ui-spec.md`, `docs/12-tech-stack-and-art-pipeline.md`):**
   - 2D 3/4 Top-Down Pixel Art (Tileset `16x16 px`, Modular Character Canvas `32x32 px`, สัตว์ `8x8`–`32x32 px`)
   - ไฟล์ต้นฉบับ (`.aseprite`, `.png`, `.ogg`) ใช้ Git LFS ตาม `.gitattributes`
@@ -31,7 +31,7 @@
 
 1. **เช็กสถานะและโครงสร้าง Domain ก่อนคิดหรือเขียนโค้ด:**
    - อ่าน [`docs/00-feature-map.md`](docs/00-feature-map.md) และ [`docs/01-open-questions.md`](docs/01-open-questions.md) เสมอ
-   - เมื่อเริ่มรับผิดชอบ Domain ใด หรือวิเคราะห์ขอบเขตงาน (`packages/shared`, `server`, `client`, `Art`) ให้ใช้ Skill `domain-structure-analyzer`
+   - เมื่อเริ่มรับผิดชอบ Domain ใด หรือวิเคราะห์ขอบเขตงาน (`src/shared`, `src/server`, `src/client`, `Art`) ให้ใช้ Skill `domain-structure-analyzer`
    - หากฟีเจอร์ยังเป็นสถานะ `ยังไม่จบ`, `ยังไม่กลม`, หรือ `ต้องทำสูตร` **ห้าม** คิดตัวเลข/กติกาไปล็อกเองเงียบๆ ในโค้ดโดยไม่สรุปสเปกหรือระบุสมมติฐานให้ชัดเจน
 2. **เมื่อ "เคาะ / เปลี่ยน / ปิด" Domain ใดก็ตาม ต้องวิเคราะห์ผลกระทบข้ามระบบทุกครั้ง:**
    - เปิดอ่าน [`docs/13-domain-dependency-matrix.md`](docs/13-domain-dependency-matrix.md) และใช้ Skill `domain-lock-impact`
@@ -41,5 +41,5 @@
 4. **เอกสารต้องตรงกัน 100% (Single Source of Truth):**
    - ทุกครั้งที่เพิ่ม/ลบ/แก้ฟีเจอร์หรือสถานะใน `docs/00-feature-map.md` ต้องอัปเดต [`README.md`](README.md) ให้จำนวนรวมและตารางสถานะตรงกันเสมอ โดยใช้ Skill `spec-and-feature-sync` และรันสคริปต์ตรวจสอบ
 5. **โครงสร้างโค้ด (เมื่อเริ่มเขียนโค้ดจริงใน Milestone 1+):**
-   - สูตรคำนวณตลาด, ภาษี, เวลาโลก, และ Data Schemas ต้องอยู่ที่ `packages/shared/` เท่านั้น ห้ามก๊อปปี้สูตรแยก Client/Server
-   - ระบบเงิน/คลัง/ที่ดิน/ประมูล ต้องใช้ PostgreSQL Transaction เสมอ
+   - สูตรคำนวณตลาด, ภาษี, เวลาโลก, และ Data Schemas ต้องอยู่ที่ `src/shared/` เท่านั้น ห้ามก๊อปปี้สูตรแยก Client/Server
+   - ระบบเงิน/คลัง/ที่ดิน/ประมูล ต้องใช้ PostgreSQL Transaction เสมอ และบันทึก `telemetry_events` เพื่อใช้สรุป Meta รายสัปดาห์

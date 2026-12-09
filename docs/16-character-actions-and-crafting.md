@@ -6,7 +6,7 @@
 
 ## 1. ตาราง Action ตัวละคร & เครื่องมือ (`G4` — `ชัดระดับแนวคิด`)
 
-ทุก Action ถูกตรวจสอบระยะ, Stamina และ Cooldown ฝั่ง **Colyseus Authoritative Server** (`packages/shared/`):
+ทุก Action ถูกตรวจสอบระยะ, Stamina และ Cooldown ฝั่ง **Colyseus Authoritative Server** (`src/shared/`):
 
 ### 1.1 Action ทำฟาร์ม & เคลียร์พื้นที่
 | Action | เครื่องมือ (Tool) | ผลลัพธ์บน Tile Grid | Stamina | ทักษะที่ได้ (`E1`) |

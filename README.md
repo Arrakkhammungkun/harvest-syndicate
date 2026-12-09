@@ -99,7 +99,7 @@
 ### Domain G: Multiplayer Infrastructure & UX *([`05-art-controls-ui-spec.md`](docs/05-art-controls-ui-spec.md), [`12-tech-stack-and-art-pipeline.md`](docs/12-tech-stack-and-art-pipeline.md))*
 | ID | ฟีเจอร์ | สถานะ | รายละเอียดย่อ / จุดที่ต้องดู |
 | :--- | :--- | :--- | :--- |
-| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | 🟢 `ชัดระดับแนวคิด` | Colyseus (20 Hz) + PostgreSQL + Redis + Persistent 24/7 No Menu-Pause |
+| G1 | Dynamic Multiplayer (เข้า-ออกอิสระ, Authoritative Server) | 🟢 `ชัดระดับแนวคิด` | Single Node/Colyseus App (20 Hz) + PostgreSQL ก้อนเดียว (In-Memory RAM, No Redis) + No Menu-Pause |
 | G2 | Stardew-style Controls & HUD (เดินอิสระ + Grid + Hotbar + Stamina) | 🟢 `ชัดระดับแนวคิด` | Phaser 3 Pixel-Perfect + Modular Sprites + Hybrid Thai UI Overlay |
 | G3 | Farm Edit Mode / ค้นหาไอเทม / Scenic Mode / ยืนยันธุรกรรมสำคัญ | 🔵 `เสนอเพิ่ม` | QoL จาก Hay Day ช่วยให้จัดการฟาร์มและลดการกดพลาด |
 | G4 | ระบบ Action ตัวละคร, เครื่องมือ & ท่าทาง (Tool Actions, Stamina & Animation States) | 🟢 `ชัดระดับแนวคิด` | ขุดดิน, รดน้ำ, ตัดหญ้า, ตัดต้นไม้, ขุดหิน, ตกปลา, ย่อง, ร่ายขโมย, หวดไล่ |
@@ -148,7 +148,7 @@ harvest-syndicate/
 │   ├── 09-crime-defense-and-jail.md# ขโมย/ทำลาย, ป้องกัน/ไล่ตี, ขโมย NPC, ตำรวจไล่จับ & ระบบจำคุก
 │   ├── 10-town-shops-and-events.md # ระบบซื้อของ/ร้านค้า/ตลาดมืด, ตัวเมืองบริการ และปฏิทิน Event
 │   ├── 11-endgame-systems.md       # เหมือง/โบราณสถาน, ส่งออกท่าเรือ, คาราวาน, Futures, พิพิธภัณฑ์ & Soft Reset
-│   ├── 12-tech-stack-and-art-pipeline.md # สเปก Web Browser 2D (Phaser 3 + Colyseus + Postgres) & Asset Pipeline
+│   ├── 12-tech-stack-and-art-pipeline.md # สเปก Web 2D (Single Node+Colyseus+Phaser3+Postgres ก้อนเดียว, No Redis) & Weekly Meta
 │   ├── 13-domain-dependency-matrix.md    # แผนผังผลกระทบข้ามระบบเวลาเคาะ Domain & Pre-Lock Checklist
 │   ├── 14-time-and-core-decisions.md     # Decision Record: เวลา 30-45 นาที/วัน, บิล 24 ชม., ขโมยช้า Anytime
 │   ├── 15-storage-backpack-and-map-layout.md # สเปก Silo/Barn (สด-เน่า), Backpack, Shipping Bin & แผนที่ยืดหยุ่น
@@ -158,9 +158,11 @@ harvest-syndicate/
 │   │   ├── feature_rfc.md          # เทมเพลตเสนอ/ถกฟีเจอร์ที่ยังไม่จบ
 │   │   └── balance_issue.md        # เทมเพลตปรับสมดุลเศรษฐกิจและความเสี่ยง
 │   └── pull_request_template.md
-├── packages/                       # (เตรียมไว้ใน pnpm workspace) Shared TS schemas & formulas
-├── server/                         # Colyseus + Node.js/TS Authoritative Server & Economy API
-└── client/                         # Vite + Phaser 3 + React/Preact UI Web 2D Client
+├── src/                            # Single Unified TS App (ไม่ต้องแยก Deploy FE/BE)
+│   ├── shared/                     # Shared TS/Zod schemas, balance-config & สูตรเศรษฐกิจ
+│   ├── server/                     # Node + Express/Fastify + Embedded Colyseus + Postgres + Weekly Meta Report
+│   └── client/                     # Vite + Phaser 3 + Preact/HTML UI Web 2D Client
+└── package.json                    # โปรเจกต์เดียว รัน dev/build จบในที่เดียว
 ```
 
 ---
@@ -168,7 +170,7 @@ harvest-syndicate/
 ## วิธีเริ่มต้นทำงานร่วมกันในทีม (ทั้งคนและ AI)
 
 1. อ่านกฎกลางใน [`AGENTS.md`](AGENTS.md) และภาพรวมระบบทั้งหมดที่ [`docs/00-feature-map.md`](docs/00-feature-map.md)
-2. หากเพิ่งเข้ามาดูแล Domain ใดให้ใช้ Skill `domain-structure-analyzer` เพื่อดูโครงสร้าง `shared / server / client / art` และจุดที่ค้างของ Domain นั้นก่อน
+2. หากเพิ่งเข้ามาดูแล Domain ใดให้ใช้ Skill `domain-structure-analyzer` เพื่อดูโครงสร้าง `src/shared / src/server / src/client / art` และจุดที่ค้างของ Domain นั้นก่อน
 3. ก่อนเคาะหรือแก้ Domain ใด ให้เช็กผลกระทบข้ามระบบที่ [`docs/13-domain-dependency-matrix.md`](docs/13-domain-dependency-matrix.md) (หรือใช้ Skill `domain-lock-impact`)
 4. ดูข้อมูลเทียบอ้างอิงจาก [Hay Day](docs/02-hayday-benchmark.md) และ [Stardew Valley 1.6](docs/07-stardew-benchmark.md)
 5. ช่วยกันปิดประเด็นที่ยังไม่ลงตัวใน [`docs/01-open-questions.md`](docs/01-open-questions.md) โดยเปิด Issue ด้วยเทมเพลต **Feature RFC**

@@ -86,5 +86,5 @@
 
 > ดูสเปกสถาปัตยกรรมและ Asset Pipeline ฉบับเต็มได้ที่ [`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md)
 
-- **Client:** TypeScript + Vite + **Phaser 3** (WebGL Pixel-Perfect `pixelArt: true`, Tiled `.tmj`, Y-Sort, Day/Night Lights) + **React/Preact UI Overlay** (รองรับตารางตลาดและฟอนต์ภาษาไทยคมชัด)
-- **Server & Shared:** Node.js/TypeScript + **Colyseus** (Authoritative Room Sync) + **`packages/shared/`** (แชร์ Schema & สูตรเศรษฐกิจ) + **PostgreSQL** + **Redis**
+- **Client:** TypeScript + Vite + **Phaser 3** (WebGL Pixel-Perfect `pixelArt: true`, Tiled `.tmj`, Y-Sort, Day/Night Lights) + **Preact / HTML+CSS UI Overlay** (รองรับตารางตลาดและฟอนต์ภาษาไทยคมชัด)
+- **Server & DB (Single App — Less is More):** Node.js/TypeScript + **Express/Fastify + Colyseus** (รันรวมใน Process เดียว, เก็บ Real-Time State ใน RAM ตัด Redis ออก) + **`src/shared/`** + **PostgreSQL ก้อนเดียว** (Transaction + Weekly Meta Analytics)

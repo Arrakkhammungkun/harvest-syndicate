@@ -3,7 +3,7 @@ name: domain-structure-analyzer
 description: >-
   Use this skill when a new team member or AI agent onboards onto Harvest
   Syndicate, analyzes the architecture or boundaries of any Domain (A-I),
-  splits a Domain into packages/shared, server, client, and art tasks, or
+  splits a Domain into src/shared, src/server, src/client, and art tasks, or
   prepares a Domain spec before implementation.
 ---
 
@@ -20,9 +20,9 @@ description: >-
    - อ่าน `docs/01-open-questions.md` ในข้อ `Q1–Q9` ที่ผูกกับ Domain เป้าหมาย
    - อ่านเอกสาร `docs/*.md` ที่อ้างถึงใน Blueprint ของ Domain นั้นก่อนเสนอหรือแก้ไข
 3. **แยกขอบเขตงานออกเป็น 5 ชั้น (Architecture Slice):**
-   - **`packages/shared/`:** Data Schemas (Zod), Constants/Config, สูตรคำนวณที่ใช้ร่วมกัน
-   - **`server/` (`Colyseus` + `PostgreSQL` + `Redis`):** Room Real-Time (`20 Hz`) vs ACID Transaction, State Sync, Anti-Cheat Validation
-   - **`client/` (`Phaser 3` + `React/Preact UI`):** Tilemap/Sprite Rendering, Input Intents, HUD/Modal Overlay ภาษาไทย
+   - **`src/shared/`:** Data Schemas (Zod), Balance Config, สูตรคำนวณที่ใช้ร่วมกัน
+   - **`src/server/` (`Embedded Colyseus` + `PostgreSQL` + In-Memory RAM):** Room Real-Time (`20 Hz`) vs ACID Transaction & Weekly Meta Telemetry, Anti-Cheat Validation
+   - **`src/client/` (`Phaser 3` + `Preact / HTML+CSS UI`):** Tilemap/Sprite Rendering, Input Intents, HUD/Modal Overlay ภาษาไทย
    - **Art & Tiled (`Aseprite` + `.tmj`):** Sprite ขนาดมาตรฐาน, Animation States, Tiled Map Layers
    - **Cross-Domain Handshakes:** Event/Contract ที่รับจาก Domain อื่น และส่งออกไป Domain อื่น
 4. **ตรวจผลกระทบและความสมดุล (Mandatory Cross-Check):**
@@ -32,7 +32,7 @@ description: >-
 5. **รูปแบบรายงานวิเคราะห์สำหรับทีม (Output Template):**
    สรุปผลให้ทีมอ่านง่ายตามหัวข้อนี้:
    - **1) สถานะปัจจุบันของ Domain (`ชัดแล้ว` vs `ยังค้าง/ต้องเคาะ`)**
-   - **2) ขอบเขต Ownership (`packages/shared` / `server` / `client` / `Art`)**
+   - **2) ขอบเขต Ownership (`src/shared` / `src/server` / `src/client` / `Art`)**
    - **3) จุดเชื่อมต่อกับ Domain อื่น (Upstream Inputs & Downstream Outputs)**
    - **4) รายการที่ทีมต้องตัดสินใจก่อนลงมือเขียนโค้ด (Blockers & Trade-offs)**
    - **5) แผนแตก Task / Branch ย่อย** *(และเมื่อแก้เอกสารเสร็จให้ตรวจตาม `spec-and-feature-sync`)*
