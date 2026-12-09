@@ -18,7 +18,7 @@
     "@colyseus/schema": "^3.0.0",
     "@colyseus/ws-transport": "^0.16.0",
     "colyseus.js": "^0.16.0",
-    "drizzle-orm": "^0.44.0",
+    "drizzle-orm": "^0.45.2",
     "express": "^5.1.0",
     "phaser": "^3.90.0",
     "pg": "^8.13.0",
