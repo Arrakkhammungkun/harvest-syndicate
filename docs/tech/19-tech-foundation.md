@@ -2,7 +2,27 @@
 
 เอกสารนี้วาง **โครงสร้างเทคนิคกลาง** ให้แต่ละ Domain (`A–I`) เสียบเข้ามาเป็นโมดูลได้ทีละตัว **โดยไม่ต้องรอทีมเคาะฟีเจอร์ครบ** และไม่เดาตัวเลข/กติกาเกมที่ยังไม่เคาะ
 สแตกตาม [`12-tech-stack-and-art-pipeline.md`](12-tech-stack-and-art-pipeline.md): Node/TS โปรเจกต์เดียว + Colyseus ฝัง + PostgreSQL ก้อนเดียว (ไม่มี Redis)
-โค้ดโครงนี้มีอยู่แล้วใน `src/` และทดสอบแล้ว — ส่วนกติกาเกมให้ดูภาคผนวก (ร่าง ไม่ผูกมัด)
+โค้ดโครงนี้มีอยู่แล้วใน `src/` (**ยังไม่มีชุดเทสต์และ CI** — อยู่ในงานค้างข้อ 5) — ส่วนกติกาเกมให้ดูภาคผนวก (ร่าง ไม่ผูกมัด)
+
+---
+
+## 0. มติโครงสร้าง (เจ้าของงาน 2026-12-10 — รอทีมยืนยัน)
+
+ต่อจากรีวิวสถาปัตยกรรม [`26-architecture-review-2026-12.md`](26-architecture-review-2026-12.md) *(รีวิวโดย AI ไม่ใช่มติ)*
+
+| # | เรื่อง | มติ |
+| :---: | :--- | :--- |
+| 1 | ขนาดที่ออกแบบรองรับ | **เริ่ม 3–4 คน เพดานไม่ถึง 50 คน** เล่นกันใน office → **ทำแบบง่าย:** Node process เดียว, Colyseus **ห้องเดียว** (เมือง + ทุกฟาร์ม · ในอาคารเป็นฟิลด์ `zone`), Postgres ก้อนเดียว, ไม่มี Redis/queue/shard · ระบบที่ออกแบบไว้สำหรับ 300+ (Elastic Districts/Archive, EMA/Sybil 10–600 ไอดี, RAM cache ตลาด, Weekly Meta เต็ม) **เลื่อนไปหลัง MVP** — มติเดิมยังอยู่ในเอกสาร ไม่ได้ลบ |
+| 2 | เวลาโลก | **Lazy evaluation** (ไม่ tick ทั้งโลก): ผักโต/ความสด/ราคาตลาดฟื้น คำนวณตอนอ่าน · **อากาศรายวันบันทึกลง DB** ตอนคำนวณครั้งแรก (lazy ต้องอิงข้อมูลที่ไม่เปลี่ยน) · tick 20 Hz ใช้เฉพาะการเดิน/ร่ายขโมย/หวดไล่ · epoch ของโลกเก็บใน DB ไม่ใช่ env |
+| 3 | งานตามรอบ | **ตัดรอบพร้อมกันทั้งเซิร์ฟ** (บิล 24 ชม. + Shipping Bin) — เวลาตัดรอบเจ้าของงานเลือก `[รอเคาะ]` · scheduler เดียว + ตาราง `job_runs(job, period_key) UNIQUE` ไล่งวดที่ตกหล่นหลัง restart · ledger มี `idempotency_key UNIQUE` → รันซ้ำไม่เบิ้ล |
+| 4 | ล็อกอิน | **Google Login** · **1 บัญชี Google = 1 ตัวละคร** · เปิดหลายแท็บ/เครื่อง → เตะ session เก่า |
+| 5 | ลบตัวละคร | สร้างใหม่ได้ (เผื่ออยากเริ่มใหม่) · ลบแล้ว **ล้างหมด** (เงิน/ของ/ฟาร์ม/ความสนิท — เหลือแค่ชื่อใน Hall of Fame) · **ลบไม่ได้ถ้ายังมีหนี้/ติดคุก** · ลบซ้ำต้องรอ `[จูน]` → กันกู้แล้วลบหนีหนี้/ส่งของให้ตัวใหม่ |
+| 6 | เควส NPC (`F10`) | แบบ **มีโอกาส** ไม่มีรอบรีเฟรช — ทอยตอนคุย NPC แล้วบันทึกผลลง DB ทันที (รีโรลไม่ได้) · NPC พักหลังจบเควส · ถือได้จำกัด — ดู [`25`](../game-design/25-npc-daily-requests-and-dialogue.md) |
+| 7 | สัญญา client–server | Client ส่งแค่ **เจตนา** (ทิศเดิน, tile ที่จะใช้เครื่องมือ, เริ่ม/ยกเลิกขโมย) · server ตรวจระยะ/Stamina/cooldown เอง · **เรียงคำสั่งต่อผู้เล่นทีละคำสั่ง** (กันเงิน/ของเบิ้ล) · ack มี `reqId` + `code` (enum) ไม่ส่งข้อความ error ดิบ · message ทั้งหมดรวมใน `src/shared/protocol.ts` |
+| 8 | ข้อมูล & สำรอง | ทรัพย์สินเขียน Postgres ทุก action ใน Tx เดียวกับ ledger · Colyseus state เป็นแค่ภาพสะท้อน (ตำแหน่งบันทึกตอนออก/เป็นช่วง) · คอลัมน์เวลาใช้ `timestamptz` · migration รันตอนบูต · `pg_dump` ทุกคืน + ก่อน migration/รีเซ็ต และต้องซ้อม restore |
+| — | ยังไม่เคาะ | ตารางรีเซ็ต 36 วัน (หาย/ติดตัว/แปลงแต้ม — Design Review #1 หลัง MVP, ออกแบบตารางให้รองรับไว้) · ที่รัน server (cloud ฟรี vs เครื่องใน office) · เวลาตัดรอบ |
+
+**งานที่ต้องทำก่อนเริ่มโค้ด Demo** เปิดเป็น issue บน board แล้ว (label `architecture`)
 
 ---
 
@@ -21,10 +41,10 @@ src/
 ├── shared/                    # ใช้ร่วม Client/Server: balance-config.ts, schemas.ts (Zod, Ack)
 ├── server/
 │   ├── index.ts               # bootstrap: โหลดโมดูล → mount routes → Colyseus
-│   ├── TownRoom.ts            # Room กลาง: ผูก message ของทุกโมดูลเข้า router เดียว (validate Zod + ack)
+│   ├── rooms/TownRoom.ts      # Room กลาง: ผูก message ของทุกโมดูลเข้า router เดียว (validate Zod + ack)
 │   ├── core/                  # แกนกลาง (ไม่รู้จักกติกาเกม)
 │   │   ├── config.ts          #   env + Zod
-│   │   ├── module.ts          #   interface GameModule / MessageDef / JobDef
+│   │   ├── module.ts          #   interface GameModule / MessageDef (`JobDef` ยังไม่มี — มากับ scheduler)
 │   │   └── registry.ts        #   registerModule + ตรวจชื่อ message ต้องขึ้นต้นด้วย id โมดูล
 │   ├── db/
 │   │   ├── index.ts           #   pool + drizzle
@@ -74,7 +94,7 @@ src/
 ## 5. งานโครงสร้างที่ค้าง (ไม่ขึ้นกับการเคาะฟีเจอร์)
 
 1. เดินแบบ server-authoritative + collision grid จาก Tiled `.tmj`
-2. Auth: บัญชี/session token ผูกกับ `playerId` ใน `MessageContext` (เกณฑ์กัน Alt-Account ตามมติ `Q4` อยู่ใน `BALANCE.antiAlt`)
+2. Auth: **Google Login** (มติข้อ 0.4) ผูก `playerId` ใน `MessageContext` + ลบตัวละครตามข้อ 0.5 (เกณฑ์กัน Alt `BALANCE.antiAlt` เลื่อนไปหลัง MVP)
 3. Rate limit ต่อ socket/บัญชี + จำกัดขนาด payload
 4. สคริปต์รายงาน Meta รายสัปดาห์ (`scripts/weekly-meta.sql`) จาก `economy_ledger`/`telemetry_events`
 5. ชุดทดสอบ service (Vitest) + CI รัน `typecheck` และ `verify-docs`
