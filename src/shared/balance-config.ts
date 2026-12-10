@@ -24,10 +24,12 @@ export const BALANCE = {
       fast: { growRealMinutes: 30, seedPrice: 10, sellPrice: 30 },
       medium: { growRealMinutes: 240, seedPrice: 50, sellPrice: 150 },
       /** โตแรก 1 วันจริง แล้วเก็บซ้ำทุก 1 เดือน (1 วันจริง) · ฤดูละ 1 ชนิด */
-      regrow: { growRealMinutes: 1440, regrowRealMinutes: 1440, seedPrice: 150, sellPrice: 120 },
+      regrow: { growRealMinutes: 1440, regrowRealMinutes: 1440, seedPrice: 150, sellPrice: 120, yieldPerHarvest: 3 },
       long: { growRealMinutes: 2880, seedPrice: 200, sellPrice: 600 },
     },
     cropsPerSeason: 4,
+    /** ฤดูหนาวขายได้ 70% (มติ A2 "กำไรต่ำกว่าฤดูอื่น") — รีวิว 2026-12-10 */
+    winterSellMultiplier: 0.7,
     /** ตัวคูณราคาตามคุณภาพ (ปกติ/เงิน/ทอง) — % โอกาสยังเปิดไว้จูน ไม่ล็อกที่นี่ */
     qualityPriceMultiplier: { normal: 1, silver: 1.25, gold: 1.5 },
   },
