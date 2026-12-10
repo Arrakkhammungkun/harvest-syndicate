@@ -45,6 +45,14 @@ export const BALANCE = {
     rotRealHours: 48,
     /** ตัวคูณความเร็วเวลาเน่าตามที่เก็บ (0 = หยุดเน่า) */
     rateMultiplier: { backpack: 1, storageBox: 0.5, silo: 0.5, barn: 0.5, fridge: 0 },
+    /** ตู้เย็นในบ้าน — มติ 2026-12-10 (docs/15 ข้อ 1.4) · ค้างค่าไฟ = ใช้ rateMultiplier.storageBox */
+    fridge: {
+      startSlots: 4,
+      slotsPerUpgrade: 4,
+      upgradePrices: [2000, 4000, 8000],
+      /** ค่าไฟต่อรอบบิล 24 ชม.จริง เป็นสัดส่วนของมูลค่าของในตู้ (เท่าห้องเย็น C3) */
+      electricityRatioPerBill: 0.08,
+    },
   },
   /** 1 มหายุค Soft Seasonal Reset (Charter Cycle) = 36 วันจริง (3 ปีในเกม) — มติ A5/Q8 (docs/11) */
   charterCycleRealDays: 36,

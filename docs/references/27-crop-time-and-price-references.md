@@ -183,3 +183,15 @@
 
 - **เคาะ:** ผลเพิ่ม `10%` สุ่มครั้งเดียว (ไม่ใช้กับพืชเก็บซ้ำ) · รดครบตลอดช่วงโต ทอง `10%` เงิน `25%` ปกติ `65%` → ราคาเฉลี่ย ×1.11
 - **ผล:** คนรดครบได้มากกว่าประมาณ 11% เพิ่มจากสัดส่วนเดิม · ยังเหลือที่ให้ปุ๋ย/ทักษะดันต่อ (สไตล์ Stardew ตันเงิน 75%)
+
+## 9. ตู้เย็น (เคาะ 2026-12-10)
+
+| เกม | ตู้เย็น/ที่เก็บเย็น | แหล่ง |
+|---|---|---|
+| Stardew | ตู้ครัว 36 ช่อง มากับอัปเกรดบ้าน 10,000g + ไม้ 450 · Mini-Fridge 36 ช่อง 3,000g (ผักไม่เน่า ตู้เป็นแค่ที่เก็บ) | [Farmhouse](https://stardewvalleywiki.com/Farmhouse), [Mini-Fridge](https://stardewvalleywiki.com/Mini-Fridge) |
+| Don't Starve | Ice Box 9 ช่อง (บางหน้า 8) คราฟด้วยทอง 2 + เฟือง 1 · ชะลอ ×0.5 | [Ice Box](https://dontstarve.fandom.com/wiki/Ice_Box), [ja wiki](https://dontstarve.wiki.gg/ja/wiki/Ice_Box) |
+| Oxygen Not Included | ตู้ต้องใช้ไฟ ไม่มีไฟ = ไม่เย็น (ไม่พัง) · Mini Fridge 50 kg, 60 W | [Mini Fridge](https://oxygennotincluded.wiki.gg/wiki/Mini_Fridge), [Klei forum](https://forums.kleientertainment.com/forums/topic/124263-refrigerator-now-requires-power/) |
+| Project Zomboid | ไฟดับ = ตู้เลิกชะลอ | ข้อ 7 |
+
+- **เคาะ:** ฟรี 4 ช่อง · อัปเกรด +4 ราคา 2,000/4,000/8,000 ตัน 16 · ค่าไฟ 8% ของมูลค่าของในตู้/24 ชม. · ค้างจ่าย = ทำงานแบบกล่อง ×0.5
+- **ผล:** เก็บของเควส/ของทองได้ตั้งแต่ต้น · กักตุนรอตลาดฟื้น (0.40x → ~0.98x ใน 24–36 ชม.) ยังคุ้มแต่จำกัดด้วยช่องและค่าไฟ · ไม่มีการลงโทษรุนแรงเมื่อค้างจ่าย
