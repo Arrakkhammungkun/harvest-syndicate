@@ -9,6 +9,39 @@ export const BALANCE = {
   nightRealMinutes: 10,
   /** 1 ฤดู = 144 วันเกม (72 ชม.จริง / 3 วันจริง @ 30 นาที/วัน) — มติ A1/A2 (docs/14, docs/17) */
   seasonDays: 144,
+  /** ปฏิทิน 12 เดือน: 1 เดือน = 48 วันเกม = 1 วันจริง, 1 ฤดู = 3 เดือน — มติ 2026-12-10 (docs/14 ข้อ 1.1) */
+  calendar: {
+    monthsPerYear: 12,
+    monthsPerSeason: 3,
+    monthDays: 48,
+  },
+  /** ตัวเลขพืชตั้งต้น Demo (จูนหลัง playtest) — มติ 2026-12-10 (docs/14 ข้อ 1.1, docs/references/27) */
+  crops: {
+    /** รดน้ำแล้วดินชุ่มกี่ชม.จริง (ฝนนับเป็นการรด) · ดินแห้ง = หยุดโต ไม่ตาย */
+    soilWetRealHours: 24,
+    /** 4 ช่องต่อฤดู: เวลาโต (นาทีจริง), ราคาเมล็ด, ราคาขายระดับปกติ — ชื่อพืชรอทีมคัด (Issue #49) */
+    slots: {
+      fast: { growRealMinutes: 30, seedPrice: 10, sellPrice: 30 },
+      medium: { growRealMinutes: 240, seedPrice: 50, sellPrice: 150 },
+      /** โตแรก 1 วันจริง แล้วเก็บซ้ำทุก 1 เดือน (1 วันจริง) · ฤดูละ 1 ชนิด */
+      regrow: { growRealMinutes: 1440, regrowRealMinutes: 1440, seedPrice: 150, sellPrice: 120, yieldPerHarvest: 3 },
+      long: { growRealMinutes: 2880, seedPrice: 200, sellPrice: 600 },
+    },
+    cropsPerSeason: 4,
+    /** ฤดูหนาวขายได้ 70% (มติ A2 "กำไรต่ำกว่าฤดูอื่น") — รีวิว 2026-12-10 */
+    winterSellMultiplier: 0.7,
+    /** ตัวคูณราคาตามคุณภาพ (ปกติ/เงิน/ทอง) — % โอกาสยังเปิดไว้จูน ไม่ล็อกที่นี่ */
+    qualityPriceMultiplier: { normal: 1, silver: 1.25, gold: 1.5 },
+  },
+  /** ผักที่เก็บแล้วเน่า — มติ 2026-12-10 (docs/14 ข้อ 1.1, docs/15 ข้อ 1) · ช่อง/ราคา/ค่าไฟตู้เย็นยังไม่เคาะ */
+  spoilage: {
+    /** ในกระเป๋า: ครบเท่านี้ลดดาว 1 ระดับ */
+    dropQualityRealHours: 24,
+    /** ในกระเป๋า: ครบเท่านี้เน่า (ขายไม่ได้ ใช้ทำปุ๋ยได้) */
+    rotRealHours: 48,
+    /** ตัวคูณความเร็วเวลาเน่าตามที่เก็บ (0 = หยุดเน่า) */
+    rateMultiplier: { backpack: 1, storageBox: 0.5, silo: 0.5, barn: 0.5, fridge: 0 },
+  },
   /** 1 มหายุค Soft Seasonal Reset (Charter Cycle) = 36 วันจริง (3 ปีในเกม) — มติ A5/Q8 (docs/11) */
   charterCycleRealDays: 36,
   /** รอบบิล Upkeep, ภาษี, และกำหนดไถ่ถอนจำนำ = ทุก 24 ชม.จริง (แยกจาก Shipping Bin ที่ตัดรอบทุก 6 ชม.จริง) — มติ C3/C4 (docs/14) */
