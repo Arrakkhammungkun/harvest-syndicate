@@ -3,8 +3,8 @@
 <p align="center"><img src="docs/assets/keyart-ai-concept.jpg" alt="Harvest Syndicate AI concept key art — ฟาร์มขั้นบันไดกลางวัน / โจรขโมยผักกับยามถือตะเกียงกลางคืน" width="720"></p>
 <p align="center"><sub>🤖 <b>Key Art จาก AI (Concept เท่านั้น)</b> — บอกอารมณ์เกม "ฟาร์มกลางวัน วางแผนกลางคืน" <b>ไม่ใช่หน้าตาในเกมจริง</b> (ภาพจาก AI ใช้เป็น concept/mood เท่านั้น ห้ามเป็น asset ในเกม — ดู <a href="docs/references/22-ai-art-prompt-guide.md">AI Art Prompt Guide</a>)</sub></p>
 
-<p align="center"><img src="docs/assets/cover-concept.svg" alt="Harvest Syndicate pixel concept — แบบร่าง 16px (สเปกปัจจุบัน 32px Hi-bit)" width="560"></p>
-<p align="center"><sub>🎮 <b>แบบร่างมุมมองในเกม</b> — Pixel มุมบนเอียง วาดตามสเปก 16px เดิม · <b>สเปกเปลี่ยนเป็น 32px Hi-bit แล้ว (2026-12-10)</b> ภาพในเกมจริงจะละเอียดกว่านี้ — ดู <a href="docs/05-art-controls-ui-spec.md"><code>docs/05</code></a> (ภาพชั่วคราว ไม่ใช่ asset จริง · รายละเอียดสไตล์ทีม UX เคาะที่ <a href="docs/art-direction/index.html">Art Direction Board</a>) · สร้างด้วย <a href="scripts/make-cover.py"><code>scripts/make-cover.py</code></a></sub></p>
+<p align="center"><img src="docs/assets/cover-concept.svg" alt="Harvest Syndicate pixel concept — แบบร่าง 32px Hi-bit" width="560"></p>
+<p align="center"><sub>🎮 <b>แบบร่างมุมมองในเกม</b> — Pixel มุมบนเอียง วาดตามสเปก <b>32px Hi-bit</b> (Tile 32x32 · ตัวละคร 32x64 · ขยาย 2x) — ดู <a href="docs/05-art-controls-ui-spec.md"><code>docs/05</code></a> (ภาพชั่วคราว ไม่ใช่ asset จริง · รายละเอียดสไตล์ทีม UX เคาะที่ <a href="docs/art-direction/index.html">Art Direction Board</a>) · สร้างด้วย <a href="scripts/make-cover.py"><code>scripts/make-cover.py</code></a></sub></p>
 
 > 📖 **อ่านเอกสารแบบ Wiki:** [github.com/eakkaphop-242/harvest-syndicate/wiki](https://github.com/eakkaphop-242/harvest-syndicate/wiki) — สำเนาอ่านง่ายของ `docs/` มีเมนูข้างแยกหมวด (**แก้ที่ repo ผ่าน PR เท่านั้น** แล้วรัน `python3 scripts/sync-wiki.py --push`)
 
@@ -272,7 +272,7 @@ harvest-syndicate/
 │   ├── benchmarks/                 # เทียบเกมอ้างอิง: 02 Hay Day, 07 Stardew Valley
 │   ├── tech/                       # สถาปัตยกรรม: 12 Tech Stack & Art Pipeline, 19 Tech Foundation
 │   ├── references/                 # ไฟล์อ้างอิง: 22 AI Art Prompt Guide (ภาพ AI ใช้เป็น concept/mood เท่านั้น), 23 Gemini Asset Brief Pack (กติกาภาพที่ล็อกแล้ว + บรีฟ/ref ทีละชิ้น → วาดเอง + checklist)
-│   ├── assets/                     # ภาพใน README/Wiki: keyart-ai-concept.jpg (AI concept) + cover-concept.svg (แบบร่าง pixel 16px รุ่นก่อนเปลี่ยนสเปก จาก scripts/make-cover.py)
+│   ├── assets/                     # ภาพใน README/Wiki: keyart-ai-concept.jpg (AI concept) + cover-concept.svg (แบบร่าง pixel 32px Hi-bit จาก scripts/make-cover.py)
 │   ├── 05-art-controls-ui-spec.md  # สเปกภาพ/การควบคุม/UI (ทีม UX ดูแล)
 │   └── art-direction/index.html    # Art Direction Board: ตัวอย่างแนวภาพ 8 แบบให้ทีมโหวต (ทีม UX ดูแล)
 ├── .github/
