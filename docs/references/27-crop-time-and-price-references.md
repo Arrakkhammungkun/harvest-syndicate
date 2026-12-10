@@ -172,3 +172,14 @@
 | ราคาเท่ากันทุกฤดู | ขัดมติ A2 "หนาวกำไรต่ำ"; Stardew/FoMT หนาวปลูกไม่ได้, Coral หนาวกำไรต่ำ | **แก้:** ฤดูหนาวขาย ×0.7 |
 | คุณภาพ ×1/×1.25/×1.5 | Stardew เท่ากัน, Heartopia +1/3 ต่อดาว | คงไว้ |
 | เน่า 48 ชม., คลัง ×0.5, ตู้เย็นหยุด | Don't Starve Ice Box ×0.5, Zomboid ตู้เย็น ~×5 | คงไว้ · ข้อควรระวัง: เก็บเกี่ยวแล้วลืมฝากคลัง ลดดาวใน 24 ชม. → ควรวาง Shipping Bin/กล่องใกล้แปลง |
+
+## 8. % โอกาสผลเพิ่มและคุณภาพ (เคาะ 2026-12-10)
+
+| เกม | ผลเพิ่ม | คุณภาพ | แหล่ง |
+|---|---|---|---|
+| Stardew | มันฝรั่ง 20% สุ่มซ้ำ (เฉลี่ย +0.25), มะเขือเทศ 5% | ทอง = 1% + 2%/เลเวล (+ปุ๋ย), เงิน = 2× ทอง ตัน 75% | [Potato](https://stardewvalleywiki.com/Potato), [Tomato](https://stardewvalleywiki.com/Tomatoes), [Farming](https://stardewvalleywiki.com/Farming), [Artisan](https://stardewvalleywiki.com/Artisan) |
+| Heartopia | Bountiful แยกจากคุณภาพ (ไม่มีตัวเลขยืนยัน) | รดน้ำทุกระยะ + ปุ๋ย + ทักษะ Crop Expert เพิ่มดาว | [screenhype](https://www.screenhype.co.uk/how-to-grow-better-crops-in-heartopia/), [lootbar](https://lootbar.gg/blog/en/heartopia-farming-guide-how-to-maximize-income.html) |
+| Coral Island | — | คุณภาพเมล็ดส่งผลต่อคุณภาพผัก | ข้อ 2 |
+
+- **เคาะ:** ผลเพิ่ม `10%` สุ่มครั้งเดียว (ไม่ใช้กับพืชเก็บซ้ำ) · รดครบตลอดช่วงโต ทอง `10%` เงิน `25%` ปกติ `65%` → ราคาเฉลี่ย ×1.11
+- **ผล:** คนรดครบได้มากกว่าประมาณ 11% เพิ่มจากสัดส่วนเดิม · ยังเหลือที่ให้ปุ๋ย/ทักษะดันต่อ (สไตล์ Stardew ตันเงิน 75%)
