@@ -104,7 +104,7 @@ def build(out: Path):
             body = (f'<p align="center"><img src="{RAW}docs/assets/keyart-ai-concept.jpg" '
                     f'alt="Harvest Syndicate AI concept key art" width="720"></p>\n'
                     f'<p align="center"><sub>🤖 Key Art จาก AI (concept เท่านั้น ไม่ใช่หน้าตาในเกม) · '
-                    f'หน้าตาในเกมจะใกล้ภาพ pixel 16px ใน <a href="Project-Overview">Project Overview</a></sub></p>\n\n'
+                    f'หน้าตาในเกมจะใกล้ภาพ pixel 32px ใน <a href="Project-Overview">Project Overview</a></sub></p>\n\n'
                     f"> 📖 Wiki นี้เป็นสำเนาอ่านอย่างเดียวของโฟลเดอร์ `docs/` — ภาพรวมโปรเจกต์ดูที่ "
                     f"[Project Overview](Project-Overview)\n\n" + body)
         (out / f"{name}.md").write_text(body, encoding="utf-8")
