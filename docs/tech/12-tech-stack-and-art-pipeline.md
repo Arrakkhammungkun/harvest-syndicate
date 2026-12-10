@@ -64,9 +64,15 @@
 ## 4. Infrastructure & Deployment (จบใน VPS 1 เครื่อง + 1 DB)
 
 - **Local Dev:** ใช้แค่ **Node.js 20+**, **PostgreSQL 16+** (ลงเครื่องหรือ Docker 1 ตัว), และ `npm run dev` คำสั่งเดียว (ไม่ต้องเปิด Redis, ไม่ต้องรันหลาย Terminal)
-- **Production (ผู้เล่นจริงเริ่ม 3–4 คน เพดานไม่ถึง 50 คน เล่นใน office — มติเจ้าของงาน 2026-12-10; สเปกเดิมเผื่อไว้ 300+ คน · ที่รันจริง (cloud ฟรี / เครื่องใน office) รอเคาะ):**
-  - **1 Linux VPS ขนาดเล็กสุดที่หาได้** (สเปกเดิมเผื่อคนเยอะ `2–4 vCPU / 4–8 GB RAM`; Region **สิงคโปร์** เพื่อ Ping ~30–50 ms สำหรับผู้เล่นไทย/SEA)
-  - รัน **Node App (`1 Process`) + PostgreSQL (`1 DB` พร้อม Auto Daily Backup)** หลัง **Caddy/Nginx (`HTTPS + wss://`)** (หรือวาง Cloudflare หน้าเว็บกัน DDoS)
+- **Production (ผู้เล่นจริงเริ่ม 3–4 คน เพดานไม่ถึง 50 คน เล่นใน office — มติเจ้าของงาน 2026-12-10; สเปกเดิมเผื่อไว้ 300+ คน ):**
+  - **✅ ที่รัน Demo/MVP = เครื่องใน office + Tailscale Funnel** *(มติเจ้าของงาน 2026-12-10 รอทีมยืนยัน — ใช้ของฟรีทั้งหมด)*
+    - เครื่องใน office 1 เครื่องรัน **Node App (`1 Process`) + PostgreSQL (`1 DB`)** ด้วย Docker Compose (restart อัตโนมัติ)
+    - **Tailscale Funnel** เปิดเกมออกเน็ตเป็น `https://<เครื่อง>.<tailnet>.ts.net` (https ฟรี ที่อยู่ไม่เปลี่ยน · ผู้เล่นไม่ต้องลง Tailscale) → ใช้เป็น callback ของ **Google Login** ได้ (Google ไม่รับ IP ในวง LAN)
+    - **เครื่องไม่ต้องเปิด 24/7:** โลกใช้ lazy evaluation + `job_runs` ไล่งวดที่ตกหล่นตอนเปิดเครื่อง (`19` ข้อ 0) — ปิดเครื่อง = แค่เล่นไม่ได้ ไม่มีอะไรเสีย
+    - **สำรองข้อมูล:** `pg_dump` ทุกคืน + ก่อน migration/รีเซ็ต → เก็บ **นอกเครื่อง** (ปลายทางรอเคาะ) + ซ้อม restore
+    - **ต้องทดสอบก่อนใช้จริง (issue spike):** WebSocket ของ Colyseus ผ่าน Funnel ได้ไหม (ยังไม่มีเอกสารยืนยันชัด), Google Login ผ่าน `ts.net`, เงื่อนไขแผนฟรีของ Tailscale (Personal/noncommercial, Funnel ยังเป็น beta)
+    - **ทางสำรองถ้า Funnel ไม่ผ่าน:** Cloudflare Tunnel + ซื้อโดเมน (~300–400 บาท/ปี) · หรือ cloud ฟรี Render + Neon (สิงคโปร์) — โค้ดเหมือนกัน ย้ายด้วย dump/restore
+  - *สเปกเดิม (เผื่อคนเยอะ):* 1 Linux VPS `2–4 vCPU / 4–8 GB RAM` Region สิงคโปร์ หลัง Caddy/Nginx (`HTTPS + wss://`)
 - **ลำดับขึ้นโค้ด Milestone 1:**
   1. Init `package.json` เดียว (`src/shared`, `src/client`, `src/server`) + Drizzle + PostgreSQL schema
   2. ตั้งค่า Express/Fastify + Colyseus + Vite/Phaser 3 (`32x32` Tiled test map) บน Port เดียว
