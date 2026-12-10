@@ -65,20 +65,13 @@
 
 - **Local Dev:** ใช้แค่ **Node.js 20+**, **PostgreSQL 16+** (ลงเครื่องหรือ Docker 1 ตัว), และ `npm run dev` คำสั่งเดียว (ไม่ต้องเปิด Redis, ไม่ต้องรันหลาย Terminal)
 - **Production (ผู้เล่นจริงเริ่ม 3–4 คน เพดานไม่ถึง 50 คน เล่นใน office — มติเจ้าของงาน 2026-12-10; สเปกเดิมเผื่อไว้ 300+ คน ):**
-  - **✅ ที่รัน Demo/MVP = Render (เกม) + Neon (ฐานข้อมูล) — ฟรี, Region สิงคโปร์** *(มติเจ้าของงาน 2026-12-10 รอทีมยืนยัน · เปลี่ยนจากเครื่อง office + Tailscale)*
-    - **Render Free Web Service** (512 MB RAM / **0.1 CPU**) รัน Node + Colyseus 1 process · ได้ `https://<ชื่อ>.onrender.com` → ใช้เป็น callback ของ **Google Login** ได้เลย · deploy อัตโนมัติเมื่อ push `main`
-    - **Neon Free Postgres** (1 GB, compute หลับเองหลังไม่มี query 5 นาที, โควตา compute ต่อเดือนจำกัด) Region สิงคโปร์
-    - **ข้อจำกัดของแผนฟรีที่ออกแบบรองรับไว้แล้ว:**
-      - Render **หลับเมื่อไม่มีคนเล่น 15 นาที** ปลุกรอ ~1 นาที → ไม่เสียอะไรเพราะ lazy evaluation + `job_runs` ไล่งวดที่ค้างตอนตื่น (`19` ข้อ 0) · หน้าเกมโชว์ "กำลังปลุกเซิร์ฟเวอร์…"
-      - Render **รีสตาร์ทเองได้ทุกเมื่อ** → ทรัพย์สินอยู่ใน Postgres ทุก action + reconnection (`19` ข้อ 0.8)
-      - Neon นับโควตาตอน compute ตื่น → **ห้ามให้ server query DB วนตลอดเวลา** (scheduler เช็กตอนบูต/ตอนมีคนเล่น ไม่ใช่ทุกนาที)
-    - **ลดภาระ CPU 0.1:**
-      - แยก **หน้าเกม (ไฟล์ client) ไปเป็น Render Static Site** (CDN) → web service รับแค่ WebSocket + API
-      - build เป็น JS ล่วงหน้า ไม่รัน TypeScript ตอน runtime
-      - ส่ง state เฉพาะที่เปลี่ยน, ไม่มี tick ทั้งโลก (lazy eval) · อัตรา patch 20 Hz ลดได้ถ้าจำเป็น (ทีมเคาะตอนทดสอบ)
-    - **ต้องวัดก่อนใช้จริง (issue spike):** บอทจำลองผู้เล่นพร้อมกัน 5 / 10 / 20 / 50 คน ดู CPU, ความหน่วงการเดิน, เวลาปลุก
-    - **ถ้า CPU ไม่พอ:** ย้ายเฉพาะตัวเกมไปเครื่องใน office + Tailscale Funnel หรือ Oracle Cloud Free (ฐานข้อมูลยังอยู่ Neon) · หรืออัป Render แบบเสียเงิน — โค้ดเหมือนกัน ย้ายได้
-    - **สำรองข้อมูล:** GitHub Actions (ฟรี) `pg_dump` จาก Neon ทุกคืน → เก็บนอก Neon (ปลายทางรอเคาะ) + ซ้อม restore
+  - **✅ ที่รัน Demo/MVP = เครื่องใน office + Tailscale Funnel** *(มติเจ้าของงาน 2026-12-10 รอทีมยืนยัน — ใช้ของฟรีทั้งหมด)*
+    - เครื่องใน office 1 เครื่องรัน **Node App (`1 Process`) + PostgreSQL (`1 DB`)** ด้วย Docker Compose (restart อัตโนมัติ)
+    - **Tailscale Funnel** เปิดเกมออกเน็ตเป็น `https://<เครื่อง>.<tailnet>.ts.net` (https ฟรี ที่อยู่ไม่เปลี่ยน · ผู้เล่นไม่ต้องลง Tailscale) → ใช้เป็น callback ของ **Google Login** ได้ (Google ไม่รับ IP ในวง LAN)
+    - **เครื่องไม่ต้องเปิด 24/7:** โลกใช้ lazy evaluation + `job_runs` ไล่งวดที่ตกหล่นตอนเปิดเครื่อง (`19` ข้อ 0) — ปิดเครื่อง = แค่เล่นไม่ได้ ไม่มีอะไรเสีย
+    - **สำรองข้อมูล:** `pg_dump` ทุกคืน + ก่อน migration/รีเซ็ต → เก็บ **นอกเครื่อง** (ปลายทางรอเคาะ) + ซ้อม restore
+    - **ต้องทดสอบก่อนใช้จริง (issue spike):** WebSocket ของ Colyseus ผ่าน Funnel ได้ไหม (ยังไม่มีเอกสารยืนยันชัด), Google Login ผ่าน `ts.net`, เงื่อนไขแผนฟรีของ Tailscale (Personal/noncommercial, Funnel ยังเป็น beta)
+    - **ทางสำรองถ้า Funnel ไม่ผ่าน:** Cloudflare Tunnel + ซื้อโดเมน (~300–400 บาท/ปี) · หรือ cloud ฟรี Render + Neon (สิงคโปร์) — โค้ดเหมือนกัน ย้ายด้วย dump/restore
   - *สเปกเดิม (เผื่อคนเยอะ):* 1 Linux VPS `2–4 vCPU / 4–8 GB RAM` Region สิงคโปร์ หลัง Caddy/Nginx (`HTTPS + wss://`)
 - **ลำดับขึ้นโค้ด Milestone 1:**
   1. Init `package.json` เดียว (`src/shared`, `src/client`, `src/server`) + Drizzle + PostgreSQL schema
