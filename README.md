@@ -1,6 +1,6 @@
 # Harvest Syndicate *(Working Title)*
 
-<p align="center"><img src="docs/assets/keyart-ai-concept.jpg" alt="Harvest Syndicate AI concept key art — ฟาร์มกลางวัน / โจรใต้แสงตะเกียงกลางคืน" width="720"></p>
+<p align="center"><img src="docs/assets/keyart-ai-concept.jpg" alt="Harvest Syndicate AI concept key art — ฟาร์มขั้นบันไดกลางวัน / โจรขโมยผักกับยามถือตะเกียงกลางคืน" width="720"></p>
 <p align="center"><sub>🤖 <b>Key Art จาก AI (Concept เท่านั้น)</b> — บอกอารมณ์เกม "ฟาร์มกลางวัน วางแผนกลางคืน" <b>ไม่ใช่หน้าตาในเกมจริง</b> (ภาพจาก AI ใช้เป็น concept/mood เท่านั้น ห้ามเป็น asset ในเกม — ดู <a href="docs/references/22-ai-art-prompt-guide.md">AI Art Prompt Guide</a>)</sub></p>
 
 <p align="center"><img src="docs/assets/cover-concept.svg" alt="Harvest Syndicate pixel concept — แบบร่าง 16px (สเปกปัจจุบัน 32px Hi-bit)" width="560"></p>
