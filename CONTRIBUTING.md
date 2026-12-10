@@ -19,6 +19,7 @@
    - `feat/<domain-topic>` — พัฒนาฟีเจอร์ใหม่ (เช่น `feat/domain-b-farming`)
    - `balance/<topic>` — ปรับจูนตัวเลข Meta ประจำสัปดาห์ใน `src/shared/balance-config.ts`
    - `fix/<topic>` — แก้บั๊ก
+   - **มีไอเดียใหม่แต่ยังคิดไม่จบ:** เปิด Issue แบบ **"💡 ไอเดีย"** (ป้าย `idea`) จดไว้ก่อน — ไม่ต้องแก้เอกสาร แล้วจะคัดเป็นรอบว่าเข้า MVP / หลัง MVP / ตัดทิ้ง
 2. **ตรวจผลกระทบข้าม Domain ก่อนแก้ (สำคัญมาก):**
    - อ่าน [`AGENTS.md`](AGENTS.md) และ [`docs/core/13-domain-dependency-matrix.md`](docs/core/13-domain-dependency-matrix.md)
    - ใช้ Workspace Skills ใน `.agents/skills/` (`domain-structure-analyzer`, `domain-lock-impact`, `balance-and-exploit-check`, `feature-proposal` — เสนอฟีเจอร์/เคาะแบบเลือกตอบ)
