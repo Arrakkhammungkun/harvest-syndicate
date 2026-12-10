@@ -109,7 +109,7 @@ src/
 
 | Domain/โมดูล | แนวทางทาง tech | ติดอะไรอยู่ |
 | :--- | :--- | :--- |
-| `B` farming/inventory | พืชโตแบบ lazy จาก `planted_at`; ความสดคำนวณจาก `harvested_at` (24–48 ชม.จริง, `15`); ของใน Backpack/Silo/Barn ปลอดขโมย | `Q7` เคาะ MVP แล้ว — ตัวเลขพืชต่อชนิดยังไม่มี |
+| `B` farming/inventory | พืชโตแบบ lazy จาก `planted_at`; ความสดคำนวณจาก `harvested_at` + ตัวคูณที่เก็บ (กระเป๋า 48 ชม., คลัง ×0.5, ตู้เย็นหยุด — `14` ข้อ 1.1); ของใน Backpack/Silo/Barn ปลอดขโมย | `Q7` เคาะ MVP แล้ว — ตัวเลขพืชต่อช่องเคาะแล้ว (`14` ข้อ 1.1) ชื่อพืชรอ #49 |
 | `C1` market | Integral Slippage ในแคช RAM + แถวตลาดล็อก `FOR UPDATE` + ledger ใน Tx เดียว (สูตรตาม `17`); Shipping Bin ตัดรอบทุก `6 ชม.จริง` (`BALANCE.shippingBinCutoffHours`) หักค่าสะดวก `10%` | สูตรเคาะแล้วใน `17`; `Q4` ปิดแล้ว (ค่าใน `BALANCE.antiAlt`, `seizureAndAuction`) |
 | `D1/D3` theft | ร่ายแบบช้า (`20 วินาที`/ต้น, `45 วินาที` Shipping Bin, `09`) เก็บ channel ใน RAM, ตรวจระยะจากตำแหน่ง server, Damage Cap `25%`/24 ชม.จริง **นับรวมต่อฟาร์มเหยื่อ** (ไม่นับ Shipping Bin/แผงหน้าฟาร์ม) นับจากตารางเหตุการณ์ขโมย, Shield `4–6 ชม.` (ค่าใน `BALANCE.theft`) | เหลือ **นิยามฐาน "ผลผลิตที่โตแล้ว" และจุดเริ่มหน้าต่าง 24 ชม. (`Q2`)** — ควรทำเป็นฟังก์ชันเดียวใน `src/shared` |
 | `H` livestock | ตามกฎเดียวกับ farming (lazy จากเวลา) | `Q5` ยังไม่เคาะ |
