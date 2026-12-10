@@ -24,6 +24,7 @@
 | 16 | [`16-character-actions-and-crafting.md`](game-design/16-character-actions-and-crafting.md) | Action ตัวละคร เครื่องมือ ท่าทาง คราฟ |
 | 17 | [`17-dynamic-market-and-economy-spec.md`](game-design/17-dynamic-market-and-economy-spec.md) | สูตรตลาดผันผวน Bulk Tax Upkeep ฤดู |
 | 18 | [`18-home-and-building-decoration.md`](game-design/18-home-and-building-decoration.md) | ตกแต่งบ้าน/โรงเรือน & ม้า |
+| 25 | [`25-npc-daily-requests-and-dialogue.md`](game-design/25-npc-daily-requests-and-dialogue.md) | คำขอ/เควส NPC รายวัน, รายชื่อ NPC ร่าง, การ์ดเควส 100 ใบ & บทพูด (`F10`) |
 | **`benchmarks/`** | | **เทียบเกมอ้างอิง** |
 | 02 | [`02-hayday-benchmark.md`](benchmarks/02-hayday-benchmark.md) | Hay Day |
 | 07 | [`07-stardew-benchmark.md`](benchmarks/07-stardew-benchmark.md) | Stardew Valley 1.6 |

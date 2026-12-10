@@ -93,6 +93,7 @@
 | F7 | ระบบ Event & ปฏิทินเทศกาลประจำฤดู (Festivals, Night Market & World Events) | `เสนอเพิ่ม` | เทศกาล 4 ฤดู, Derby ตกปลา, คาราวานพ่อค้า — เวลาเซิร์ฟเวอร์เดินต่อเนื่อง |
 | F8 | สายลับ, สงครามการค้า & การถอดถอนตำแหน่ง (Espionage, Embargo & Impeachment) | `ยังไม่จบ` | สืบสต็อก/เส้นทางคู่แข่ง, คว่ำบาตรทางการค้า, โหวตปลดตำแหน่งเมืองกลางวาระ ([`11-endgame-systems.md`](../game-design/11-endgame-systems.md)) |
 | F9 | พิพิธภัณฑ์เมือง & สิ่งปลูกสร้างตำนาน (Grand Museum & Founder Monuments) | `เสนอเพิ่ม` | บริจาคของหายากชิ้นแรกของเซิร์ฟเวอร์สลักชื่อ + สร้าง Landmark สหกรณ์ ([`11-endgame-systems.md`](../game-design/11-endgame-systems.md)) |
+| F10 | คำขอ/เควส NPC รายวัน + บทสนทนา + ความสนิท (Daily NPC Requests, Dialogue & Affinity) | `เสนอเพิ่ม` | เสนอโดยเจ้าของงาน: การ์ดเควสหลักร้อย (ร่างแรก 100 ใบ) สุ่มรายคนรายวันไม่ซ้ำกัน, ของที่ขอต้องเข้ากับอาชีพ NPC, บทพูดมีชีวิต, ความสนิทไม่ให้พลังและติดตัวข้ามรอบ — 👥 MVP ([`25`](../game-design/25-npc-daily-requests-and-dialogue.md), `Q14`) |
 
 ---
 
