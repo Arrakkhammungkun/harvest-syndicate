@@ -20,7 +20,7 @@
 | 6 | เควส NPC (`F10`) | แบบ **มีโอกาส** ไม่มีรอบรีเฟรช — ทอยตอนคุย NPC แล้วบันทึกผลลง DB ทันที (รีโรลไม่ได้) · NPC พักหลังจบเควส · ถือได้จำกัด · **กันกดคุยรัว:** ผลทอยล็อกต่อ NPC ต่อช่วง (กดซ้ำได้ผลเดิม) + rate limit คำสั่งคุยที่ server — ดู [`25`](../game-design/25-npc-daily-requests-and-dialogue.md) |
 | 7 | สัญญา client–server | Client ส่งแค่ **เจตนา** (ทิศเดิน, tile ที่จะใช้เครื่องมือ, เริ่ม/ยกเลิกขโมย) · server ตรวจระยะ/Stamina/cooldown เอง · **เรียงคำสั่งต่อผู้เล่นทีละคำสั่ง** (กันเงิน/ของเบิ้ล) · ack มี `reqId` + `code` (enum) ไม่ส่งข้อความ error ดิบ · message ทั้งหมดรวมใน `src/shared/protocol.ts` |
 | 8 | ข้อมูล & สำรอง | ทรัพย์สินเขียน Postgres ทุก action ใน Tx เดียวกับ ledger · Colyseus state เป็นแค่ภาพสะท้อน (ตำแหน่งบันทึกตอนออก/เป็นช่วง) · คอลัมน์เวลาใช้ `timestamptz` · migration รันตอนบูต · `pg_dump` ทุกคืน + ก่อน migration/รีเซ็ต และต้องซ้อม restore |
-| 9 | ที่รัน server | **เครื่องใน office + Tailscale Funnel** (ฟรี, https `ts.net` ใช้กับ Google Login ได้, ไม่ต้องเปิด 24/7) — รายละเอียด/ทางสำรองใน [`12`](12-tech-stack-and-art-pipeline.md) ข้อ 4 · ต้องผ่าน spike ทดสอบก่อน |
+| 9 | ที่รัน server | **Render (เกม) + Neon (Postgres) ฟรี Region สิงคโปร์** — https `onrender.com` ใช้กับ Google Login ได้ · หลับเมื่อไม่มีคนเล่นได้ (lazy eval + `job_runs`) · CPU 0.1 ต้องวัดด้วยบอทก่อน · รายละเอียด/ทางสำรองใน [`12`](12-tech-stack-and-art-pipeline.md) ข้อ 4 |
 | — | ยังไม่เคาะ | ตารางรีเซ็ต 36 วัน (หาย/ติดตัว/แปลงแต้ม — Design Review #1 หลัง MVP, ออกแบบตารางให้รองรับไว้) · เวลาตัดรอบ |
 
 **งานที่ต้องทำก่อนเริ่มโค้ด Demo** เปิดเป็น issue บน board แล้ว (label `architecture`)
