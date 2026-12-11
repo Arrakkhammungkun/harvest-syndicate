@@ -33,6 +33,7 @@
    - อ่าน [`docs/core/00-feature-map.md`](docs/core/00-feature-map.md) และ [`docs/core/01-open-questions.md`](docs/core/01-open-questions.md) เสมอ
    - เมื่อเริ่มรับผิดชอบ Domain ใด หรือวิเคราะห์ขอบเขตงาน (`src/shared`, `src/server`, `src/client`, `Art`) ให้ใช้ Skill `domain-structure-analyzer`
    - หากฟีเจอร์ยังเป็นสถานะ `ยังไม่จบ`, `ยังไม่กลม`, หรือ `ต้องทำสูตร` **ห้าม** คิดตัวเลข/กติกาไปล็อกเองเงียบๆ ในโค้ดโดยไม่สรุปสเปกหรือระบุสมมติฐานให้ชัดเจน
+1.1 **งานภาพผัก/ไอคอน (ระยะโต, ผลผลิต, ซองเมล็ด):** ใช้ Skill `crop-art` (`.agents/skills/crop-art/SKILL.md`) — น้องแค่วาง prompt ใน Gemini แล้วโหลดรูปไว้ `art/inbox/` ส่วน AI รัน `pnpm art`, ดูภาพ, เปิด PR
 2. **เมื่อ "เคาะ / เปลี่ยน / ปิด" Domain ใดก็ตาม ต้องวิเคราะห์ผลกระทบข้ามระบบทุกครั้ง:**
    - เปิดอ่าน [`docs/core/13-domain-dependency-matrix.md`](docs/core/13-domain-dependency-matrix.md) และใช้ Skill `domain-lock-impact`
    - รายงานให้ทีมเห็นชัดเจนว่า **กระทบ Domain ไหนบ้าง**, **ติด Open Question ข้อไหน**, และ **ต้องปรับเอกสาร/สมการใดตาม**

@@ -189,7 +189,8 @@ function downsample(img: Rgba, mask: Uint8Array, core: Uint8Array, bg: Rgb, b: B
       let n = 0;
       let fg = 0;
       let nc = 0;
-      const sum = [0, 0, 0];
+      // สีที่เจอบ่อยสุดในช่อง (ไม่เฉลี่ย → ไม่ขุ่น เส้นขอบกับเนื้อไม่ผสมกัน)
+      const votes = new Map<number, { n: number; sum: [number, number, number] }>();
       let far = -1;
       let farD = -1;
       for (let y = sy0; y < sy1; y++) {
@@ -206,15 +207,21 @@ function downsample(img: Rgba, mask: Uint8Array, core: Uint8Array, bg: Rgb, b: B
           }
           if (!core[p]) continue;
           nc++;
-          sum[0] += img.data[i];
-          sum[1] += img.data[i + 1];
-          sum[2] += img.data[i + 2];
+          const key = ((img.data[i] >> 4) << 8) | ((img.data[i + 1] >> 4) << 4) | (img.data[i + 2] >> 4);
+          const v = votes.get(key) ?? { n: 0, sum: [0, 0, 0] };
+          v.n++;
+          v.sum[0] += img.data[i];
+          v.sum[1] += img.data[i + 1];
+          v.sum[2] += img.data[i + 2];
+          votes.set(key, v);
         }
       }
       if (fg * 2 < n) continue;
       const o = idx(out, tx, ty);
       // ไม่มีเนื้อใน (เส้นบางมาก) → ใช้พิกเซลที่ต่างจากพื้นหลังมากที่สุด
-      const c = nc ? [sum[0] / nc, sum[1] / nc, sum[2] / nc] : [img.data[far], img.data[far + 1], img.data[far + 2]];
+      let top = { n: 0, sum: [0, 0, 0] as [number, number, number] };
+      for (const v of votes.values()) if (v.n > top.n) top = v;
+      const c = nc ? top.sum.map((x) => x / top.n) : [img.data[far], img.data[far + 1], img.data[far + 2]];
       out.data[o] = c[0];
       out.data[o + 1] = c[1];
       out.data[o + 2] = c[2];

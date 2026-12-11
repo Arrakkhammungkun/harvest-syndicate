@@ -81,12 +81,12 @@ hi-bit pixel art town square, 3/4 top-down view, cobblestone plaza with a wooden
 
 ## 5. ขั้นตอนจากภาพ AI → asset จริง
 
-**ภาพนิ่ง (ผัก ระยะโต ไอคอน) — มติ 2026-12-11:**
-1. คัด prompt ด่าน 2 จากบรีฟของชิ้นนั้น (เช่น `docs/proposals/issue-49-crop-16-names-and-briefs.md` หัวข้อ 4.x) ไปวางใน Gemini บนเบราว์เซอร์ — prompt ต้องสั่ง **พื้นหลังบานเย็น `#FF00FF`** (สีที่ไม่มีในผัก สคริปต์ใช้ตัดพื้นหลัง) และให้แต่ละระยะ/แต่ละชิ้น **วางห่างกัน ไม่ทับกัน**
-2. เลือกรูปที่ทรงและสีดีที่สุด → โหลดเป็น PNG ไปไว้ที่ `art/inbox/<ชื่อ>.png`
-3. รัน `pnpm pixelize art/inbox/<ชื่อ>.png --frames 5 --out public/game/sprites/crops/<ชื่อ>-stages.png` (ไอคอน: `--frames 2 --fit each --out .../<ชื่อ>-icons.png` · พืชสูง: `--cell 32x64`)
-4. เปิด `art/inbox/<ชื่อ>-preview.png` (ขยาย 8 เท่า) ดูด้วยตา — โอเคแล้วส่ง PR ได้เลย · ถ้ามีจุดเพี้ยนเล็กน้อย แก้ไฟล์ใน `public/game/sprites/` ด้วย Pixelorama · ถ้าเพี้ยนมาก เจนรูปใหม่ดีกว่า
-5. เมื่อ UX ล็อก palette แล้ว ใส่ `--palette art/palette.hex` ทุกครั้ง (ตอนนี้สคริปต์ลดสีเหลือ ≤ `24` สีอัตโนมัติ)
+**ภาพนิ่ง (ผัก ระยะโต ไอคอน) — มติ 2026-12-11:** น้องทำแค่ข้อ 1–2 ที่เหลือให้ AI ในเครื่องทำตาม skill [`crop-art`](../../.agents/skills/crop-art/SKILL.md)
+1. `pnpm art:prompt <ผัก>` (เช่น `ต้นหอม`) → ก๊อป prompt ไปวางใน Gemini บนเบราว์เซอร์ — prompt สั่ง **พื้นหลังบานเย็น `#FF00FF`** และให้แต่ละระยะ **วางห่างกัน** ไว้แล้ว
+2. เลือกรูปที่ชอบ → โหลดไว้ใน `art/inbox/` (ชื่ออะไรก็ได้ · Gemini มักให้ WEBP ที่ชื่อ .png ใช้ได้เลย)
+3. `pnpm art <ผัก>` (ไอคอน: `--icons`) → ได้ `public/game/sprites/crops/<slug>-stages.png` / `-icons.png` ขนาด/จำนวนเฟรมอ่านจาก [`art/crops.json`](../../art/crops.json) เอง
+4. ดู `art/inbox/<slug>-preview.png` (ขยาย 8 เท่า) — โอเคแล้วเปิด PR `Closes #<issue>` · เพี้ยนมากให้เจนใหม่ · แก้มือด้วย Pixelorama เฉพาะจุดเล็ก ๆ ถ้าอยากทำ
+5. เมื่อ UX ล็อก palette แล้ว วางไว้ที่ `art/palette.hex` → `pnpm art` จะใช้ให้อัตโนมัติ (ตอนนี้ลดสีเหลือ ≤ `24` สีเอง)
 
 **ตัวละคร / สัตว์ / ภาพที่ขยับ:**
 1. เจน concept หลายแบบ → เลือกองค์ประกอบ/สีที่ชอบ (แนบใน Issue ให้ทีมดู)

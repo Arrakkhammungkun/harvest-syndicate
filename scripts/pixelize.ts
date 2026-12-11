@@ -25,7 +25,7 @@ if (!input || !out || !frames) {
 const [cellW, cellH] = (flag("cell") ?? "32x32").split("x").map(Number);
 const paletteFile = flag("palette");
 
-const result = pixelize(readImage(input), {
+const result = pixelize(await readImage(input), {
   frames,
   rows: Number(flag("rows") ?? 1),
   cellW,
@@ -35,9 +35,9 @@ const result = pixelize(readImage(input), {
   fit: flag("fit") === "each" ? "each" : "shared",
 });
 
-writePng(out, result.sheet);
+await writePng(out, result.sheet);
 const previewPath = join(dirname(input), `${basename(input, extname(input))}-preview.png`);
-writePng(previewPath, preview(result.sheet, 8, cellW));
+await writePng(previewPath, preview(result.sheet, 8, cellW));
 
 console.log(`✅ ${out}  (${result.sheet.w}×${result.sheet.h}, ${result.framesFound} เฟรม, ${result.palette.length} สี)`);
 console.log(`👀 ภาพตัวอย่างขยาย 8 เท่า: ${previewPath}`);

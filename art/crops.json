@@ -1,0 +1,133 @@
+{
+  "_note": "ข้อมูลผัก 16 ชนิดสำหรับ pnpm art / pnpm art:prompt — ขนาดจากบรีฟ docs/proposals/issue-49-crop-16-names-and-briefs.md (หัวข้อ brief) · เพิ่มผักใหม่ที่นี่",
+  "crops": [
+    {
+      "slug": "green-onion",
+      "th": "ต้นหอม",
+      "brief": "4.1",
+      "issue": 89,
+      "frames": 5,
+      "cell": "32x32"
+    },
+    {
+      "slug": "cabbage",
+      "th": "กะหล่ำปลี",
+      "brief": "4.2",
+      "issue": 90,
+      "frames": 5,
+      "cell": "32x32"
+    },
+    {
+      "slug": "strawberry",
+      "th": "สตรอว์เบอร์รี",
+      "brief": "4.3",
+      "issue": 91,
+      "frames": 6,
+      "cell": "32x32"
+    },
+    {
+      "slug": "crown-melon",
+      "th": "เมล่อน",
+      "brief": "4.4",
+      "issue": 92,
+      "frames": 5,
+      "cell": "32x32"
+    },
+    {
+      "slug": "cucumber",
+      "th": "แตงกวา",
+      "brief": "5.1",
+      "issue": 93,
+      "frames": 5,
+      "cell": "32x32"
+    },
+    {
+      "slug": "sweet-corn",
+      "th": "ข้าวโพดหวาน",
+      "brief": "5.2",
+      "issue": 94,
+      "frames": 5,
+      "cell": "32x64"
+    },
+    {
+      "slug": "blueberry",
+      "th": "บลูเบอร์รี",
+      "brief": "5.3",
+      "issue": 95,
+      "frames": 6,
+      "cell": "32x32"
+    },
+    {
+      "slug": "pineapple",
+      "th": "สับปะรด",
+      "brief": "5.4",
+      "issue": 96,
+      "frames": 5,
+      "cell": "32x64"
+    },
+    {
+      "slug": "garlic",
+      "th": "กระเทียม",
+      "brief": "6.1",
+      "issue": 97,
+      "frames": 5,
+      "cell": "32x32"
+    },
+    {
+      "slug": "jasmine-rice",
+      "th": "ข้าวหอมมะลิ",
+      "brief": "6.2",
+      "issue": 98,
+      "frames": 5,
+      "cell": "32x64"
+    },
+    {
+      "slug": "grape",
+      "th": "องุ่น",
+      "brief": "6.3",
+      "issue": 99,
+      "frames": 6,
+      "cell": "32x64"
+    },
+    {
+      "slug": "pumpkin",
+      "th": "ฟักทอง",
+      "brief": "6.4",
+      "issue": 100,
+      "frames": 5,
+      "cell": "32x32"
+    },
+    {
+      "slug": "bok-choy",
+      "th": "ผักกวางตุ้งฮ่องเต้",
+      "brief": "7.1",
+      "issue": 101,
+      "frames": 5,
+      "cell": "32x32"
+    },
+    {
+      "slug": "beetroot",
+      "th": "บีตรูต",
+      "brief": "7.2",
+      "issue": 102,
+      "frames": 5,
+      "cell": "32x32"
+    },
+    {
+      "slug": "snow-pea",
+      "th": "ถั่วลันเตา",
+      "brief": "7.3",
+      "issue": 103,
+      "frames": 6,
+      "cell": "32x64"
+    },
+    {
+      "slug": "giant-daikon",
+      "th": "หัวไชเท้าญี่ปุ่น",
+      "brief": "7.4",
+      "issue": 104,
+      "frames": 5,
+      "cell": "32x64"
+    }
+  ]
+}

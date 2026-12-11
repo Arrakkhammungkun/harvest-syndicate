@@ -48,11 +48,11 @@ stalks.forEach((n, f) => {
     }
   }
 });
-writePng("art/inbox/try-fake-gemini.png", img);
+await writePng("art/inbox/try-fake-gemini.png", img);
 
 const res = pixelize(img, { frames: 5, colors: 24 });
-writePng("art/inbox/try-pixelized.png", res.sheet);
-writePng("art/inbox/try-pixelized-preview.png", preview(res.sheet, 8, 32));
+await writePng("art/inbox/try-pixelized.png", res.sheet);
+await writePng("art/inbox/try-pixelized-preview.png", preview(res.sheet, 8, 32));
 
 let pass = 0;
 let fail = 0;
