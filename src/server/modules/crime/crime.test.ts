@@ -288,6 +288,29 @@ describe("หวดไล่ (D3) + ของหล่น", () => {
     expect(await code(swat(thief2, 13, 11, now + 1))).toBe("ok");
   });
 
+  it("หวดพร้อมกัน 2 คน (คนละคิว): ผ่านคนเดียว อีกคน target_immune · กระเด็นครั้งเดียว · หัก Stamina คนเดียว", async () => {
+    const start = facingTo(13, 10);
+    bodies.set(thief, { ...start });
+    const t = (now += 1_000);
+    const res = await Promise.all([victim, thief2].map((p) => code(theft.swat(db, { playerId: p, body: facingTo(13, 11), tileX: 13, tileY: 11 }, t))));
+    expect(res.sort()).toEqual(["crime.target_immune", "ok"]);
+    expect(bodies.get(thief)!.y).toBe(start.y - SW.knockbackTiles * TILE);
+    const spent = [await stamina(victim), await stamina(thief2)].filter((s) => s != null);
+    expect(spent).toEqual([BALANCE.stamina.max - BALANCE.stamina.cost.swat]);
+  });
+
+  it("ของหล่นดาวไม่เกินที่ขโมยไป (กันไอดีรองขโมย 1★ แล้วให้ไอดีหลักหวดเอา 5★ ของตัวเอง — Q4)", async () => {
+    await db.insert(inventoryItems).values({ playerId: thief, container: "backpack", slot: 5, itemId: "crop.spring.fast", qty: 1, star: 5 });
+    await ripe([13, 14, 15, 16]);
+    const { endsAt } = await steal(thief, 13);
+    await tickAt(endsAt); // ได้ 4★
+    // โจรขายผักที่ขโมยไปแล้ว เหลือแต่ 5★ ของตัวเอง → หวดครบ 3 ทีไม่มีอะไรหล่น
+    const stolen = (await bag(thief)).find((r) => r.star === 4)!;
+    await db.delete(inventoryItems).where(eq(inventoryItems.id, stolen.id));
+    expect((await hit3(1_000)).dropped).toEqual([]);
+    expect((await bag(thief)).map((r) => r.star)).toEqual([5]);
+  });
+
   /** โจรขโมยสำเร็จ 1 ต้น แล้วยืนที่ (13,11) */
   async function stolenOne() {
     await ripe([13, 14, 15, 16]);

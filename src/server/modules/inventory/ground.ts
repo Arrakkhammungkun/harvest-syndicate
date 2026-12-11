@@ -35,7 +35,10 @@ export function createGround(deps: GroundDeps) {
     return row!;
   }
 
-  /** เก็บของ 1 กองที่ช่องตรงหน้า หรือช่องที่ยืน (กองเก่าสุดก่อน) */
+  /**
+   * เก็บของ 1 กองที่ช่องตรงหน้า หรือช่องที่ยืน (กองเก่าสุดก่อน)
+   * ล็อก ground_items ก่อนกระเป๋า (สวนลำดับหลัก) ได้เพราะไม่มีใครล็อกแถว ground_items ที่มีอยู่หลังจับกระเป๋า — ฝั่งหล่นของแค่ INSERT แถวใหม่
+   */
   async function pickup(db: Database, a: { playerId: number; body: { zone: string; x: number; y: number; facing: Facing }; tileX: number; tileY: number }, now: number) {
     const map = deps.maps.get(a.body.zone) ?? fail("farm.invalid_tile");
     const t = { tx: a.tileX, ty: a.tileY };

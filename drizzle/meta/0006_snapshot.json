@@ -1,5 +1,5 @@
 {
-  "id": "9270be1d-f56a-4f5f-bdf0-31926c72ba1f",
+  "id": "6da4681e-b9b0-4449-8bf7-f78047ce4d1f",
   "prevId": "9edb300f-f512-4d1f-9658-d5c4882fcdab",
   "version": "7",
   "dialect": "postgresql",
@@ -1325,6 +1325,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
+        },
+        "star": {
+          "name": "star",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
         },
         "value": {
           "name": "value",

@@ -95,6 +95,8 @@ export const theftEvents = pgTable("theft_events", {
   outcome: text("outcome").$type<"success" | "cancelled" | "outOfRange" | "interrupted" | "blocked" | "backpackFull">().notNull(),
   itemId: text("item_id"),
   qty: integer("qty").notNull().default(0),
+  /** ดาวสูงสุดของผักที่ได้ไป (null = ไม่มีดาว) — ของหล่นตอนโดนหวดต้องไม่เกินดาวนี้ (#83 ส่วน 2) */
+  star: smallint("star"),
   /** มูลค่าที่เสีย (ใช้รวมเทียบเพดาน) */
   value: bigint("value", { mode: "number" }).notNull().default(0),
   /** เจ้าของหวดจนของหล่นคืนไปแล้วกี่ชิ้น (#83 ส่วน 2) — ของที่ยังหล่นได้ = qty − recovered_qty */

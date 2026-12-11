@@ -124,8 +124,8 @@ export function createTheft(deps: TheftDeps) {
   const lockTile = (tx: Tx, c: { zone: string; tile: TileXY }) => tx.select().from(farmTiles)
     .where(and(eq(farmTiles.zone, c.zone), eq(farmTiles.tx, c.tile.tx), eq(farmTiles.ty, c.tile.ty))).for("update");
 
-  const record = (db: Database | Tx, thiefId: number, c: Cast, outcome: TheftOutcome, now: number, got?: { itemId: string; qty: number; value: number }) =>
-    db.insert(theftEvents).values({ thiefId, victimId: c.victimId, target: "crop", outcome, itemId: got?.itemId ?? null, qty: got?.qty ?? 0, value: got?.value ?? 0, createdAt: new Date(now) });
+  const record = (db: Database | Tx, thiefId: number, c: Cast, outcome: TheftOutcome, now: number, got?: { itemId: string; qty: number; value: number; star: number | null }) =>
+    db.insert(theftEvents).values({ thiefId, victimId: c.victimId, target: "crop", outcome, itemId: got?.itemId ?? null, qty: got?.qty ?? 0, star: got?.star ?? null, value: got?.value ?? 0, createdAt: new Date(now) });
 
   function ended(thiefId: number, c: Cast, outcome: TheftOutcome, items?: Stack[]) {
     casts.delete(thiefId);
@@ -177,7 +177,8 @@ export function createTheft(deps: TheftDeps) {
         const got = await deps.farm.harvestTileTx(tx, tile, { starOwnerId: c.victimId, toPlayerId: thiefId }, now);
         const qty = got.reduce((n, s) => n + s.count, 0);
         const value = got.reduce((v, s) => v + Math.floor((baseSellPrice(s.itemId) ?? 0) * starMultiplier(s.star) * s.count), 0);
-        await record(tx, thiefId, c, "success", now, { itemId: tile.cropId!, qty, value });
+        const star = got.reduce<number | null>((m, s) => (s.star == null ? m : Math.max(m ?? 0, s.star)), null);
+        await record(tx, thiefId, c, "success", now, { itemId: tile.cropId!, qty, value, star });
         return got;
       });
     } catch (e) {
@@ -249,10 +250,17 @@ export function createTheft(deps: TheftDeps) {
     const target = world.playerAt(map.id, t, a.playerId) ?? fail("crime.no_target");
     const h = hits.get(target) ?? { immuneUntil: 0, by: new Map<number, number[]>() };
     if (now < h.immuneUntil) fail("crime.target_immune");
-
-    await withTx(db, (tx) => deps.farm.spendStamina(tx, a.playerId, "swat", now));
-    deps.farm.markAction(a.playerId, now);
+    // จองอมตะแบบ sync ก่อน await — คนหวด 2 คนพร้อมกัน (คนละคิว) ผ่านได้คนเดียว · หัก Stamina ไม่ผ่าน = คืนสิทธิ์
+    const prevImmune = h.immuneUntil;
     h.immuneUntil = now + swatCfg.hitImmunitySeconds * 1000;
+    hits.set(target, h);
+    try {
+      await withTx(db, (tx) => deps.farm.spendStamina(tx, a.playerId, "swat", now));
+    } catch (e) {
+      h.immuneUntil = prevImmune;
+      throw e;
+    }
+    deps.farm.markAction(a.playerId, now);
     const mine = (h.by.get(a.playerId) ?? []).filter((at) => now - at < swatCfg.hitsWindowSeconds * 1000);
     mine.push(now);
     h.by.set(a.playerId, mine);
@@ -276,7 +284,7 @@ export function createTheft(deps: TheftDeps) {
 
   /**
    * โจร `thiefId` ทำของที่ขโมยจากฟาร์มของ `ownerId` (ที่ยังไม่ถูกเอาคืน) หล่นลงพื้นตรงที่ยืน
-   * นับจาก theft_events (success · qty − recovered_qty) แล้วหักจากกระเป๋าโจรเท่าที่ยังมี (ดาวสูงก่อน)
+   * นับจาก theft_events (success · qty − recovered_qty) แล้วหักจากกระเป๋าโจรเท่าที่ยังมี (ชนิดเดียวกัน ดาวไม่เกินที่ขโมย · ดาวสูงก่อน)
    * ของบนพื้นเจ้าของเก็บได้คนเดียว `dropOwnerOnlyPickupSeconds` แล้วใครก็เก็บได้
    * ลำดับล็อก: กระเป๋าโจร → theft_events → ground_items
    */
@@ -299,7 +307,8 @@ export function createTheft(deps: TheftDeps) {
         let want = ev.qty - ev.recoveredQty;
         for (const r of bag) {
           if (want <= 0) break;
-          if (r.itemId !== ev.itemId || r.qty <= 0) continue;
+          // ดาวไม่เกินที่ขโมยไป — กันไอดีรองขโมย 1★ แล้วให้ไอดีหลักหวดเอา 5★ ของตัวเองไป (Q4)
+          if (r.itemId !== ev.itemId || r.qty <= 0 || (r.star ?? 0) > (ev.star ?? 0)) continue;
           const n = Math.min(want, r.qty);
           r.qty -= n; want -= n;
           if (r.qty > 0) await tx.update(inventoryItems).set({ qty: r.qty }).where(eq(inventoryItems.id, r.id));

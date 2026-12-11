@@ -15,6 +15,7 @@ CREATE TABLE "ground_items" (
 	CONSTRAINT "ground_qty_pos" CHECK ("ground_items"."qty" > 0)
 );
 --> statement-breakpoint
+ALTER TABLE "theft_events" ADD COLUMN "star" smallint;--> statement-breakpoint
 ALTER TABLE "theft_events" ADD COLUMN "recovered_qty" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
 ALTER TABLE "ground_items" ADD CONSTRAINT "ground_items_reserved_for_players_id_fk" FOREIGN KEY ("reserved_for") REFERENCES "public"."players"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "ground_zone_xy_idx" ON "ground_items" USING btree ("zone","tx","ty");--> statement-breakpoint
