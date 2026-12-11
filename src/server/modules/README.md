@@ -1,6 +1,6 @@
 # src/server/modules/ — หนึ่ง Domain = หนึ่งโมดูล
 
-วิธีสร้างโมดูลดู [`docs/tech/19`](../../../docs/tech/19-tech-foundation.md) หัวข้อ 3 · มีแล้ว: `world/` (แม่แบบ), `account/`, `market/`, `movement/`, `farm/`
+วิธีสร้างโมดูลดู [`docs/tech/19`](../../../docs/tech/19-tech-foundation.md) หัวข้อ 3 · มีแล้ว: `world/` (แม่แบบ), `account/`, `market/`, `movement/`, `farm/`, `crime/`
 ตารางนี้คือ **ชื่อโมดูลที่จองไว้** ตามเฟสใน README — สร้างเมื่อเฟสนั้นเริ่ม และเมื่อ Open Question ที่ติดอยู่ถูกเคาะแล้ว
 
 | โมดูล (id) | Domain | เฟส | ติดอะไรอยู่ |
@@ -12,7 +12,7 @@
 | `inventory` | B4 กระเป๋า/คลัง/ความสด | M1 | — |
 | `market` | C1–C4 ตลาด/ภาษี/Upkeep/จำนำ-ประมูล | M2 | — (`Q4` ปิดแล้ว) |
 | `land` | B6 ที่ดิน/District/Archive | M2 | — (`Q3` ปิดแล้ว) |
-| `crime` | D ขโมย/ป้องกัน/คุก | M3 | นิยามฐานเพดาน 25% + ตัวเลข Domain D ที่เหลือ (`Q2`) |
+| `crime` ✅ | D ขโมย/ป้องกัน/คุก (ร่ายขโมยผัก + Raid Alert + เพดาน 25% #83 ส่วน 1 · หวดไล่/ของหล่น/Bin รอส่วน 2) | M1 (ส่วน Demo) / M3 | ตัวเลข Domain D ส่วน MVP (`Q2`) · Stamina จริงรอ #75 |
 | `livestock` | H ปศุสัตว์/สัตว์คู่ใจ | M4 | `Q5` |
 | `gathering` | I ตกปลา/ของป่า/เหมือง | M4 | `Q6` |
 | `town` | F เมือง/การเมือง/Event | M4 | — |

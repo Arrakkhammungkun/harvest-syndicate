@@ -116,10 +116,62 @@ export function createFarm(deps: FarmDeps) {
     return deps.rules.mergeWetIntervals(wet);
   }
 
+  // ---------- เก็บเกี่ยว (ใช้ร่วมกับการขโมย #83) ----------
+  type TileRow = typeof farmTiles.$inferSelect;
+
+  /** สถานะพืชในช่อง (ต้องอยู่ใน Tx) — null = ไม่มีพืช */
+  async function cropStateTx(tx: Tx, tile: TileRow, now: number) {
+    const crop = tile.cropId ? parseCropItem(tile.cropId) : null;
+    if (!crop || !tile.plantedAt) return null;
+    const start = (tile.lastHarvestAt ?? tile.plantedAt).getTime();
+    const input: PlotInput = {
+      slot: crop.slot,
+      plantedAtMs: tile.plantedAt.getTime(),
+      lastHarvestAtMs: tile.lastHarvestAt?.getTime(),
+      wet: await wetIntervals(tx, tile, Math.min(start, ...tile.waterings), now),
+      fertilizer: tile.fertilizer ?? undefined,
+    };
+    return { crop, state: deps.rules.plotState(input, now) };
+  }
+
+  /**
+   * เก็บผลผลิตของช่องนี้ทั้งต้น → ใส่กระเป๋า `toPlayerId` · ดาวสุ่มตามสภาพต้น + ทักษะของ `starOwnerId` (เจ้าของแปลง)
+   * ยังไม่สุก = farm.not_ready · กระเป๋าเต็ม = farm.backpack_full (ทั้ง Tx ยกเลิก) · tile ต้องล็อก FOR UPDATE มาแล้ว
+   */
+  async function harvestTileTx(tx: Tx, tile: TileRow, who: { starOwnerId: number; toPlayerId: number }, now: number): Promise<Stack[]> {
+    const cs = await cropStateTx(tx, tile, now);
+    if (!cs) return fail("farm.invalid_tile");
+    if (!cs.state.ready) fail("farm.not_ready");
+    const { stars } = deps.rules.rollHarvest(cs.crop.slot, cs.state.wateredWholeTime, tile.fertilizer ?? "none", star5(who.starOwnerId), rng);
+    // ดาวทีละผล → รวมเป็นกองละดาว (ดาวน้อยก่อน) แล้วใส่กระเป๋าทีละกอง — ล้นกองไหน = ยกเลิกทั้งหมด
+    const stacks: Stack[] = [...new Set(stars)].sort().map((star) => ({ itemId: tile.cropId!, star, rotten: false, count: stars.filter((s) => s === star).length, agedHours: 0 }));
+    for (const s of stacks) await putInBackpack(tx, who.toPlayerId, s, now);
+    const set = (v: Partial<typeof farmTiles.$inferInsert>) => tx.update(farmTiles).set({ ...v, updatedAt: new Date(now) }).where(eq(farmTiles.id, tile.id));
+    if (cs.crop.slot === "regrow") await set({ lastHarvestAt: new Date(now), harvestCount: tile.harvestCount + 1 });
+    else await set({ cropId: null, plantedAt: null, lastHarvestAt: null, fertilizer: null, harvestCount: 0 });
+    return stacks;
+  }
+
+  /** ช่องนี้มีพืชสุกพร้อมเก็บไหม */
+  const tileReadyTx = async (tx: Tx, tile: TileRow, now: number) => !!(await cropStateTx(tx, tile, now))?.state.ready;
+
+  /** จำนวนต้นที่สุกพร้อมเก็บในแปลงของ `ownerId` ทุกแมป (ใช้คิดเพดานขโมย #83) */
+  async function readyCountTx(tx: Tx, ownerId: number, now: number): Promise<number> {
+    const tiles = await tx.select().from(farmTiles).where(eq(farmTiles.ownerId, ownerId));
+    let n = 0;
+    for (const t of tiles) if (await tileReadyTx(tx, t, now)) n++;
+    return n;
+  }
+
+  /** คูลดาวน์ Action ใช้ร่วมทุกอย่าง (ฟาร์ม + ขโมย) */
+  const cooldownLeft = (playerId: number, now: number) => {
+    const last = lastAction.get(playerId);
+    return last != null && now - last < cooldownMs;
+  };
+
   // ---------- Action ----------
   async function act(db: Database, action: FarmAction, a: ActInput, now: number): Promise<{ harvested?: Stack[] }> {
-    const last = lastAction.get(a.playerId);
-    if (last != null && now - last < cooldownMs) fail("farm.cooldown");
+    if (cooldownLeft(a.playerId, now)) fail("farm.cooldown");
 
     const map = deps.maps.get(a.body.zone) ?? fail("farm.invalid_tile");
     const t = { tx: a.tileX, ty: a.tileY };
@@ -172,25 +224,8 @@ export function createFarm(deps: FarmDeps) {
           return {};
         }
         case "harvest": {
-          const crop = tile?.cropId ? parseCropItem(tile.cropId) : null;
-          if (!tile || !crop || !tile.plantedAt) return fail("farm.invalid_tile");
-          const start = (tile.lastHarvestAt ?? tile.plantedAt).getTime();
-          const input: PlotInput = {
-            slot: crop.slot,
-            plantedAtMs: tile.plantedAt.getTime(),
-            lastHarvestAtMs: tile.lastHarvestAt?.getTime(),
-            wet: await wetIntervals(tx, tile, Math.min(start, ...tile.waterings), now),
-            fertilizer: tile.fertilizer ?? undefined,
-          };
-          const state = deps.rules.plotState(input, now);
-          if (!state.ready) fail("farm.not_ready");
-          const { stars } = deps.rules.rollHarvest(crop.slot, state.wateredWholeTime, tile.fertilizer ?? "none", star5(a.playerId), rng);
-          // ดาวทีละผล → รวมเป็นกองละดาว (ดาวน้อยก่อน) แล้วใส่กระเป๋าทีละกอง — ล้นกองไหน = ยกเลิกทั้งหมด
-          const stacks: Stack[] = [...new Set(stars)].sort().map((star) => ({ itemId: tile.cropId!, star, rotten: false, count: stars.filter((s) => s === star).length, agedHours: 0 }));
-          for (const s of stacks) await putInBackpack(tx, a.playerId, s, now);
-          if (crop.slot === "regrow") await set({ lastHarvestAt: new Date(now), harvestCount: tile.harvestCount + 1 });
-          else await set({ cropId: null, plantedAt: null, lastHarvestAt: null, fertilizer: null, harvestCount: 0 });
-          return { harvested: stacks };
+          if (!tile) return fail("farm.invalid_tile");
+          return { harvested: await harvestTileTx(tx, tile, { starOwnerId: a.playerId, toPlayerId: a.playerId }, now) };
         }
       }
     });
@@ -222,6 +257,13 @@ export function createFarm(deps: FarmDeps) {
 
   const assignPlot = (db: Database, playerId: number, zone: string) => withTx(db, (tx) => assignPlotTx(tx, playerId, zone));
 
-  return { act, assignPlot, assignPlotTx, forget: (playerId: number) => lastAction.delete(playerId) };
+  return {
+    act, assignPlot, assignPlotTx,
+    /** ใช้ร่วมกับโมดูลอื่น (ขโมย #83) — ทุกตัวต้องเรียกใน Tx */
+    harvestTileTx, tileReadyTx, readyCountTx, spendStamina,
+    cooldownLeft,
+    markAction: (playerId: number, now: number) => void lastAction.set(playerId, now),
+    forget: (playerId: number) => lastAction.delete(playerId),
+  };
 }
 export type Farm = ReturnType<typeof createFarm>;

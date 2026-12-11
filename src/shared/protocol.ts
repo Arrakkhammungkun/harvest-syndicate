@@ -48,6 +48,13 @@ export const AckCode = z.enum([
   "farm.not_enough_stamina", // Stamina ไม่พอ
   "farm.not_ready", //          พืชยังไม่สุก
   "farm.backpack_full", //      กระเป๋าเต็ม เก็บเกี่ยวไม่ได้ (ไม่มีอะไรเปลี่ยน)
+  // --- ขโมย (#83) · ระยะ/ช่อง/สุก/Stamina/คูลดาวน์ใช้รหัส farm.* ด้านบน ---
+  "crime.own_plot", //    แปลงตัวเอง ขโมยไม่ได้ (ใช้เก็บเกี่ยว)
+  "crime.casting", //     กำลังร่ายขโมยอยู่แล้ว
+  "crime.no_cast", //     ไม่ได้ร่ายอยู่ (ยกเลิกไม่ได้)
+  "crime.capped", //      ฟาร์มนี้ถึงเพดานโดนขโมยใน 24 ชม.แล้ว (BALANCE.theft.farmDamageCap*)
+  "crime.shielded", //    ฟาร์มนี้มีเกราะหลังโดนปล้น
+  "crime.new_account", // บัญชีโจรยังใหม่เกินเกณฑ์กันไอดีรอง (BALANCE.antiAlt)
 ]);
 export type AckCode = z.infer<typeof AckCode>;
 
@@ -91,7 +98,36 @@ export const Ack = z.object({
 export type Ack = z.infer<typeof Ack>;
 
 /** ชื่อ message ฝั่ง server → client */
-export const ServerMessages = { ack: "ack" } as const;
+export const ServerMessages = {
+  ack: "ack",
+  /** ถึงเจ้าของฟาร์มที่ออนไลน์: มีคนเริ่มร่ายขโมย — **ไม่มีข้อมูลตัวโจร** (มติ docs/game-design/09 ข้อ 2.3) */
+  raidAlert: "crime.raidAlert",
+  /** ถึงเจ้าของฟาร์ม: การร่ายที่เตือนไปจบแล้ว (ผลลัพธ์) */
+  raidEnded: "crime.raidEnded",
+  /** ถึงโจร: การร่ายของตัวเองจบ (สำเร็จได้ของอะไร / ถูกยกเลิกเพราะอะไร) */
+  castEnded: "crime.castEnded",
+} as const;
+
+/** ผลการร่ายขโมย — ค่าเดียวกับ `theft_events.outcome` */
+export const TheftOutcome = z.enum([
+  "success",
+  "cancelled", //    โจรปล่อยปุ่มเอง
+  "outOfRange", //   ขยับห่างเป้าเกิน 1 ช่อง / ย้ายแมป / หลุดเน็ต
+  "interrupted", //  ผักหายก่อนร่ายจบ (เจ้าของเก็บไปแล้ว ฯลฯ) · หวดไล่ (#83 ส่วน 2)
+  "blocked", //      ร่ายจบแล้วแต่ฟาร์มถึงเพดาน (มีโจรอื่นเอาไปก่อน)
+  "backpackFull", // กระเป๋าโจรเต็ม
+]);
+export type TheftOutcome = z.infer<typeof TheftOutcome>;
+const TileOut = { zone: z.string(), tileX: z.number().int(), tileY: z.number().int() };
+export const RaidAlert = z.object({ ...TileOut, plot: z.string(), endsAt: z.number() }).strict();
+export const RaidEnded = z.object({ ...TileOut, outcome: TheftOutcome }).strict();
+export const CastEnded = z.object({
+  outcome: TheftOutcome,
+  items: z.array(z.object({ itemId: z.string(), star: z.number().int(), count: z.number().int() })).optional(),
+}).strict();
+export type RaidAlert = z.infer<typeof RaidAlert>;
+export type RaidEnded = z.infer<typeof RaidEnded>;
+export type CastEnded = z.infer<typeof CastEnded>;
 
 // ---------- message จาก client (รวมทุกโมดูลไว้ที่นี่) ----------
 
@@ -115,6 +151,9 @@ export const ClientMessages = {
   "farm.plant": z.object({ ...Tile, itemId: ItemId }).strict(),
   "farm.fertilize": z.object({ ...Tile, itemId: ItemId }).strict(),
   "farm.harvest": z.object(Tile).strict(),
+  /** ขโมย (#83): เริ่มร่ายที่ช่องตรงหน้า — server จบให้เองเมื่อครบเวลา (`crime.castEnded`) · ปล่อยปุ่ม = `crime.stealCancel` */
+  "crime.steal": z.object(Tile).strict(),
+  "crime.stealCancel": z.object({}).strict(),
   // --- dev เท่านั้น (ปิดเมื่อ NODE_ENV=production) — ใช้ลอง protocol บนเครื่อง: `pnpm try:protocol` ---
   "dev.echo": z.object({ n: uint(1000) }).strict(),
   "dev.fail": z.object({}).strict(),

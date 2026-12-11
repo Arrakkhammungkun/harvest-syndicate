@@ -14,6 +14,7 @@
     "try:ops": "tsx scripts/try-ops.ts",
     "try:auth": "tsx scripts/try-auth.ts",
     "try:starter": "tsx scripts/try-starter.ts",
+    "try:theft": "tsx scripts/try-theft.ts",
     "build": "vite build && tsc -p tsconfig.server.json",
     "start": "NODE_ENV=production node dist/server/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",

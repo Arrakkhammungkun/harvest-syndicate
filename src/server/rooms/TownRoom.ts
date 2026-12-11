@@ -2,20 +2,25 @@ import { Room, Client, ServerError, type AuthContext } from "@colyseus/core";
 import { CloseCode, JoinErrorCode, ServerMessages, type Ack } from "../../shared/protocol.js";
 import { TownState, PlayerState } from "../../shared/state.js";
 import { config } from "../core/config.js";
-import { CommandQueue } from "../core/command-queue.js";
-import { createDispatcher } from "../core/dispatch.js";
+import { CommandQueue, QueueFullError } from "../core/command-queue.js";
+import { createDispatcher, playerKey } from "../core/dispatch.js";
+import { log } from "../core/log.js";
+import { runtime } from "../core/runtime.js";
 import type { MessageContext } from "../core/module.js";
 import { RateLimiter } from "../core/rate-limit.js";
 import { allMessages } from "../core/registry.js";
 import { getAccounts, onCharacterDeleted } from "../modules/account/index.js";
 import { getMovement } from "../modules/movement/index.js";
+import { getTheft, setTheftNotifier } from "../modules/crime/index.js";
 
 // คิวและ limiter ใช้ร่วมทุกห้อง — ผู้เล่นคนเดียวมีคิวเดียวแม้เปิดหลายห้อง/แท็บ
 // สร้างตอนห้องแรกเปิด (หลัง registerAllModules) ไม่ใช่ตอน import
 let shared: ReturnType<typeof createDispatcher> | undefined;
+let queue: CommandQueue | undefined;
+const commandQueue = () => (queue ??= new CommandQueue(config.CMD_QUEUE_MAX));
 const dispatcher = () =>
   (shared ??= createDispatcher(allMessages(), {
-    queue: new CommandQueue(config.CMD_QUEUE_MAX),
+    queue: commandQueue(),
     globalLimiter: new RateLimiter({ ratePerSec: config.CMD_RATE_PER_SEC, burst: config.CMD_BURST }),
   }));
 
@@ -56,8 +61,30 @@ export class TownRoom extends Room<{ state: TownState }> {
       if (c) this.kick(c, CloseCode.characterDeleted);
     });
     const movement = getMovement();
+    const theft = getTheft();
+    // ส่งถึงผู้เล่นตาม playerId (ไม่ออนไลน์ = ไม่ส่ง · เจ้าของออฟไลน์ดูใน Absence Summary)
+    const send = (playerId: number, type: string, payload: unknown) => this.byPlayer.get(playerId)?.send(type, payload);
+    setTheftNotifier({
+      raidAlert: (id, p) => send(id, ServerMessages.raidAlert, p),
+      raidEnded: (id, p) => send(id, ServerMessages.raidEnded, p),
+      castEnded: (id, p) => send(id, ServerMessages.castEnded, p),
+    });
+    const locate = (playerId: number) => {
+      const c = this.byPlayer.get(playerId);
+      return c ? movement.locate(c.sessionId) : null;
+    };
     // เดินแบบ server ตัดสิน: ขยับทุก 50 ms ตามทิศที่ client ส่ง (`movement.move`)
-    this.setSimulationInterval((dt) => movement.tick(this.state.players.entries(), dt), 50);
+    // ร่ายขโมย: ครบเวลา/ห่างเป้า → จบหรือยกเลิกผ่านคิวคำสั่งของโจร (ไม่ชนคำสั่งอื่นของโจรเอง)
+    this.setSimulationInterval((dt) => {
+      movement.tick(this.state.players.entries(), dt);
+      for (const job of theft.tick(Date.now(), locate)) {
+        commandQueue().run(playerKey({ sessionId: "", playerId: job.thiefId }), () => job.run(runtime().db))
+          .catch((e) => {
+            if (e instanceof QueueFullError) return job.onSkipped();
+            log.error("ร่ายขโมยพัง", { thiefId: job.thiefId, err: e });
+          });
+      }
+    }, 50);
 
     // message ของโมดูลทั้งหมด (และชื่อที่ไม่รู้จัก รวม "move" แบบเก่าที่ส่งตำแหน่ง) เข้าทางเดียวกัน → ตอบ ack เสมอ
     this.onMessage("*", async (client, type, raw) => {
