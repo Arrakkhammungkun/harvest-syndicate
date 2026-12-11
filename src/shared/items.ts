@@ -26,3 +26,11 @@ export function baseSellPrice(itemId: string): number | null {
 
 /** ตัวคูณราคาตามดาว (null = ของไม่มีดาว = ×1) */
 export const starMultiplier = (star: number | null) => (star == null ? 1 : BALANCE.crops.starPriceMultiplier[star - 1] ?? 1);
+
+/** ปุ๋ย: `fertilizer.<สูตร>` (BALANCE.crops.fertilizer) */
+export type FertilizerKind = "compost" | "manure" | "fishEmulsion";
+export const fertilizerItemId = (f: FertilizerKind) => `fertilizer.${f}`;
+export function parseFertilizerItem(itemId: string): FertilizerKind | null {
+  const [kind, f] = itemId.split(".");
+  return kind === "fertilizer" && (f === "compost" || f === "manure" || f === "fishEmulsion") && itemId.split(".").length === 2 ? f : null;
+}

@@ -1,0 +1,197 @@
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { BALANCE } from "../../../shared/balance-config.js";
+import type { Facing } from "../../../shared/tilemap.js";
+import { createMemoryDb } from "../../db/memory-db.js";
+import { farmPlots, farmTiles, inventoryItems, players, weatherDays } from "../../db/schema/index.js";
+import type { Database } from "../../db/types.js";
+import { loadMaps } from "../movement/maps.js";
+import { lastCutoff, REAL_DAY_MS } from "../world/clock.js";
+import { createFarm, type FarmAction } from "./service.js";
+import { standInFarmRules } from "./stand-in-rules.js";
+
+// dev-sandbox: แปลง "1" = ช่อง x 1–6, y 5–8 · แปลง "2" = ช่อง x 13–18, y 9–11
+const maps = loadMaps(undefined, { includeDev: true });
+const TILE = 32;
+const EPOCH = lastCutoff(Date.UTC(2026, 11, 10, 0, 0));
+const MIN = 60_000, H = 60 * MIN;
+const DIR: Record<Facing, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+/** ยืนให้ช่องตรงหน้า = (tx, ty) */
+const facingTo = (tx: number, ty: number, facing: Facing = "up") => {
+  const [dx, dy] = DIR[facing];
+  return { zone: "dev-sandbox", x: (tx - dx) * TILE + TILE / 2, y: (ty - dy + 1) * TILE, facing };
+};
+
+let db: Database, close: () => Promise<void>;
+let me: number, other: number;
+let rules: ReturnType<typeof standInFarmRules>;
+let farm: ReturnType<typeof createFarm>;
+let now: number;
+
+const act = (action: FarmAction, tx: number, ty: number, o: { itemId?: string; playerId?: number; body?: ReturnType<typeof facingTo> } = {}) => {
+  now += BALANCE.actions.cooldownSeconds * 1000; // เว้นคูลดาวน์ทุกครั้ง (ยกเว้นเทสคูลดาวน์)
+  return farm.act(db, action, { playerId: o.playerId ?? me, body: o.body ?? facingTo(tx, ty), tileX: tx, tileY: ty, itemId: o.itemId }, now);
+};
+const code = (p: Promise<unknown>) => p.then(() => "ok", (e) => e.code ?? String(e));
+const tile = async (tx: number, ty: number) =>
+  (await db.select().from(farmTiles).where(and(eq(farmTiles.zone, "dev-sandbox"), eq(farmTiles.tx, tx), eq(farmTiles.ty, ty))))[0];
+const backpack = (p = me) => db.select().from(inventoryItems).where(and(eq(inventoryItems.playerId, p), eq(inventoryItems.container, "backpack")));
+const stamina = async (p = me) => (await db.select().from(players).where(eq(players.id, p)))[0]!.stamina;
+
+beforeAll(async () => ({ db, close } = await createMemoryDb()));
+afterAll(() => close());
+beforeEach(async () => {
+  await db.delete(players);
+  [{ id: me }] = await db.insert(players).values({ name: "แดง" }).returning({ id: players.id });
+  [{ id: other }] = await db.insert(players).values({ name: "ดำ" }).returning({ id: players.id });
+  rules = standInFarmRules();
+  farm = createFarm({ maps, rules, world: { epoch: EPOCH, worldSeed: 1 } });
+  expect(await farm.assignPlot(db, me, "dev-sandbox")).toBe("1");
+  expect(await farm.assignPlot(db, other, "dev-sandbox")).toBe("2");
+  now = EPOCH + H;
+  // อากาศ: แดดทุกวัน (ไม่ให้ฝนสุ่มมาทำให้ดินชุ่ม)
+  await db.delete(weatherDays);
+  await db.insert(weatherDays).values([0, 1, 2, 3].map((day) => ({ day, kind: "sunny" as const })));
+});
+
+describe("แจกแปลง", () => {
+  it("มีแปลงแล้วได้แปลงเดิม · แปลงเต็ม = null", async () => {
+    expect(await farm.assignPlot(db, me, "dev-sandbox")).toBe("1");
+    const [{ id: third }] = await db.insert(players).values({ name: "เขียว" }).returning({ id: players.id });
+    expect(await farm.assignPlot(db, third, "dev-sandbox")).toBeNull();
+  });
+});
+
+describe("ตรวจก่อนลงมือ", () => {
+  it("ช่องที่ไม่ใช่ตรงหน้า → farm.out_of_range", async () => {
+    expect(await code(act("till", 3, 6, { body: facingTo(3, 7) }))).toBe("farm.out_of_range");
+    expect(await code(act("till", 3, 6, { body: facingTo(3, 6, "down") }))).toBe("ok"); // หันลงก็ได้ ถ้าช่องตรงหน้าคือช่องนั้น
+  });
+
+  it("ช่องนอกแปลง → farm.invalid_tile · แปลงคนอื่น → farm.no_permission", async () => {
+    expect(await code(act("till", 9, 10))).toBe("farm.invalid_tile");
+    expect(await code(act("till", 14, 10))).toBe("farm.no_permission");
+    expect(await code(act("till", 14, 10, { playerId: other }))).toBe("ok");
+  });
+
+  it("คูลดาวน์ 0.5 วิ ใช้ร่วมทุก Action · ทำพลาดไม่นับคูลดาวน์", async () => {
+    await act("till", 2, 6);
+    const tooSoon = farm.act(db, "till", { playerId: me, body: facingTo(3, 6), tileX: 3, tileY: 6 }, now + 100);
+    expect(await code(tooSoon)).toBe("farm.cooldown");
+    expect(await code(farm.act(db, "till", { playerId: me, body: facingTo(3, 6), tileX: 3, tileY: 6 }, now + 500))).toBe("ok");
+    // พลาด (ช่องเดิมพรวนแล้ว) แล้วทำอย่างอื่นต่อทันทีได้
+    expect(await code(farm.act(db, "till", { playerId: me, body: facingTo(3, 6), tileX: 3, tileY: 6 }, now + 1000))).toBe("farm.invalid_tile");
+    expect(await code(farm.act(db, "water", { playerId: me, body: facingTo(3, 6), tileX: 3, tileY: 6 }, now + 1001))).toBe("ok");
+  });
+});
+
+describe("พรวน / รดน้ำ", () => {
+  it("พรวนหัก Stamina ตาม BALANCE · พรวนซ้ำไม่ได้", async () => {
+    await act("till", 2, 6);
+    expect(await stamina()).toBe(BALANCE.stamina.max - BALANCE.stamina.cost.till);
+    expect(await tile(2, 6)).toMatchObject({ ownerId: me, cropId: null });
+    expect(await code(act("till", 2, 6))).toBe("farm.invalid_tile");
+  });
+
+  it("รดน้ำ: ดินยังไม่พรวน → farm.invalid_tile · รดช่องที่ยืนอยู่ได้", async () => {
+    expect(await code(act("water", 2, 6))).toBe("farm.invalid_tile");
+    await act("till", 2, 6);
+    const standOn = { zone: "dev-sandbox", x: 2 * TILE + 16, y: 7 * TILE, facing: "up" as const }; // ยืนที่ (2,6)
+    expect(await code(act("water", 2, 6, { body: standOn }))).toBe("ok");
+    expect(await code(act("till", 2, 6, { body: standOn }))).toBe("farm.out_of_range"); // Action อื่นใช้ช่องที่ยืนไม่ได้
+    expect((await tile(2, 6))!.waterings).toEqual([now - BALANCE.actions.cooldownSeconds * 1000]);
+  });
+
+  it("Stamina ไม่พอ → farm.not_enough_stamina และช่องไม่เปลี่ยน", async () => {
+    await db.update(players).set({ stamina: 1, staminaAt: new Date(now) }).where(eq(players.id, me));
+    expect(await code(act("till", 2, 6))).toBe("farm.not_enough_stamina");
+    expect(await tile(2, 6)).toBeUndefined();
+  });
+});
+
+describe("หว่าน / ปุ๋ย / เก็บเกี่ยว", () => {
+  const give = (itemId: string, qty: number, slot = 0) => db.insert(inventoryItems).values({ playerId: me, container: "backpack", slot, itemId, qty });
+
+  it("หว่าน: ไม่ใช่เมล็ด → invalid_item · ไม่มีเมล็ด → no_item · มี → ใช้ 1 เมล็ด", async () => {
+    await act("till", 2, 6);
+    expect(await code(act("plant", 2, 6, { itemId: "crop.spring.fast" }))).toBe("farm.invalid_item");
+    expect(await code(act("plant", 2, 6, { itemId: "seed.spring.fast" }))).toBe("farm.no_item");
+    await give("seed.spring.fast", 2);
+    expect(await code(act("plant", 2, 6, { itemId: "seed.spring.fast" }))).toBe("ok");
+    expect((await backpack())[0]).toMatchObject({ itemId: "seed.spring.fast", qty: 1 });
+    expect(await tile(2, 6)).toMatchObject({ cropId: "crop.spring.fast" });
+    expect(await code(act("plant", 2, 6, { itemId: "seed.spring.fast" }))).toBe("farm.invalid_tile"); // มีพืชแล้ว
+  });
+
+  it("ปุ๋ย: Demo เปิดแค่ compost · ใส่ซ้ำไม่ได้ · ใช้ปุ๋ย 1 ถุง", async () => {
+    await give("fertilizer.compost", 1);
+    expect(await code(act("fertilize", 2, 6, { itemId: "fertilizer.compost" }))).toBe("farm.invalid_tile"); // ยังไม่พรวน
+    await act("till", 2, 6);
+    expect(await code(act("fertilize", 2, 6, { itemId: "fertilizer.manure" }))).toBe("farm.invalid_item");
+    expect(await code(act("fertilize", 2, 6, { itemId: "fertilizer.compost" }))).toBe("ok");
+    expect(await backpack()).toEqual([]);
+    expect(await code(act("fertilize", 2, 6, { itemId: "fertilizer.compost" }))).toBe("farm.already_fertilized");
+  });
+
+  it("เก็บเกี่ยว: ยังไม่สุก → not_ready · รดครบ → ได้ของเข้ากระเป๋า ช่องกลับเป็นดินว่าง", async () => {
+    await give("seed.spring.fast", 1);
+    await act("till", 2, 6);
+    await act("water", 2, 6);
+    await act("plant", 2, 6, { itemId: "seed.spring.fast" });
+    expect(await code(act("harvest", 2, 6))).toBe("farm.not_ready");
+    now += BALANCE.crops.slots.fast.growRealMinutes * MIN;
+    expect(await code(act("harvest", 2, 6))).toBe("ok");
+    expect(rules.calls.rollHarvest.at(-1)).toEqual(["fast", true, "none", 0]);
+    expect(await backpack()).toEqual([expect.objectContaining({ itemId: "crop.spring.fast", qty: 1, star: 3, slot: 0 })]);
+    expect(await tile(2, 6)).toMatchObject({ cropId: null, plantedAt: null, fertilizer: null });
+  });
+
+  it("ไม่รดน้ำ = ไม่โต · ฝน (weather_days) นับเป็นดินชุ่มทั้งวันจริง แต่ไม่ครอบตั้งแต่หว่าน = รดไม่ครบ", async () => {
+    await give("seed.spring.fast", 1);
+    await act("till", 2, 6);
+    await act("plant", 2, 6, { itemId: "seed.spring.fast" });
+    now += 6 * H;
+    expect(await code(act("harvest", 2, 6))).toBe("farm.not_ready");
+    await db.update(weatherDays).set({ kind: "rain" }).where(eq(weatherDays.day, 1));
+    now = EPOCH + REAL_DAY_MS + H; // วันจริงที่ 1 ฝนตกมาแล้ว 1 ชม.
+    expect(await code(act("harvest", 2, 6))).toBe("ok");
+    expect(rules.calls.rollHarvest.at(-1)?.[1]).toBe(false);
+    expect((await backpack())[0]).toMatchObject({ star: 1 });
+  });
+
+  it("พืชเก็บซ้ำ: เก็บแล้วต้นยังอยู่ นับรอบใหม่จากเวลาเก็บ", async () => {
+    await give("seed.spring.regrow", 1);
+    await act("till", 2, 6);
+    await act("plant", 2, 6, { itemId: "seed.spring.regrow" });
+    for (let i = 0; i < 3; i++) { await act("water", 2, 6); now += 23 * H; }
+    expect(await code(act("harvest", 2, 6))).toBe("ok");
+    const t = await tile(2, 6);
+    expect(t).toMatchObject({ cropId: "crop.spring.regrow", harvestCount: 1 });
+    expect(t!.lastHarvestAt!.getTime()).toBe(now);
+    expect(await code(act("harvest", 2, 6))).toBe("farm.not_ready");
+    expect((await backpack())[0]).toMatchObject({ qty: BALANCE.crops.slots.regrow.yieldPerHarvest });
+  });
+
+  it("กระเป๋าเต็ม → farm.backpack_full และไม่มีอะไรเปลี่ยน (Tx ยกเลิกทั้งก้อน)", async () => {
+    await give("seed.spring.fast", 1, 0);
+    for (let s = 1; s < BALANCE.storage.backpack.startSlots; s++) await give("fertilizer.compost", 1, s);
+    await act("till", 2, 6);
+    await act("water", 2, 6);
+    await act("plant", 2, 6, { itemId: "seed.spring.fast" }); // ช่อง 0 ว่าง → ใส่ปุ๋ยเพื่อให้เต็ม
+    await give("fertilizer.compost", 1, 0);
+    now += BALANCE.crops.slots.fast.growRealMinutes * MIN;
+    const before = { tile: await tile(2, 6), bag: (await backpack()).length };
+    expect(await code(act("harvest", 2, 6))).toBe("farm.backpack_full");
+    expect(await tile(2, 6)).toEqual(before.tile);
+    expect((await backpack()).length).toBe(before.bag);
+  });
+});
+
+describe("กติกายังไม่ merge", () => {
+  it("pendingFarmRules → พังพร้อมบอกว่ารอ issue ไหน", async () => {
+    const { pendingFarmRules } = await import("./rules.js");
+    const f = createFarm({ maps, rules: pendingFarmRules, world: { epoch: EPOCH, worldSeed: 1 } });
+    await expect(f.act(db, "till", { playerId: me, body: facingTo(2, 6), tileX: 2, tileY: 6 }, now)).rejects.toThrow("รอ #75");
+    expect(await db.select().from(farmPlots).where(eq(farmPlots.ownerId, me))).toHaveLength(1);
+  });
+});

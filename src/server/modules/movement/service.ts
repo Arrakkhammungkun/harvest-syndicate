@@ -12,6 +12,8 @@ export function createMovement(maps: Map<string, GameMap>, params: MoveParams, s
   const startMap = maps.get(start.zone);
   if (!startMap?.spawns.has(start.spawn)) throw new Error(`movement: ไม่มีจุดเกิด ${start.zone}/${start.spawn}`);
   const intents = new Map<string, MoveIntent>();
+  /** ตัวละครในโลก (id = sessionId) — ให้โมดูลอื่นอ่านตำแหน่งที่ server ตัดสิน เช่น ระยะ Action ฟาร์ม */
+  const bodies = new Map<string, Mover>();
   const STOP: MoveIntent = { dx: 0, dy: 0 };
 
   const placeAt = (p: Mover, zone: string, spawn: string) => {
@@ -22,7 +24,11 @@ export function createMovement(maps: Map<string, GameMap>, params: MoveParams, s
   return {
     maps,
     /** ผู้เล่นใหม่ — วางที่จุดเกิด (ตำแหน่งล่าสุดจาก DB รอ auth #37) */
-    spawn(p: Mover) { placeAt(p, start.zone, start.spawn); },
+    spawn(p: Mover, id?: string) { placeAt(p, start.zone, start.spawn); if (id) bodies.set(id, p); },
+    /** ตำแหน่ง/ทิศปัจจุบัน (ของจริงจาก server) — null = ไม่อยู่ในโลก */
+    locate(id: string): Readonly<Mover> | null { return bodies.get(id) ?? null; },
+    /** ออกจากโลกจริง */
+    remove(id: string) { intents.delete(id); bodies.delete(id); },
     setIntent(id: string, i: MoveIntent) { intents.set(id, i); },
     stop(id: string) { intents.delete(id); },
     /** 1 tick: ขยับทุกคนตามเจตนา · ชนกำแพง/ขอบแมป · เหยียบประตู = ย้ายแมป */

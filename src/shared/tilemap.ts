@@ -1,7 +1,8 @@
 /**
  * อ่านแมป Tiled (.tmj JSON) — ใช้ร่วม server (ตัดสินชน) และ client (ทำนายการเดิน)
  * กติกาแมป: public/game/README.md · เลเยอร์ `Collision` (tile layer: ช่องที่มี tile = ทึบ, หรือ object layer: สี่เหลี่ยม = ทึบ)
- * เลเยอร์ `Zones` (object layer): `type = spawn` (name = ชื่อจุด), `type = door` (properties targetMap, targetSpawn)
+ * เลเยอร์ `Zones` (object layer): `type = spawn` (name = ชื่อจุด), `type = door` (properties targetMap, targetSpawn),
+ * `type = plot` (name = เลขแปลง — สี่เหลี่ยมครอบช่องดินที่พรวนได้ของแปลงนั้น)
  */
 export interface TiledProperty { name: string; type?: string; value: unknown }
 export interface TiledObject { id: number; name?: string; type?: string; class?: string; x: number; y: number; width?: number; height?: number; properties?: TiledProperty[] }
@@ -24,6 +25,8 @@ export interface GameMap {
   solidRects: Rect[];
   spawns: Map<string, { x: number; y: number }>;
   doors: Door[];
+  /** แปลงฟาร์ม: ชื่อ → สี่เหลี่ยม (พิกเซล) */
+  plots: Map<string, Rect>;
   properties: Record<string, unknown>;
 }
 
@@ -53,6 +56,7 @@ export function parseTiledMap(id: string, json: unknown): GameMap {
   }
   const spawns = new Map<string, { x: number; y: number }>();
   const doors: Door[] = [];
+  const plots = new Map<string, Rect>();
   for (const l of layers.filter((x) => x.name === "Zones" && x.type === "objectgroup")) {
     for (const o of l.objects ?? []) {
       const p = props(o.properties);
@@ -61,9 +65,14 @@ export function parseTiledMap(id: string, json: unknown): GameMap {
         if (typeof p.targetMap !== "string" || typeof p.targetSpawn !== "string") throw new Error(`map ${id}: door #${o.id} ต้องมี targetMap/targetSpawn`);
         doors.push({ x: o.x, y: o.y, w: o.width ?? tile, h: o.height ?? tile, targetMap: p.targetMap, targetSpawn: p.targetSpawn });
       }
+      if (kindOf(o) === "plot") {
+        if (!o.name || !((o.width ?? 0) > 0 && (o.height ?? 0) > 0)) throw new Error(`map ${id}: plot #${o.id} ต้องมีชื่อและขนาด`);
+        if (plots.has(o.name)) throw new Error(`map ${id}: ชื่อแปลง "${o.name}" ซ้ำ`);
+        plots.set(o.name, { x: o.x, y: o.y, w: o.width!, h: o.height! });
+      }
     }
   }
-  return { id, widthPx: m.width * tile, heightPx: m.height * tile, tile, cols: m.width, rows: m.height, solid, solidRects, spawns, doors, properties: props(m.properties) };
+  return { id, widthPx: m.width * tile, heightPx: m.height * tile, tile, cols: m.width, rows: m.height, solid, solidRects, spawns, doors, plots, properties: props(m.properties) };
 }
 
 const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -78,6 +87,31 @@ export function blocked(map: GameMap, box: Rect): boolean {
 }
 
 export const doorAt = (map: GameMap, box: Rect) => map.doors.find((d) => overlap(box, d));
+
+// ---------- ช่อง (tile) ----------
+
+export interface TileXY { tx: number; ty: number }
+export type Facing = "up" | "down" | "left" | "right";
+const FACING: Record<Facing, TileXY> = { up: { tx: 0, ty: -1 }, down: { tx: 0, ty: 1 }, left: { tx: -1, ty: 0 }, right: { tx: 1, ty: 0 } };
+
+/** ช่องที่ยืนอยู่ — x,y คือกึ่งกลางเท้า (ขอบล่าง) จึงถอยขึ้นนิดเดียวก่อนปัด */
+export const standingTile = (map: GameMap, b: Body): TileXY => ({ tx: Math.floor(b.x / map.tile), ty: Math.floor((b.y - 1e-3) / map.tile) });
+/** ช่องตรงหน้าตามทิศที่หัน ห่าง `dist` ช่อง (Action ใช้ BALANCE.actions.rangeTiles) */
+export function frontTile(map: GameMap, b: Body, facing: Facing, dist = 1): TileXY {
+  const s = standingTile(map, b), d = FACING[facing];
+  return { tx: s.tx + d.tx * dist, ty: s.ty + d.ty * dist };
+}
+export const inMap = (map: GameMap, t: TileXY) => t.tx >= 0 && t.ty >= 0 && t.tx < map.cols && t.ty < map.rows;
+/** ช่องนี้ทึบไหม (Collision แบบ tile หรือ object ที่ทับช่อง) */
+export const tileSolid = (map: GameMap, t: TileXY) =>
+  !inMap(map, t) || map.solid[t.ty * map.cols + t.tx] === 1 || map.solidRects.some((s) => overlap(tileRect(map, t), s));
+export const tileRect = (map: GameMap, t: TileXY): Rect => ({ x: t.tx * map.tile, y: t.ty * map.tile, w: map.tile, h: map.tile });
+/** แปลงที่ช่องนี้อยู่ (นับจากกึ่งกลางช่อง) — null = ไม่ใช่ที่ดินฟาร์ม */
+export function plotAt(map: GameMap, t: TileXY): string | null {
+  const cx = (t.tx + 0.5) * map.tile, cy = (t.ty + 0.5) * map.tile;
+  for (const [name, r] of map.plots) if (cx >= r.x && cx < r.x + r.w && cy >= r.y && cy < r.y + r.h) return name;
+  return null;
+}
 
 /** ทิศที่ client ส่ง (เจตนา) */
 export interface MoveIntent { dx: -1 | 0 | 1; dy: -1 | 0 | 1 }

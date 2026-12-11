@@ -10,7 +10,7 @@
  "tileheight": 32,
  "infinite": false,
  "nextlayerid": 4,
- "nextobjectid": 100,
+ "nextobjectid": 102,
  "tilesets": [],
  "layers": [
   {
@@ -416,6 +416,28 @@
        "value": "entry"
       }
      ]
+    },
+    {
+     "id": 100,
+     "name": "1",
+     "type": "plot",
+     "x": 32,
+     "y": 160,
+     "width": 192,
+     "height": 128,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 101,
+     "name": "2",
+     "type": "plot",
+     "x": 416,
+     "y": 288,
+     "width": 192,
+     "height": 96,
+     "rotation": 0,
+     "visible": true
     }
    ]
   }
