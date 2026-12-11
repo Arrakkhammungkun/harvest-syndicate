@@ -33,6 +33,11 @@ healthRoute(app, { db: () => db, isShuttingDown: () => shuttingDown, startedAt }
 const api = express.Router();
 for (const m of allModules()) m.routes?.(api);
 app.use("/api", api);
+// error ที่ไม่ได้ดักใน /api → JSON 500 (ไม่ส่งหน้า HTML/stack ของ Express ออกไป) · รายละเอียดอยู่ใน log
+app.use("/api", (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  log.error("API พัง", { err });
+  if (!res.headersSent) res.status(500).json({ ok: false, code: "internal_error" });
+});
 app.use(express.static(path.resolve("dist/client")));
 
 const httpServer = createServer(app);

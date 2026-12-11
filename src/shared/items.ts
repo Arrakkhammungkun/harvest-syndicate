@@ -34,3 +34,13 @@ export function parseFertilizerItem(itemId: string): FertilizerKind | null {
   const [kind, f] = itemId.split(".");
   return kind === "fertilizer" && (f === "compost" || f === "manure" || f === "fishEmulsion") && itemId.split(".").length === 2 ? f : null;
 }
+
+/**
+ * เครื่องมือ: `tool.<ชนิด>.<ระดับ>` · กองไม่ได้ (1 ชิ้น = 1 ช่อง — มติ 2026-12-11)
+ * ระดับไม้คราฟเองได้และพังเมื่อใช้ครบจำนวนครั้ง (#31 — จำนวนครั้งยังไม่เคาะ) · Copper+ ซื้อร้านช่าง (หลัง Demo)
+ */
+export type ToolKind = "hoe" | "wateringCan" | "axe" | "pickaxe" | "scythe";
+export type ToolTier = "wood";
+export const toolItemId = (kind: ToolKind, tier: ToolTier = "wood") => `tool.${kind}.${tier}`;
+/** "เครื่องมือไม้ครบชุด" ของชุดเริ่มต้น (มติ #64 · docs/game-design/16 ข้อ 5: จอบ/บัวรดน้ำ/ขวาน/อีเต้อ/เคียว) */
+export const WOOD_TOOL_SET: readonly ToolKind[] = ["hoe", "wateringCan", "axe", "pickaxe", "scythe"];

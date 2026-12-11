@@ -202,20 +202,26 @@ export function createFarm(deps: FarmDeps) {
    * ให้ผู้เล่น 1 แปลงในแมปนี้ (แปลงว่างชื่อน้อยสุด) — มีอยู่แล้วคืนแปลงเดิม · null = เต็ม
    * การแจกแปลงจริงตอนสร้างตัวละครอยู่ใน #78 (ชุดเริ่มต้น) — ตอนนี้ใช้ในสคริปต์ลอง/เทส
    */
-  async function assignPlot(db: Database, playerId: number, zone: string): Promise<string | null> {
+  /**
+   * แจกแปลงว่างแปลงแรก (เรียงตามเลขแปลง) ใน Tx ที่ส่งมา — มีแปลงอยู่แล้วคืนแปลงเดิม · เต็ม = null
+   * สร้างตัวละครพร้อมกัน 2 คนแย่งแปลงเดียวกัน: คนที่ชนข้ามไปแปลงถัดไป (ไม่พังทั้ง Tx)
+   */
+  async function assignPlotTx(tx: Tx, playerId: number, zone: string): Promise<string | null> {
     const map = deps.maps.get(zone);
     if (!map) throw new Error(`farm: ไม่มีแมป ${zone}`);
-    return withTx(db, async (tx) => {
-      const mine = await tx.select().from(farmPlots).where(and(eq(farmPlots.zone, zone), eq(farmPlots.ownerId, playerId)));
-      if (mine[0]) return mine[0].plot;
-      const taken = new Set((await tx.select({ plot: farmPlots.plot }).from(farmPlots).where(eq(farmPlots.zone, zone))).map((r) => r.plot));
-      const free = [...map.plots.keys()].sort((x, y) => x.localeCompare(y, undefined, { numeric: true })).find((p) => !taken.has(p));
-      if (!free) return null;
-      await tx.insert(farmPlots).values({ zone, plot: free, ownerId: playerId });
-      return free;
-    });
+    const mine = await tx.select().from(farmPlots).where(and(eq(farmPlots.zone, zone), eq(farmPlots.ownerId, playerId)));
+    if (mine[0]) return mine[0].plot;
+    const taken = new Set((await tx.select({ plot: farmPlots.plot }).from(farmPlots).where(eq(farmPlots.zone, zone))).map((r) => r.plot));
+    for (const plot of [...map.plots.keys()].sort((x, y) => x.localeCompare(y, undefined, { numeric: true }))) {
+      if (taken.has(plot)) continue;
+      const got = await tx.insert(farmPlots).values({ zone, plot, ownerId: playerId }).onConflictDoNothing().returning({ plot: farmPlots.plot });
+      if (got[0]) return got[0].plot;
+    }
+    return null;
   }
 
-  return { act, assignPlot, forget: (playerId: number) => lastAction.delete(playerId) };
+  const assignPlot = (db: Database, playerId: number, zone: string) => withTx(db, (tx) => assignPlotTx(tx, playerId, zone));
+
+  return { act, assignPlot, assignPlotTx, forget: (playerId: number) => lastAction.delete(playerId) };
 }
 export type Farm = ReturnType<typeof createFarm>;

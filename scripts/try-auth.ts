@@ -25,6 +25,8 @@ const token = await devLogin(`try-auth-${run}`);
 check("2) ล็อกอินแล้วแต่ยังไม่มีตัวละคร → เข้าไม่ได้", await joinCode(withToken(token)), JoinErrorCode.noCharacter);
 check("3) ชื่อสั้นเกิน → ปฏิเสธ", (await api(token, "POST", "/character", { name: "ก" })).code, "account.invalid_name");
 check("4) สร้างตัวละคร", (await api(token, "POST", "/character", { name })).ok, true);
+const kit = (await api(token, "GET", "/character")).character as { cash: number; backpack: unknown[] };
+check("4.1) ตัวละครใหม่ได้ชุดเริ่มต้น (#78)", [kit.cash, kit.backpack.length], [50, 6]);
 check("5) สร้างตัวที่ 2 ในบัญชีเดียว → ไม่ได้", (await api(token, "POST", "/character", { name: `${name}2` })).code, "account.has_character");
 check("6) /api/auth/me เห็นชื่อตัวละคร", ((await api(token, "GET", "/auth/me")).character as { name: string }).name, name);
 
