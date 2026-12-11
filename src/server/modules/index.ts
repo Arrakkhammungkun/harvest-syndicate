@@ -1,4 +1,5 @@
 import { registerModule } from "../core/registry.js";
+import { accountModule } from "./account/index.js";
 import { devModule } from "./dev/index.js";
 import { farmModule } from "./farm/index.js";
 import { marketModule } from "./market/index.js";
@@ -8,6 +9,7 @@ import { worldModule } from "./world/index.js";
 // เพิ่มโมดูลของแต่ละ Domain ที่นี่ (หนึ่งบรรทัดต่อโมดูล) — ดู docs/tech/19-tech-foundation.md
 export function registerAllModules() {
   registerModule(worldModule);
+  registerModule(accountModule);
   registerModule(marketModule);
   registerModule(movementModule);
   registerModule(farmModule);

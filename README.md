@@ -70,6 +70,7 @@ pnpm try:protocol        # (อีกหน้าต่าง) ลองส่�
 pnpm try:ledger          # ลองสมุดบัญชีเงิน (ledger) — ใช้ DB จริงถ้า db:up แล้ว ไม่งั้นใช้ PGlite ในหน่วยความจำ
 pnpm try:world           # ลองปฏิทิน/อากาศ/scheduler (จำลองปิด server 2 วัน) — ใช้ DB ในหน่วยความจำเสมอ
 pnpm try:jobs            # ลองตัดรอบ Bin + บิล/ยึด + Absence Summary (จำลองออฟไลน์ 4 วัน) — DB ในหน่วยความจำ
+pnpm try:auth            # ลองล็อกอิน (dev) / 1 บัญชี = 1 ตัวละคร / เตะแท็บเก่า / ลบตัวละคร — ต้องเปิด pnpm dev ก่อน
 pnpm try:farm            # ลอง Action ทำฟาร์ม: พรวน/รด/หว่าน/ปุ๋ย/เก็บเกี่ยว + ระยะ/สิทธิ์แปลง/คูลดาวน์/Stamina — DB ในหน่วยความจำ
 pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
 ```
