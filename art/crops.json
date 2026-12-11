@@ -1,5 +1,5 @@
 {
-  "_note": "ข้อมูลผัก 16 ชนิดสำหรับ pnpm art / pnpm art:prompt — ขนาดจากบรีฟ docs/proposals/issue-49-crop-16-names-and-briefs.md (หัวข้อ brief) · เพิ่มผักใหม่ที่นี่",
+  "_note": "ข้อมูลผัก 16 ชนิดสำหรับ pnpm art / pnpm art:prompt — ขนาดจากบรีฟ docs/proposals/issue-49-crop-16-names-and-briefs.md (หัวข้อ brief) · เพิ่มผักใหม่ที่นี่ · bg = สีพื้นหลังใน prompt (ค่าเริ่ม magenta · บีตรูตเป็นสีบานเย็นเองเลยใช้ cyan)",
   "crops": [
     {
       "slug": "green-onion",
@@ -111,7 +111,8 @@
       "brief": "7.2",
       "issue": 102,
       "frames": 5,
-      "cell": "32x32"
+      "cell": "32x32",
+      "bg": "cyan"
     },
     {
       "slug": "snow-pea",
