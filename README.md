@@ -65,6 +65,7 @@ pnpm db:up               # เปิด PostgreSQL ผ่าน Docker (ต้�
 pnpm db:migrate          # (ไม่บังคับ) server รัน migration ให้เองตอนเปิด — แก้ schema แล้วรัน pnpm db:generate ก่อน
 pnpm dev                 # server :2567 + client http://localhost:5173 · ไม่ได้เปิด Docker = ใช้ DB ในหน่วยความจำ (ข้อมูลหายเมื่อปิด)
                          # ดูเวลาโลก/อากาศ: http://localhost:2567/api/world
+pnpm try:movement        # (อีกหน้าต่าง) ลองเดินแบบ server ตัดสิน: ชนกำแพง, เข้า-ออกบ้าน, กันวาร์ป, หลุดเน็ตแล้วกลับมา
 pnpm try:protocol        # (อีกหน้าต่าง) ลองส่งคำสั่งเข้า server จริง ดู ack/คิว/rate limit — ไม่ต้องเปิด DB
 pnpm try:ledger          # ลองสมุดบัญชีเงิน (ledger) — ใช้ DB จริงถ้า db:up แล้ว ไม่งั้นใช้ PGlite ในหน่วยความจำ
 pnpm try:world           # ลองปฏิทิน/อากาศ/scheduler (จำลองปิด server 2 วัน) — ใช้ DB ในหน่วยความจำเสมอ

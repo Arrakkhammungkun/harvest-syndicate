@@ -78,7 +78,7 @@ src/
 - **ทางเข้าเดียว** `src/server/core/dispatch.ts`: rate limit รวมต่อผู้เล่น → ตรวจซอง/Zod → rate limit ต่อ message (`MessageDef.rateLimit` เช่น `npc.talk`) → **คิวต่อผู้เล่น ทำทีละคำสั่ง** (เต็ม → `busy`) → handler → ack · ขนาด payload จำกัดที่ WebSocket (`maxPayload`) · ขีดจำกัดทางเทคนิคตั้งใน env (`WS_MAX_PAYLOAD_BYTES`, `CMD_RATE_PER_SEC`, `CMD_BURST`, `CMD_QUEUE_MAX`) `[จูน]`
 - **REST `/api/*`:** แต่ละโมดูล mount route ผ่าน `routes(router)` (ตอนนี้มี `GET /api/world`)
 - ชนิดข้อมูลทุกตัวนิยามด้วย Zod ใน `src/shared` ใช้ร่วมสองฝั่ง
-- **เดิน:** Client ส่งทิศทาง ไม่ส่งตำแหน่ง (ตอนนี้ `TownRoom` ยังเชื่อตำแหน่ง client — เป็นงานค้างข้อแรกด้านล่าง)
+- **เดิน (มีแล้ว #38):** Client ส่ง `movement.move {dx, dy}` (-1/0/1) เฉพาะตอนทิศเปลี่ยน · server ขยับทุก tick 20 Hz ชนกำแพง/ขอบแมป (ไถลตามกำแพง, ชิดพอดี, ไม่ทะลุแม้ lag) และเหยียบประตู = ย้ายแมป · ตัวอ่านแมป + ฟิสิกส์อยู่ `src/shared/tilemap.ts` (client ใช้ทำนายการเดินได้) · server โหลด `public/game/maps/*.tmj` ตอนบูต (เลเยอร์ `Collision` tile/object, `Zones` spawn/door — ประตูชี้ไปแมป/จุดที่ไม่มี = บูตไม่ขึ้น) · `PlayerState { zone, x, y, facing, moving, away }` · หลุดเน็ต = ตัวละครค้าง `away` รอ `RECONNECT_SECONDS` แล้วค่อยหาย · ส่ง `move {x,y}` แบบเก่า = `unknown_message` · ⚠️ ความเร็ว/กล่องชน **ยังไม่เคาะ** ใช้ค่าชั่วคราวใน env `[จูน]`
 
 ## 4.1 โครงโฟลเดอร์ตามเฟส (จองที่ไว้ — สร้างเมื่อเฟสเริ่ม)
 
@@ -97,7 +97,7 @@ src/
 
 ## 5. งานโครงสร้างที่ค้าง (ไม่ขึ้นกับการเคาะฟีเจอร์)
 
-1. เดินแบบ server-authoritative + collision grid จาก Tiled `.tmj`
+1. ~~เดินแบบ server-authoritative + collision grid จาก Tiled `.tmj`~~ ✅ #38 (เหลือ: บันทึกตำแหน่งลง DB ตอนออก — รอ auth #37)
 2. Auth: **Google Login** (มติข้อ 0.4) ผูก `playerId` ใน `MessageContext` + ลบตัวละครตามข้อ 0.5 (เกณฑ์กัน Alt `BALANCE.antiAlt` เลื่อนไปหลัง MVP)
 3. ~~Rate limit ต่อ socket/บัญชี + จำกัดขนาด payload~~ ✅ #39 (ต่อ session ตอนนี้ — เปลี่ยนเป็นต่อบัญชีอัตโนมัติเมื่อมี auth เพราะ key ใช้ `playerId` ก่อน)
 4. สคริปต์รายงาน Meta รายสัปดาห์ (`scripts/weekly-meta.sql`) จาก `economy_ledger`/`telemetry_events`

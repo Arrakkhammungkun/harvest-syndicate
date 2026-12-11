@@ -60,6 +60,8 @@ export const ServerMessages = { ack: "ack" } as const;
  * ตัวอย่าง: `"farming.till": z.object({ tx: uint(MAP_MAX), ty: uint(MAP_MAX) })`
  */
 export const ClientMessages = {
+  /** เดิน: ส่งแค่ทิศ (-1/0/1) ตอนทิศเปลี่ยน — server ขยับเองทุก tick 20 Hz (docs/tech/19 ข้อ 0.7) */
+  "movement.move": z.object({ dx: z.union([z.literal(-1), z.literal(0), z.literal(1)]), dy: z.union([z.literal(-1), z.literal(0), z.literal(1)]) }).strict(),
   // --- dev เท่านั้น (ปิดเมื่อ NODE_ENV=production) — ใช้ลอง protocol บนเครื่อง: `pnpm try:protocol` ---
   "dev.echo": z.object({ n: uint(1000) }).strict(),
   "dev.fail": z.object({}).strict(),
@@ -69,9 +71,3 @@ export type ClientMessageName = keyof typeof ClientMessages;
 
 /** ชื่อ message ต้องเป็น `<module>.<action>` ตัวพิมพ์เล็ก */
 export const MESSAGE_NAME = /^[a-z][a-z0-9]*\.[a-z][a-zA-Z0-9]*$/;
-
-// ---------- ของเก่า (รอ issue เดินแบบ server ตัดสิน) ----------
-
-/** @deprecated ตำแหน่งจาก client — จะเปลี่ยนเป็นทิศทาง (`movement.*`) ตาม docs/tech/19 หัวข้อ 5 ข้อ 1 */
-export const LegacyMoveInput = z.object({ x: z.number().finite(), y: z.number().finite() });
-export type LegacyMoveInput = z.infer<typeof LegacyMoveInput>;
