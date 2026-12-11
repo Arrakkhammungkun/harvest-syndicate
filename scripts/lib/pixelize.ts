@@ -280,7 +280,7 @@ function kmeans(pixels: Rgb[], k: number): Rgb[] {
 function despill(pal: Rgb[], bg: Rgb): Rgb[] {
   const mixOf = pal.map((c) => {
     let best = -1;
-    let bestErr = 24 * 24;
+    let bestErr = 12 * 12; // ต้องอยู่บนเส้นผสมจริง ๆ (เดิม 24 → น้ำตาลซองเมล็ดโดนนับเป็นเขียว+บานเย็น)
     pal.forEach((f, j) => {
       if (f === c) return;
       const fb = [f[0] - bg[0], f[1] - bg[1], f[2] - bg[2]];
@@ -288,7 +288,7 @@ function despill(pal: Rgb[], bg: Rgb): Rgb[] {
       const len = fb[0] ** 2 + fb[1] ** 2 + fb[2] ** 2;
       if (!len) return;
       const t = (cb[0] * fb[0] + cb[1] * fb[1] + cb[2] * fb[2]) / len;
-      if (t < 0.1 || t > 0.9) return;
+      if (t < 0.15 || t > 0.75) return; // ขอบเบลอจริงมีพื้นหลังปน ≥ 25%
       const err = (cb[0] - t * fb[0]) ** 2 + (cb[1] - t * fb[1]) ** 2 + (cb[2] - t * fb[2]) ** 2;
       if (err < bestErr) {
         bestErr = err;

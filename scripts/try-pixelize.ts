@@ -91,6 +91,18 @@ for (let y = 0; y < 32; y++) {
 check(whiteBase >= 4, `ระยะ ready ยังเห็นโคนขาว (${whiteBase} px) ไม่โดนตัดเป็นพื้นหลัง`);
 const magenta = colorsIn.has("255,0,255") || [...colorsIn].some((c) => { const [r, g, b] = c.split(",").map(Number); return r > 200 && g < 60 && b > 200; });
 check(!magenta, "ไม่มีสีพื้นหลังบานเย็นหลุดเข้ามา");
+// ซองเมล็ดสีน้ำตาลคราฟต์ข้างต้นสีเขียวตอง ต้องไม่โดนตัดขอบสีพื้นหลังจนกลายเป็นเขียว (เคสจริง #89)
+const pack: Rgba = { w: 400, h: 200, data: new Uint8Array(400 * 200 * 4) };
+for (let p = 0; p < 400 * 200; p++) {
+  const x = p % 400;
+  const y = (p / 400) | 0;
+  const inLime = x > 40 && x < 160 && y > 40 && y < 160;
+  const inTan = x > 240 && x < 360 && y > 40 && y < 160;
+  pack.data.set(inLime ? [170, 220, 90, 255] : inTan ? [210, 170, 120, 255] : [255, 0, 255, 255], p * 4);
+}
+const packRes = pixelize(pack, { frames: 2, fit: "each" });
+const tanAt = (packRes.sheet.data[(16 * 64 + 48) * 4] ?? 0) - (packRes.sheet.data[(16 * 64 + 48) * 4 + 1] ?? 0);
+check(tanAt > 20, `สีน้ำตาลไม่ถูกเปลี่ยนเป็นเขียว (R−G ช่องซอง = ${tanAt})`);
 for (const w of res.warnings) console.log(`⚠️  ${w}`);
 console.log(`\n${pass}/${pass + fail} ผ่าน · ดูภาพ: art/inbox/try-pixelized-preview.png`);
 process.exit(fail ? 1 : 0);
