@@ -97,10 +97,14 @@ export const theftEvents = pgTable("theft_events", {
   qty: integer("qty").notNull().default(0),
   /** มูลค่าที่เสีย (ใช้รวมเทียบเพดาน) */
   value: bigint("value", { mode: "number" }).notNull().default(0),
+  /** เจ้าของหวดจนของหล่นคืนไปแล้วกี่ชิ้น (#83 ส่วน 2) — ของที่ยังหล่นได้ = qty − recovered_qty */
+  recoveredQty: integer("recovered_qty").notNull().default(0),
   createdAt: tstz("created_at").notNull().defaultNow(),
 }, (t) => [
   index("theft_victim_time_idx").on(t.victimId, t.createdAt),
+  index("theft_thief_victim_idx").on(t.thiefId, t.victimId),
   check("theft_qty_nonneg", sql`${t.qty} >= 0 and ${t.value} >= 0`),
+  check("theft_recovered_range", sql`${t.recoveredQty} >= 0 and ${t.recoveredQty} <= ${t.qty}`),
 ]);
 
 /**
@@ -125,4 +129,29 @@ export const bills = pgTable("bills", {
   uniqueIndex("bills_idempotency_key_uq").on(t.idempotencyKey),
   index("bills_unpaid_idx").on(t.playerId).where(sql`${t.paidAt} is null`),
   check("bills_amount_nonneg", sql`${t.amount} >= 0 and ${t.lateFee} >= 0 and ${t.seized} >= 0`),
+]);
+
+/**
+ * ของที่ตกอยู่บนพื้น (#83 ส่วน 2: โจรโดนหวดจนของหล่น) — 1 แถว = 1 กอง ที่ช่อง (zone, tx, ty)
+ * `reserved_for` เก็บได้คนเดียวถึง `reserved_until` (เจ้าของฟาร์ม · BALANCE.theft.dropOwnerOnlyPickupSeconds) แล้วใครก็เก็บได้
+ * ไม่เก็บว่าใครทำหล่น · ของบนพื้นยังไม่หายเอง (เวลาหายยังไม่เคาะ)
+ * ความสด: อายุสะสม `aged_seconds` ณ `aged_at` (บนพื้นนับอัตราเท่ากระเป๋า จนกว่าจะเคาะ)
+ */
+export const groundItems = pgTable("ground_items", {
+  id: serial("id").primaryKey(),
+  zone: text("zone").notNull(),
+  tx: smallint("tx").notNull(),
+  ty: smallint("ty").notNull(),
+  itemId: text("item_id").notNull(),
+  qty: integer("qty").notNull(),
+  star: smallint("star"),
+  rotten: boolean("rotten").notNull().default(false),
+  agedSeconds: doublePrecision("aged_seconds").notNull().default(0),
+  agedAt: tstz("aged_at").notNull().defaultNow(),
+  reservedFor: integer("reserved_for").references(() => players.id, { onDelete: "set null" }),
+  reservedUntil: tstz("reserved_until"),
+  createdAt: tstz("created_at").notNull().defaultNow(),
+}, (t) => [
+  index("ground_zone_xy_idx").on(t.zone, t.tx, t.ty),
+  check("ground_qty_pos", sql`${t.qty} > 0`),
 ]);

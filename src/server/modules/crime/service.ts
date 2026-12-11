@@ -1,15 +1,16 @@
-import { and, asc, count, eq, gt, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, lt } from "drizzle-orm";
 import { BALANCE } from "../../../shared/balance-config.js";
 import { theftCapAllows } from "../../../shared/crime.js";
 import { baseSellPrice, starMultiplier } from "../../../shared/items.js";
-import type { CastEnded, RaidAlert, RaidEnded, TheftOutcome } from "../../../shared/protocol.js";
+import type { CastEnded, RaidAlert, RaidEnded, Swatted, TheftOutcome } from "../../../shared/protocol.js";
 import { frontTile, plotAt, standingTile, type Facing, type GameMap, type TileXY } from "../../../shared/tilemap.js";
 import { GameError } from "../../core/errors.js";
-import { accounts, farmPlots, farmTiles, players, theftEvents } from "../../db/schema/index.js";
+import { accounts, farmPlots, farmTiles, inventoryItems, players, theftEvents } from "../../db/schema/index.js";
 import { withTx } from "../../db/tx.js";
 import type { Database, Tx } from "../../db/types.js";
 import type { Farm } from "../farm/service.js";
 import type { Stack } from "../farm/rules.js";
+import type { Ground, GroundRow } from "../inventory/ground.js";
 
 /**
  * ขโมยผักแบบร่าย (#83 ส่วนที่ 1 · D1) — มติ docs/game-design/09 ข้อ 1 + 2.3 · docs/core/14
@@ -21,7 +22,8 @@ import type { Stack } from "../farm/rules.js";
  *   นับรวมโจรทุกคน (มติ Q4 กันไอดีรองรุม) · ปัดลง → ฟาร์มที่สุกไม่ถึง 4 ต้นขโมยไม่ได้ (มติเจ้าของงาน 2026-12-11)
  * - เขียน `theft_events` 1 แถวต่อการร่าย 1 ครั้ง (ทุกผล) — Absence Summary ของเจ้าของอ่านจากตรงนี้
  *
- * **ลำดับล็อกแถว (กัน deadlock):** ช่องดิน `farm_tiles` → แถว `players` (หลายแถวเรียงตาม id) → กระเป๋า — ตรงกับ `farm.act` (ช่อง → Stamina)
+ * **ลำดับล็อกแถว (กัน deadlock):** ช่องดิน `farm_tiles` → แถว `players` (หลายแถวเรียงตาม id) → กระเป๋า → `theft_events` → `ground_items`
+ *   ตรงกับ `farm.act` (ช่อง → Stamina) · หวด: หัก Stamina คนตีคนละ Tx กับการทำของหล่น
  *   ขโมยสวนกัน (A ขโมย B ขณะ B ขโมย A) ล็อกผู้เล่นตามลำดับ id เหมือนกัน → ไม่ไขว้
  *
  * ไม่ผูก Colyseus: ห้องเกมส่งตำแหน่ง/เวลา/ช่องทางแจ้งเตือนเข้ามา → ทดสอบได้
@@ -34,12 +36,28 @@ export interface TheftNotifier {
   raidAlert(victimId: number, p: RaidAlert): void;
   raidEnded(victimId: number, p: RaidEnded): void;
   castEnded(thiefId: number, p: CastEnded): void;
+  /** ถึงคนโดนหวด */
+  swatted(playerId: number, p: Swatted): void;
+}
+
+/** ตัวละครในโลก (ห้องเกมเป็นคนให้) — ใช้หาเป้าหวด/ผลักกระเด็น/ทำให้ช้า */
+export interface CrimeWorld {
+  /** ผู้เล่นที่ยืนอยู่ช่องนี้ (ไม่นับ `exclude`) — null = ไม่มีใคร */
+  playerAt(zone: string, tile: TileXY, exclude: number): number | null;
+  bodyOf(playerId: number): TheftBody | null;
+  knockback(playerId: number, dir: Facing, tiles: number): void;
+  slow(playerId: number, mult: number, until: number): void;
 }
 
 export interface TheftDeps {
   maps: Map<string, GameMap>;
   farm: Pick<Farm, "harvestTileTx" | "tileReadyTx" | "readyCountTx" | "spendStamina" | "cooldownLeft" | "markAction">;
   notify: TheftNotifier;
+  /** ส่วน 2 (หวดไล่/ของหล่น) — ไม่ส่ง = หวดไม่ได้ */
+  world?: CrimeWorld;
+  ground?: Pick<Ground, "dropTx" | "announce">;
+  /** ของที่ขโมยมานานกว่านี้ไม่หล่นแล้ว (ms) — 0/ไม่ส่ง = ไม่จำกัด (ยังไม่เคาะ "ช่วงของที่เพิ่งขโมย") */
+  dropWindowMs?: number;
   /**
    * เกณฑ์ Q4 "ใช้ Stamina ผลิตจริง ≥ `antiAlt.minStaminaLast24h` ใน 24 ชม." — ยังไม่มีบันทึกการใช้ Stamina (#75)
    * ไม่ส่ง = ยังไม่ตรวจข้อนี้ (ตรวจแค่อายุบัญชี)
@@ -53,7 +71,10 @@ interface Cast {
   plot: string;
   tile: TileXY;
   endsAt: number;
-  /** ส่งเข้าคิวไปจบ/ยกเลิกแล้ว — tick ห้ามส่งซ้ำ */
+  /**
+   * มีคนจองไปจบ/ยกเลิกแล้ว (tick, ยกเลิกเอง, โดนหวด) — ตั้งแบบ sync ก่อน await ใด ๆ
+   * ทางที่มาทีหลังเห็น busy แล้วถอย → ไม่มีทางเกิดทั้ง success และ interrupted ของการร่ายเดียวกัน
+   */
   busy: boolean;
 }
 
@@ -169,10 +190,11 @@ export function createTheft(deps: TheftDeps) {
     ended(thiefId, c, outcome, items);
   }
 
-  /** ยกเลิก (โจรปล่อยปุ่ม / ออกนอกระยะ / หวดไล่ใน #83 ส่วน 2) — Stamina ไม่คืน */
-  async function stop(db: Database, thiefId: number, outcome: Exclude<TheftOutcome, "success" | "blocked" | "backpackFull">, now: number) {
+  /** ยกเลิก (โจรปล่อยปุ่ม / ออกนอกระยะ / โดนหวด) — Stamina ไม่คืน · `claimed` = tick จองไว้แล้ว */
+  async function stop(db: Database, thiefId: number, outcome: Exclude<TheftOutcome, "success" | "blocked" | "backpackFull">, now: number, claimed = false) {
     const c = casts.get(thiefId);
-    if (!c) return fail("crime.no_cast");
+    if (!c || (!claimed && c.busy)) return fail("crime.no_cast"); // ไม่ได้ร่าย หรือกำลังจบอยู่แล้ว (ช้าไป)
+    c.busy = true;
     await record(db, thiefId, c, outcome, now);
     ended(thiefId, c, outcome);
   }
@@ -193,7 +215,7 @@ export function createTheft(deps: TheftDeps) {
       jobs.push({
         thiefId,
         run: async (db) => {
-          try { await (gone ? stop(db, thiefId, "outOfRange", now) : finish(db, thiefId, now)); }
+          try { await (gone ? stop(db, thiefId, "outOfRange", now, true) : finish(db, thiefId, now)); }
           catch (e) {
             // พังแบบไม่คาดคิด (เช่น ตัวละครถูกลบกลางร่าย) — จบการร่ายและบอกทั้งสองฝั่ง ไม่ให้ UI ค้าง
             const c = casts.get(thiefId);
@@ -207,11 +229,101 @@ export function createTheft(deps: TheftDeps) {
     return jobs;
   }
 
+  // ---------- หวดไล่ (D3) + ของหล่น ----------
+  const swatCfg = BALANCE.theft.swat;
+  /** ต่อเป้า: อมตะถึงเมื่อไร + เวลาที่โดนแต่ละที แยกตามคนตี (ของหล่นนับเฉพาะคนตีคนเดียวกันครบ hitsToDrop) */
+  const hits = new Map<number, { immuneUntil: number; by: Map<number, number[]> }>();
+
+  /**
+   * หวดช่องตรงหน้า: ต้องมีคนยืนอยู่ · ไม่อยู่ในช่วงอมตะ → หัก Stamina `swat`
+   * ผล: ตัดร่าย (ถ้ากำลังร่าย) + กระเด็นไปทางที่คนตีหัน + ช้าลง · คนตีคนเดิมโดนครบ `hitsToDrop` ใน `hitsWindowSeconds` = ของที่ขโมยจากฟาร์มคนตีหล่น
+   * หวดพลาด (ไม่มีใคร/อมตะ) = ไม่หัก Stamina · กำลังร่ายขโมยอยู่หวดไม่ได้
+   */
+  async function swat(db: Database, a: { playerId: number; body: TheftBody; tileX: number; tileY: number }, now: number) {
+    const world = deps.world ?? fail("not_allowed");
+    if (casts.has(a.playerId)) fail("crime.casting");
+    if (deps.farm.cooldownLeft(a.playerId, now)) fail("farm.cooldown");
+    const map = deps.maps.get(a.body.zone) ?? fail("farm.invalid_tile");
+    const t = { tx: a.tileX, ty: a.tileY };
+    if (!same(t, frontTile(map, a.body, a.body.facing, BALANCE.actions.rangeTiles))) fail("farm.out_of_range");
+    const target = world.playerAt(map.id, t, a.playerId) ?? fail("crime.no_target");
+    const h = hits.get(target) ?? { immuneUntil: 0, by: new Map<number, number[]>() };
+    if (now < h.immuneUntil) fail("crime.target_immune");
+
+    await withTx(db, (tx) => deps.farm.spendStamina(tx, a.playerId, "swat", now));
+    deps.farm.markAction(a.playerId, now);
+    h.immuneUntil = now + swatCfg.hitImmunitySeconds * 1000;
+    const mine = (h.by.get(a.playerId) ?? []).filter((at) => now - at < swatCfg.hitsWindowSeconds * 1000);
+    mine.push(now);
+    h.by.set(a.playerId, mine);
+    hits.set(target, h);
+
+    // ตัดร่าย — จองแบบ sync ก่อน await (ถ้า tick จองไปจบแล้ว = ช้าไป ร่ายนั้นจบตามปกติ)
+    const c = casts.get(target);
+    const cut = !!c && !c.busy;
+    if (cut) await stop(db, target, "interrupted", now);
+    world.knockback(target, a.body.facing, swatCfg.knockbackTiles);
+    world.slow(target, swatCfg.slowMultiplier, now + swatCfg.slowSeconds * 1000);
+
+    let dropped: { itemId: string; star: number | null; qty: number }[] = [];
+    if (mine.length >= swatCfg.hitsToDrop) {
+      h.by.delete(a.playerId);
+      dropped = await dropStolen(db, target, a.playerId, now);
+    }
+    deps.notify.swatted(target, { slowUntil: now + swatCfg.slowSeconds * 1000, dropped: dropped.length > 0 });
+    return { cut, dropped };
+  }
+
+  /**
+   * โจร `thiefId` ทำของที่ขโมยจากฟาร์มของ `ownerId` (ที่ยังไม่ถูกเอาคืน) หล่นลงพื้นตรงที่ยืน
+   * นับจาก theft_events (success · qty − recovered_qty) แล้วหักจากกระเป๋าโจรเท่าที่ยังมี (ดาวสูงก่อน)
+   * ของบนพื้นเจ้าของเก็บได้คนเดียว `dropOwnerOnlyPickupSeconds` แล้วใครก็เก็บได้
+   * ลำดับล็อก: กระเป๋าโจร → theft_events → ground_items
+   */
+  async function dropStolen(db: Database, thiefId: number, ownerId: number, now: number) {
+    const ground = deps.ground, body = deps.world?.bodyOf(thiefId);
+    if (!ground || !body) return [];
+    const map = deps.maps.get(body.zone);
+    if (!map) return [];
+    const at = standingTile(map, body);
+    const { rows, out } = await withTx(db, async (tx) => {
+      const bag = await tx.select().from(inventoryItems)
+        .where(and(eq(inventoryItems.playerId, thiefId), eq(inventoryItems.container, "backpack")))
+        .orderBy(desc(inventoryItems.star), asc(inventoryItems.slot)).for("update");
+      const conds = [eq(theftEvents.thiefId, thiefId), eq(theftEvents.victimId, ownerId), eq(theftEvents.outcome, "success"), lt(theftEvents.recoveredQty, theftEvents.qty)];
+      if (deps.dropWindowMs) conds.push(gt(theftEvents.createdAt, new Date(now - deps.dropWindowMs)));
+      const evs = await tx.select().from(theftEvents).where(and(...conds)).orderBy(asc(theftEvents.id)).for("update");
+      const out: { itemId: string; star: number | null; qty: number }[] = [];
+      const rows: GroundRow[] = [];
+      for (const ev of evs) {
+        let want = ev.qty - ev.recoveredQty;
+        for (const r of bag) {
+          if (want <= 0) break;
+          if (r.itemId !== ev.itemId || r.qty <= 0) continue;
+          const n = Math.min(want, r.qty);
+          r.qty -= n; want -= n;
+          if (r.qty > 0) await tx.update(inventoryItems).set({ qty: r.qty }).where(eq(inventoryItems.id, r.id));
+          else await tx.delete(inventoryItems).where(eq(inventoryItems.id, r.id));
+          rows.push(await ground.dropTx(tx, {
+            zone: map.id, tx: at.tx, ty: at.ty, itemId: r.itemId, qty: n, star: r.star, rotten: r.rotten,
+            agedSeconds: r.agedSeconds + Math.max(0, now - r.agedAt.getTime()) / 1000 * BALANCE.spoilage.rateMultiplier.backpack,
+            agedAt: new Date(now), reservedFor: ownerId, reservedUntil: new Date(now + BALANCE.theft.dropOwnerOnlyPickupSeconds * 1000), createdAt: new Date(now),
+          }));
+          out.push({ itemId: r.itemId, star: r.star, qty: n });
+        }
+        // ของที่โจรขาย/ใช้ไปแล้วเอาคืนไม่ได้ → ปิดแถวนี้ไปเลย (ไม่ค้างให้หล่นทีหลังจากของที่ได้มาทางอื่น)
+        await tx.update(theftEvents).set({ recoveredQty: ev.qty }).where(eq(theftEvents.id, ev.id));
+      }
+      return { rows, out };
+    });
+    ground.announce(rows);
+    return out;
+  }
+
   return {
     start,
+    swat,
     cancel: (db: Database, thiefId: number, now: number) => stop(db, thiefId, "cancelled", now),
-    /** ให้ส่วนหวดไล่ (#83 ส่วน 2) ตัดร่าย */
-    interrupt: (db: Database, thiefId: number, now: number) => stop(db, thiefId, "interrupted", now),
     tick,
     isCasting: (thiefId: number) => casts.has(thiefId),
   };

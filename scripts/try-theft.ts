@@ -42,6 +42,7 @@ const theft = createTheft({
   notify: {
     raidAlert: (to, p) => { alerts.push(p); inbox.push(`📣 ถึง${name.get(to)}: มีคนกำลังขโมยแปลง ${p.plot} ช่อง (${p.tileX},${p.tileY})`); },
     raidEnded: (to, p) => inbox.push(`📣 ถึง${name.get(to)}: การขโมยช่อง (${p.tileX},${p.tileY}) จบ → ${p.outcome}`),
+    swatted: (to) => inbox.push(`💥 ถึง${name.get(to)}: โดนหวด`),
     castEnded: (to, p) => inbox.push(`📨 ถึง${name.get(to)}: ร่ายจบ → ${p.outcome}${p.items ? ` ได้ ${p.items.map((s) => `${s.itemId} ${s.star}★ ×${s.count}`).join(" + ")}` : ""}`),
   },
 });

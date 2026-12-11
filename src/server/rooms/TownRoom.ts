@@ -1,6 +1,6 @@
 import { Room, Client, ServerError, type AuthContext } from "@colyseus/core";
 import { CloseCode, JoinErrorCode, ServerMessages, type Ack } from "../../shared/protocol.js";
-import { TownState, PlayerState } from "../../shared/state.js";
+import { GroundItemState, TownState, PlayerState } from "../../shared/state.js";
 import { config } from "../core/config.js";
 import { CommandQueue, QueueFullError } from "../core/command-queue.js";
 import { createDispatcher, playerKey } from "../core/dispatch.js";
@@ -11,7 +11,10 @@ import { RateLimiter } from "../core/rate-limit.js";
 import { allMessages } from "../core/registry.js";
 import { getAccounts, onCharacterDeleted } from "../modules/account/index.js";
 import { getMovement } from "../modules/movement/index.js";
-import { getTheft, setTheftNotifier } from "../modules/crime/index.js";
+import { getTheft, setCrimeRoom } from "../modules/crime/index.js";
+import { getGround, setGroundListener } from "../modules/inventory/index.js";
+import type { GroundRow } from "../modules/inventory/ground.js";
+import { standingTile } from "../../shared/tilemap.js";
 
 // คิวและ limiter ใช้ร่วมทุกห้อง — ผู้เล่นคนเดียวมีคิวเดียวแม้เปิดหลายห้อง/แท็บ
 // สร้างตอนห้องแรกเปิด (หลัง registerAllModules) ไม่ใช่ตอน import
@@ -64,15 +67,42 @@ export class TownRoom extends Room<{ state: TownState }> {
     const theft = getTheft();
     // ส่งถึงผู้เล่นตาม playerId (ไม่ออนไลน์ = ไม่ส่ง · เจ้าของออฟไลน์ดูใน Absence Summary)
     const send = (playerId: number, type: string, payload: unknown) => this.byPlayer.get(playerId)?.send(type, payload);
-    setTheftNotifier({
-      raidAlert: (id, p) => send(id, ServerMessages.raidAlert, p),
-      raidEnded: (id, p) => send(id, ServerMessages.raidEnded, p),
-      castEnded: (id, p) => send(id, ServerMessages.castEnded, p),
-    });
     const locate = (playerId: number) => {
       const c = this.byPlayer.get(playerId);
       return c ? movement.locate(c.sessionId) : null;
     };
+    setCrimeRoom({
+      notifier: {
+        raidAlert: (id, p) => send(id, ServerMessages.raidAlert, p),
+        raidEnded: (id, p) => send(id, ServerMessages.raidEnded, p),
+        castEnded: (id, p) => send(id, ServerMessages.castEnded, p),
+        swatted: (id, p) => send(id, ServerMessages.swatted, p),
+      },
+      world: {
+        playerAt: (zone, t, exclude) => {
+          for (const [pid, c] of this.byPlayer) {
+            if (pid === exclude) continue;
+            const b = movement.locate(c.sessionId);
+            const map = b && movement.maps.get(b.zone);
+            if (!b || !map || b.zone !== zone || b.away) continue;
+            const s = standingTile(map, b);
+            if (s.tx === t.tx && s.ty === t.ty) return pid;
+          }
+          return null;
+        },
+        bodyOf: locate,
+        knockback: (id, dir, n) => { const c = this.byPlayer.get(id); if (c) movement.knockback(c.sessionId, dir, n); },
+        slow: (id, m, until) => { const c = this.byPlayer.get(id); if (c) movement.slow(c.sessionId, m, until); },
+      },
+    });
+    // ของบนพื้น: โหลดจาก DB ตอนเปิดห้อง แล้ว sync ทุกครั้งที่มีของหล่น/ถูกเก็บ
+    const putGround = (r: GroundRow) => {
+      const g = new GroundItemState();
+      Object.assign(g, { zone: r.zone, tx: r.tx, ty: r.ty, itemId: r.itemId, qty: r.qty, star: r.star ?? 0, reservedUntil: r.reservedUntil?.getTime() ?? 0 });
+      this.state.ground.set(String(r.id), g);
+    };
+    setGroundListener({ added: putGround, removed: (id) => void this.state.ground.delete(String(id)) });
+    void getGround().list(runtime().db).then((rows) => rows.forEach(putGround), (e) => log.error("โหลดของบนพื้นไม่ได้", { err: e }));
     // เดินแบบ server ตัดสิน: ขยับทุก 50 ms ตามทิศที่ client ส่ง (`movement.move`)
     // ร่ายขโมย: ครบเวลา/ห่างเป้า → จบหรือยกเลิกผ่านคิวคำสั่งของโจร (ไม่ชนคำสั่งอื่นของโจรเอง)
     this.setSimulationInterval((dt) => {

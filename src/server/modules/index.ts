@@ -2,6 +2,7 @@ import { registerModule } from "../core/registry.js";
 import { accountModule } from "./account/index.js";
 import { devModule } from "./dev/index.js";
 import { farmModule } from "./farm/index.js";
+import { inventoryModule } from "./inventory/index.js";
 import { marketModule } from "./market/index.js";
 import { movementModule } from "./movement/index.js";
 import { crimeModule } from "./crime/index.js";
@@ -14,6 +15,7 @@ export function registerAllModules() {
   registerModule(marketModule);
   registerModule(movementModule);
   registerModule(farmModule);
+  registerModule(inventoryModule);
   registerModule(crimeModule);
   if (process.env.NODE_ENV !== "production") registerModule(devModule); // ลอง protocol บนเครื่อง
 }

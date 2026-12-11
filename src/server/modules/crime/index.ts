@@ -4,11 +4,15 @@ import type { GameModule, MessageContext } from "../../core/module.js";
 import { runtime } from "../../core/runtime.js";
 import { getFarm } from "../farm/index.js";
 import { getMovement } from "../movement/index.js";
-import { createTheft, type Theft, type TheftNotifier } from "./service.js";
+import { config } from "../../core/config.js";
+import { getGround } from "../inventory/index.js";
+import { createTheft, type CrimeWorld, type Theft, type TheftNotifier } from "./service.js";
 
-/** ห้องเกมลงทะเบียนช่องทางส่งข้อความถึงผู้เล่นไว้ที่นี่ (ยังไม่มีห้อง = ไม่ส่ง) */
+/** ห้องเกมลงทะเบียนช่องทางส่งข้อความถึงผู้เล่น + ตัวละครในโลกไว้ที่นี่ (ยังไม่มีห้อง = ไม่ส่ง/หวดไม่ได้) */
 let notifier: TheftNotifier | null = null;
-export const setTheftNotifier = (n: TheftNotifier) => void (notifier = n);
+let world: CrimeWorld | null = null;
+export const setCrimeRoom = (r: { notifier: TheftNotifier; world: CrimeWorld }) => void ((notifier = r.notifier), (world = r.world));
+const noWorld = (): never => { throw new GameError("not_allowed"); };
 
 let theft: Theft | null = null;
 export function getTheft(): Theft {
@@ -19,7 +23,16 @@ export function getTheft(): Theft {
       raidAlert: (id, p) => notifier?.raidAlert(id, p),
       raidEnded: (id, p) => notifier?.raidEnded(id, p),
       castEnded: (id, p) => notifier?.castEnded(id, p),
+      swatted: (id, p) => notifier?.swatted(id, p),
     },
+    world: {
+      playerAt: (z, t, ex) => (world ?? noWorld()).playerAt(z, t, ex),
+      bodyOf: (id) => world?.bodyOf(id) ?? null,
+      knockback: (id, d, n) => world?.knockback(id, d, n),
+      slow: (id, m, u) => world?.slow(id, m, u),
+    },
+    ground: getGround(),
+    dropWindowMs: config.THEFT_DROP_WINDOW_HOURS * 3_600_000,
     // staminaUsedLast24h: รอบันทึกการใช้ Stamina (#75) — ตอนนี้ตรวจแค่อายุบัญชี
   }));
 }
@@ -29,7 +42,7 @@ const who = (ctx: MessageContext) => {
   return ctx.playerId;
 };
 
-/** Domain D: ขโมยผักแบบร่าย (#83 ส่วน 1) — หวดไล่/ของหล่น/Shipping Bin อยู่ในส่วน 2 */
+/** Domain D: ขโมยผักแบบร่าย + หวดไล่ + ของหล่น (#83) — ขโมย Shipping Bin รอ Bin บนแมป */
 export const crimeModule: GameModule = {
   id: "crime",
   domain: "D",
@@ -48,6 +61,16 @@ export const crimeModule: GameModule = {
       name: "crime.stealCancel",
       schema: ClientMessages["crime.stealCancel"],
       handler: (ctx) => getTheft().cancel(runtime().db, who(ctx), Date.now()),
+    },
+    {
+      name: "crime.swat",
+      schema: ClientMessages["crime.swat"],
+      handler: async (ctx, d: { tileX: number; tileY: number }) => {
+        const playerId = who(ctx);
+        const body = getMovement().locate(ctx.sessionId);
+        if (!body || body.away) throw new GameError("not_allowed");
+        await getTheft().swat(runtime().db, { playerId, body, ...d }, Date.now());
+      },
     },
   ],
 };

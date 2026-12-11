@@ -260,7 +260,7 @@ export function createFarm(deps: FarmDeps) {
   return {
     act, assignPlot, assignPlotTx,
     /** ใช้ร่วมกับโมดูลอื่น (ขโมย #83) — ทุกตัวต้องเรียกใน Tx */
-    harvestTileTx, tileReadyTx, readyCountTx, spendStamina,
+    harvestTileTx, tileReadyTx, readyCountTx, spendStamina, putInBackpack,
     cooldownLeft,
     markAction: (playerId: number, now: number) => void lastAction.set(playerId, now),
     forget: (playerId: number) => lastAction.delete(playerId),

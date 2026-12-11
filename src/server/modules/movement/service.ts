@@ -1,4 +1,4 @@
-import { boxOf, doorAt, step, type GameMap, type MoveIntent, type MoveParams } from "../../../shared/tilemap.js";
+import { boxOf, doorAt, step, type Facing, type GameMap, type MoveIntent, type MoveParams } from "../../../shared/tilemap.js";
 import type { PlayerState } from "../../../shared/state.js";
 
 /**
@@ -15,6 +15,9 @@ export function createMovement(maps: Map<string, GameMap>, params: MoveParams, s
   /** ตัวละครในโลก (id = sessionId) — ให้โมดูลอื่นอ่านตำแหน่งที่ server ตัดสิน เช่น ระยะ Action ฟาร์ม */
   const bodies = new Map<string, Mover>();
   const STOP: MoveIntent = { dx: 0, dy: 0 };
+  /** ช้าลงชั่วคราว (โดนหวด D3) — id → ตัวคูณความเร็ว ถึงเวลา */
+  const slows = new Map<string, { mult: number; until: number }>();
+  const DIR: Record<Facing, MoveIntent> = { up: { dx: 0, dy: -1 }, down: { dx: 0, dy: 1 }, left: { dx: -1, dy: 0 }, right: { dx: 1, dy: 0 } };
 
   const placeAt = (p: Mover, zone: string, spawn: string) => {
     const pos = maps.get(zone)!.spawns.get(spawn)!;
@@ -30,11 +33,26 @@ export function createMovement(maps: Map<string, GameMap>, params: MoveParams, s
     /** ตำแหน่ง/ทิศปัจจุบัน (ของจริงจาก server) — null = ไม่อยู่ในโลก */
     locate(id: string): Readonly<Mover> | null { return bodies.get(id) ?? null; },
     /** ออกจากโลกจริง */
-    remove(id: string) { intents.delete(id); bodies.delete(id); },
+    remove(id: string) { intents.delete(id); bodies.delete(id); slows.delete(id); },
+    /** ช้าลงเหลือ `mult` เท่าจนถึง `until` (ทับของเดิม) */
+    slow(id: string, mult: number, until: number) { slows.set(id, { mult, until }); },
+    /**
+     * กระเด็น `tiles` ช่องไปทาง `dir` (โดนหวด) — ชนกำแพงหยุดชิดกำแพง · ปลายทางเป็นประตู = ไม่กระเด็น (กันวาร์ปข้ามแมป)
+     * คืน true ถ้าขยับจริง
+     */
+    knockback(id: string, dir: Facing, tiles: number): boolean {
+      const p = bodies.get(id);
+      const map = p && maps.get(p.zone);
+      if (!p || !map) return false;
+      const to = step(map, p, DIR[dir], (tiles * 1000) / params.speedTilesPerSec, params);
+      if (doorAt(map, boxOf(to, params)) || (to.x === p.x && to.y === p.y)) return false;
+      p.x = to.x; p.y = to.y;
+      return true;
+    },
     setIntent(id: string, i: MoveIntent) { intents.set(id, i); },
     stop(id: string) { intents.delete(id); },
     /** 1 tick: ขยับทุกคนตามเจตนา · ชนกำแพง/ขอบแมป · เหยียบประตู = ย้ายแมป */
-    tick(players: Iterable<[string, Mover]>, dtMs: number) {
+    tick(players: Iterable<[string, Mover]>, dtMs: number, now = Date.now()) {
       for (const [id, p] of players) {
         const i = p.away ? STOP : intents.get(id) ?? STOP;
         p.moving = !!(i.dx || i.dy);
@@ -42,7 +60,10 @@ export function createMovement(maps: Map<string, GameMap>, params: MoveParams, s
         p.facing = i.dx ? (i.dx > 0 ? "right" : "left") : i.dy > 0 ? "down" : "up";
         const map = maps.get(p.zone);
         if (!map) continue;
-        const next = step(map, p, i, dtMs, params);
+        const sl = slows.get(id);
+        if (sl && now >= sl.until) slows.delete(id);
+        const pp = sl && now < sl.until ? { ...params, speedTilesPerSec: params.speedTilesPerSec * sl.mult } : params;
+        const next = step(map, p, i, dtMs, pp);
         p.x = next.x; p.y = next.y;
         const d = doorAt(map, boxOf(p, params));
         if (d) placeAt(p, d.targetMap, d.targetSpawn);
