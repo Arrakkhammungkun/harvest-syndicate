@@ -5,5 +5,7 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",
+    // บูต Postgres ในหน่วยความจำ (PGlite) + migration ช้าเมื่อเครื่องโหลดหนัก — 10 วิเดิมเคยหมดเวลาทั้งที่โค้ดถูก
+    hookTimeout: 30_000,
   },
 });

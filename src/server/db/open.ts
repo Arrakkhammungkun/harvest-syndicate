@@ -3,6 +3,7 @@ import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { config } from "../core/config.js";
+import { log } from "../core/log.js";
 import * as schema from "./schema/index.js";
 import type { Database } from "./types.js";
 
@@ -23,7 +24,7 @@ export async function openDatabase(url = config.DATABASE_URL): Promise<OpenDb> {
   } catch (e) {
     await pool.end().catch(() => {});
     if (process.env.NODE_ENV === "production") throw e;
-    console.warn(`⚠️  ต่อ Postgres ไม่ได้ (${(e as { code?: string }).code ?? (e as Error).message}) → ใช้ DB ในหน่วยความจำ (PGlite) ข้อมูลหายเมื่อปิด server · ใช้ DB จริง: pnpm db:up`);
+    log.warn("ต่อ Postgres ไม่ได้ → ใช้ DB ในหน่วยความจำ (PGlite) ข้อมูลหายเมื่อปิด server · ใช้ DB จริง: pnpm db:up", { reason: (e as { code?: string }).code ?? (e as Error).message });
     const { createMemoryDb } = await import("./memory-db.js"); // devDependency — โหลดเฉพาะตอนใช้
     return { ...(await createMemoryDb()), kind: "memory" };
   }

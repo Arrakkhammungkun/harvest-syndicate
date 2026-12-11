@@ -1,11 +1,17 @@
+# Postgres สำหรับ dev / เครื่อง office (#43)
+# - ฟังแค่ 127.0.0.1 → เครื่องอื่นในวง LAN ต่อ DB ตรงไม่ได้ (เข้าได้ทาง server เกมเท่านั้น)
+# - รหัสผ่านอ่านจาก .env (POSTGRES_PASSWORD) · ไม่ตั้ง = "harvest" ใช้ได้เฉพาะเครื่อง dev
+#   เครื่อง office ต้องตั้งเองใน .env และให้ DATABASE_URL ใช้รหัสเดียวกัน
+# - restart เองเมื่อเครื่องรีบูต/Docker รีสตาร์ต
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: harvest
-      POSTGRES_PASSWORD: harvest
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-harvest}
       POSTGRES_DB: harvest
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5432}:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
 volumes:
   pgdata:
