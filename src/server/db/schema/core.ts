@@ -62,3 +62,37 @@ export const playerEvents = pgTable("player_events", {
   payload: jsonb("payload"),
   createdAt: tstz("created_at").notNull().defaultNow(),
 }, (t) => [index("player_events_player_time_idx").on(t.playerId, t.createdAt)]);
+
+/**
+ * บัญชี Google (#37 · มติ docs/tech/19 ข้อ 0.4–0.5) — แยกจากตัวละคร เพราะลบตัวละครแล้วบัญชียังอยู่ (นับเวลารอลบซ้ำ)
+ * เก็บแค่ `google_sub` (รหัสถาวรของบัญชี Google) — **ไม่เก็บอีเมล/ชื่อจริง** (ไม่ได้ใช้)
+ * 1 บัญชี = 1 ตัวละคร: `player_id` unique
+ */
+export const accounts = pgTable("accounts", {
+  id: serial("id").primaryKey(),
+  googleSub: text("google_sub").notNull().unique(),
+  playerId: integer("player_id").unique().references(() => players.id, { onDelete: "set null" }),
+  /** ลบตัวละครครั้งล่าสุด — ใช้นับเวลารอก่อนลบซ้ำ */
+  lastCharacterDeletedAt: tstz("last_character_deleted_at"),
+  createdAt: tstz("created_at").notNull().defaultNow(),
+  lastLoginAt: tstz("last_login_at"),
+});
+
+/** session ล็อกอิน — เก็บแค่ hash (sha256) ของ token · token จริงอยู่ใน cookie/ฝั่ง client เท่านั้น */
+export const sessions = pgTable("sessions", {
+  id: serial("id").primaryKey(),
+  tokenHash: text("token_hash").notNull().unique(),
+  accountId: integer("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  createdAt: tstz("created_at").notNull().defaultNow(),
+  expiresAt: tstz("expires_at").notNull(),
+  revokedAt: tstz("revoked_at"),
+}, (t) => [index("sessions_account_idx").on(t.accountId)]);
+
+/** ตัวละครที่ถูกลบ — เหลือแค่ชื่อ (ไว้ทำ Hall of Fame `F4` หลัง MVP) ของอย่างอื่นลบหมดตาม cascade */
+export const characterArchive = pgTable("character_archive", {
+  id: serial("id").primaryKey(),
+  accountId: integer("account_id").notNull().references(() => accounts.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  createdAt: tstz("created_at").notNull(),
+  deletedAt: tstz("deleted_at").notNull(),
+});

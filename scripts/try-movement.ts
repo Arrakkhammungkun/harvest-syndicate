@@ -1,14 +1,14 @@
 /**
  * ลองเดินแบบ server ตัดสิน (#38) กับ server บนเครื่อง
- *   1) `pnpm dev` (แมป dev-sandbox / dev-house โหลดเฉพาะเครื่อง dev)   2) `pnpm try:movement`
+ *   1) `pnpm dev` (แมป dev-sandbox / dev-house โหลดเฉพาะเครื่อง dev · เปิด DEV_LOGIN ให้)   2) `pnpm try:movement`
+ * ล็อกอิน dev 2 บัญชี (ต้องล็อกอินก่อนเข้าห้อง — #37)
  */
-import { Client, type Room } from "@colyseus/sdk";
+import type { Room } from "@colyseus/sdk";
+import { devClient } from "./lib/dev-login.js";
 
-const url = `ws://localhost:${process.env.PORT ?? 2567}`;
-const client = new Client(url);
-let a: Room;
-try { a = await client.joinOrCreate("town"); } catch { console.error(`ต่อ ${url} ไม่ได้ — เปิด server ก่อนด้วย pnpm dev`); process.exit(1); }
-const b = await new Client(url).joinOrCreate("town"); // อีกคนไว้ดูว่าคนอื่นเห็นอะไร
+const { client } = await devClient("try-move-a", "ลองเดินA");
+let a: Room = await client.joinOrCreate("town");
+const b = await (await devClient("try-move-b", "ลองเดินB")).client.joinOrCreate("town"); // อีกคนไว้ดูว่าคนอื่นเห็นอะไร
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const me = () => (a.state as any).players.get(a.sessionId) as { zone: string; x: number; y: number; facing: string; away: boolean };
 const seenByB = () => (b.state as any).players.get(a.sessionId) as { away: boolean; x: number; y: number } | undefined;

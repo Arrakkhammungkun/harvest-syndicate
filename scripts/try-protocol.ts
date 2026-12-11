@@ -1,19 +1,14 @@
 /**
  * ลอง protocol (#39) กับ server บนเครื่อง
- *   1) เปิด server: `pnpm dev` (หรือ `npx tsx src/server/index.ts`)  — ไม่ต้องเปิด DB
+ *   1) เปิด server: `pnpm dev` (หรือ `DEV_LOGIN=1 npx tsx src/server/index.ts`)  — ไม่ต้องเปิด DB
  *   2) อีกหน้าต่าง: `pnpm try:protocol`   (server พอร์ตอื่น: `PORT=2599 pnpm try:protocol`)
+ * ล็อกอิน dev ก่อนเข้าห้อง (#37)
  */
-import { Client, type Room } from "@colyseus/sdk";
+import type { Room } from "@colyseus/sdk";
 import type { Ack } from "../src/shared/protocol.js";
+import { devClient, WS as url } from "./lib/dev-login.js";
 
-const url = `ws://localhost:${process.env.PORT ?? 2567}`;
-let room: Room;
-try {
-  room = await new Client(url).joinOrCreate("town");
-} catch {
-  console.error(`ต่อ ${url} ไม่ได้ — เปิด server ก่อนด้วย pnpm dev`);
-  process.exit(1);
-}
+const room: Room = await (await devClient("try-protocol", "ลองโปรโตคอล")).client.joinOrCreate("town");
 
 const waiting = new Map<number, (a: Ack) => void>();
 const all: Ack[] = [];
