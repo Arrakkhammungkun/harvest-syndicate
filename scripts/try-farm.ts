@@ -56,10 +56,10 @@ console.log(`   Stamina แดง: ${await stamina()} / ${BALANCE.stamina.max} (
 await step("รดน้ำ (2,6)", "ok", "water", 2, 6);
 await step("หว่านด้วยผัก (ไม่ใช่เมล็ด)", "farm.invalid_item", "plant", 2, 6, { itemId: "crop.spring.fast" });
 await step("หว่านเมล็ดที่ไม่มีในกระเป๋า", "farm.no_item", "plant", 2, 6, { itemId: "seed.spring.long" });
-await step("หว่าน seed.spring.fast ที่ (2,6)", "ok", "plant", 2, 6, { itemId: "seed.spring.fast" });
 await step("ใส่ปุ๋ยคอก (ยังไม่เปิดใน Demo)", "farm.invalid_item", "fertilize", 2, 6, { itemId: "fertilizer.manure" });
-await step("ใส่ปุ๋ยหมัก", "ok", "fertilize", 2, 6, { itemId: "fertilizer.compost" });
+await step("ใส่ปุ๋ยหมักก่อนหว่าน", "ok", "fertilize", 2, 6, { itemId: "fertilizer.compost" });
 await step("ใส่ปุ๋ยหมักซ้ำ (หมดถุงแล้วด้วย)", "farm.already_fertilized", "fertilize", 2, 6, { itemId: "fertilizer.compost" });
+await step("หว่าน seed.spring.fast ที่ (2,6)", "ok", "plant", 2, 6, { itemId: "seed.spring.fast" });
 await step("เก็บเกี่ยวทันที", "farm.not_ready", "harvest", 2, 6);
 await step(`ผ่านไป ${BALANCE.crops.slots.fast.growRealMinutes} นาที → เก็บเกี่ยว`, "ok", "harvest", 2, 6, { dtMs: BALANCE.crops.slots.fast.growRealMinutes * MIN });
 await step("หว่านที่ (3,6) โดยไม่รดน้ำ", "ok", "plant", 3, 6, { itemId: "seed.spring.fast" });
