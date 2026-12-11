@@ -14,6 +14,8 @@ import { exchangeGoogleCode, googleAuthUrl, pkcePair, randomToken, type FetchLik
  * - 1 บัญชี = 1 ตัวละคร · ลบตัวละคร = ล้างหมด เหลือชื่อใน `character_archive`
  */
 export const SESSION_COOKIE = "hs_session";
+/** ผูก OAuth `state` กับเบราว์เซอร์ที่กดล็อกอิน — กันส่งลิงก์ callback ให้คนอื่นแล้วเขาล็อกอินเป็นบัญชีเรา (login CSRF) */
+export const STATE_COOKIE = "hs_oauth_state";
 const OAUTH_PENDING_MS = 10 * 60_000; // รอผู้เล่นกดเลือกบัญชีที่หน้า Google ได้นานเท่านี้ (ค่าเทคนิค)
 const NAME_PATTERN = /^[\p{L}\p{M}\p{N}_\- ]+$/u;
 
@@ -111,7 +113,9 @@ export function createAccounts(deps: AccountDeps) {
     authenticate({ bearer: bearerOf(req), cookieHeader: req.headers.cookie, origin: req.headers.origin ?? null, safeMethod: req.method === "GET" });
   const fail = (res: Response, status: number, code: AccountCode) => void res.status(status).json({ ok: false, code });
   const setSessionCookie = (res: Response, origin: string, token: string, maxAgeSec: number) =>
-    res.setHeader("Set-Cookie", serializeCookie(SESSION_COOKIE, token, { maxAgeSec, secure: origin.startsWith("https:") }));
+    res.append("Set-Cookie", serializeCookie(SESSION_COOKIE, token, { maxAgeSec, secure: origin.startsWith("https:") }));
+  const setStateCookie = (res: Response, origin: string, state: string, maxAgeSec: number) =>
+    res.append("Set-Cookie", serializeCookie(STATE_COOKIE, state, { maxAgeSec, secure: origin.startsWith("https:"), path: "/api/auth" }));
 
   async function upsertAccount(googleSub: string) {
     const [row] = await deps.db().insert(accounts).values({ googleSub }).onConflictDoUpdate({ target: accounts.googleSub, set: { googleSub } }).returning({ id: accounts.id });
@@ -174,6 +178,7 @@ export function createAccounts(deps: AccountDeps) {
       const state = randomToken(24);
       const { verifier, challenge } = pkcePair();
       pending.set(state, { verifier, redirectUri, origin, expiresAt: now() + OAUTH_PENDING_MS });
+      setStateCookie(res, origin, state, OAUTH_PENDING_MS / 1000);
       res.redirect(302, googleAuthUrl(cfg.google, { redirectUri, state, challenge }));
     });
 
@@ -181,7 +186,9 @@ export function createAccounts(deps: AccountDeps) {
       const state = typeof req.query.state === "string" ? req.query.state : "";
       const p = pending.get(state);
       pending.delete(state);
-      if (!cfg.google || !p || p.expiresAt < now() || typeof req.query.code !== "string") return fail(res, 400, "account.google_failed");
+      const sameBrowser = !!state && parseCookies(req.headers.cookie)[STATE_COOKIE] === state;
+      if (!cfg.google || !p || !sameBrowser || p.expiresAt < now() || typeof req.query.code !== "string") return fail(res, 400, "account.google_failed");
+      setStateCookie(res, p.origin, "", 0);
       try {
         const { sub } = await exchangeGoogleCode(cfg.google, { code: req.query.code, redirectUri: p.redirectUri, verifier: p.verifier }, fetchImpl, now());
         const token = await createSession(deps.db(), await upsertAccount(sub));

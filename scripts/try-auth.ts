@@ -43,22 +43,33 @@ check("7) farm.till ผ่านด่านล็อกอินแล้ว", 
 
 // แท็บที่ 2 บัญชีเดียวกัน → แท็บ 1 โดนเตะ
 const tab2: Room = await withToken(token).joinOrCreate("town");
-let tab2Closed: number | null = null;
-tab2.onLeave((code) => void (tab2Closed = code));
 await sleep(300);
 check("8) เปิดแท็บที่ 2 → แท็บ 1 ถูกเตะ (close code)", tab1Closed, CloseCode.replaced);
 const mine = [...(tab2.state as any).players.keys()].filter((k: string) => k === tab1.sessionId || k === tab2.sessionId);
 check("9) ในห้องเหลือตัวละครเราตัวเดียว", mine, [tab2.sessionId]);
 
-// ลบตัวละครระหว่างออนไลน์ → ถูกตัดออกจากห้อง
-check("10) ลบตัวละคร", (await api(token, "DELETE", "/character")).ok, true);
+// แท็บ 2 หลุดเน็ต (รอต่อกลับอยู่) แล้วเข้าจากเครื่องใหม่ → เข้าได้เลย ตัวเก่าหาย ต่อกลับด้วย token เก่าไม่ได้
+const oldToken = tab2.reconnectionToken;
+tab2.reconnection.enabled = false;
+await tab2.leave(false); // หลุดเน็ต ไม่ได้กดออก
 await sleep(300);
-check("11) ลบแล้วถูกตัดออกจากห้อง", tab2Closed, CloseCode.characterDeleted);
-check("12) ลบแล้วเข้าห้องไม่ได้ (ไม่มีตัวละคร)", await joinCode(withToken(token)), JoinErrorCode.noCharacter);
-check("13) สร้างใหม่ด้วยชื่อเดิมได้", (await api(token, "POST", "/character", { name })).ok, true);
+const tab3: Room = await withToken(token).joinOrCreate("town");
+let tab3Closed: number | null = null;
+tab3.onLeave((code) => void (tab3Closed = code));
+await sleep(300);
+const bodies = [...(tab3.state as any).players.keys()].filter((k: string) => [tab1.sessionId, tab2.sessionId, tab3.sessionId].includes(k));
+check("10) หลุดเน็ตแล้วเข้าจากที่ใหม่ → เหลือตัวเดียว", bodies, [tab3.sessionId]);
+check("11) token ต่อกลับของอันที่หลุด ใช้ไม่ได้แล้ว", await withToken(token).reconnect(oldToken).then(() => "ต่อได้", () => "ต่อไม่ได้"), "ต่อไม่ได้");
+
+// ลบตัวละครระหว่างออนไลน์ → ถูกตัดออกจากห้อง
+check("12) ลบตัวละคร", (await api(token, "DELETE", "/character")).ok, true);
+await sleep(300);
+check("13) ลบแล้วถูกตัดออกจากห้อง", tab3Closed, CloseCode.characterDeleted);
+check("14) ลบแล้วเข้าห้องไม่ได้ (ไม่มีตัวละคร)", await joinCode(withToken(token)), JoinErrorCode.noCharacter);
+check("15) สร้างใหม่ด้วยชื่อเดิมได้", (await api(token, "POST", "/character", { name })).ok, true);
 await api(token, "DELETE", "/character"); // เก็บกวาด (ถ้าตั้ง CHARACTER_DELETE_COOLDOWN_HOURS ไว้ ข้อนี้จะโดนกันลบซ้ำ — ไม่นับผล)
 
-check("14) ออกจากระบบ → token ใช้ไม่ได้", [(await api(token, "POST", "/auth/logout")).ok, (await api(token, "GET", "/auth/me")).code], [true, "account.unauthenticated"]);
+check("16) ออกจากระบบ → token ใช้ไม่ได้", [(await api(token, "POST", "/auth/logout")).ok, (await api(token, "GET", "/auth/me")).code], [true, "account.unauthenticated"]);
 
 console.log(`\nผล: ผ่าน ${pass}/${pass + fail}`);
 process.exit(fail ? 1 : 0);

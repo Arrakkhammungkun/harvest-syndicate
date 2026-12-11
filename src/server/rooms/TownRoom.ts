@@ -50,7 +50,8 @@ export class TownRoom extends Room<{ state: TownState }> {
 
   onCreate() {
     onCharacterDeleted((playerId) => {
-      this.waiting.get(playerId)?.reject(false);
+      const waiting = this.waiting.get(playerId);
+      if (waiting) return void waiting.reject(false);
       const c = this.byPlayer.get(playerId);
       if (c) this.kick(c, CloseCode.characterDeleted);
     });
@@ -68,9 +69,11 @@ export class TownRoom extends Room<{ state: TownState }> {
   onJoin(client: Client) {
     const playerId = this.ctx(client).playerId!;
     // เข้าจากแท็บ/เครื่องใหม่ → เตะอันเก่า (ทั้งที่ออนไลน์อยู่และที่รอต่อกลับ)
-    this.waiting.get(playerId)?.reject(false);
+    // อันที่หลุดอยู่ (socket ปิดแล้ว) แค่ยกเลิกการรอ → Colyseus เรียก onLeave ให้ · อันที่ออนไลน์อยู่ต้องตัดสาย
     const old = this.byPlayer.get(playerId);
-    if (old && old !== client) this.kick(old, CloseCode.replaced);
+    const waiting = this.waiting.get(playerId);
+    if (waiting) waiting.reject(false);
+    else if (old && old !== client) this.kick(old, CloseCode.replaced);
     this.byPlayer.set(playerId, client);
 
     const p = new PlayerState();

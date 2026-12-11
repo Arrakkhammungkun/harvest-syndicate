@@ -65,13 +65,16 @@ const req = (path: string, init: RequestInit & { host?: string } = {}) =>
   fetch(`${base}${path}`, { redirect: "manual", ...init, headers: { "x-forwarded-host": init.host ?? "localhost:5173", "x-forwarded-proto": "http", ...(init.headers as object) } });
 const body = async (r: Response) => (await r.json()) as { ok: boolean; code?: string; token?: string; character?: { name: string } | null; playerId?: number };
 
-async function googleLogin(): Promise<{ cookie: string; location: string }> {
+/** ล็อกอินครบวง: เริ่ม → (Google) → callback โดยเบราว์เซอร์เดิมแนบ cookie state กลับมา */
+async function googleLogin(o: { stateCookie?: string | null } = {}): Promise<{ cookie: string; location: string; status: number; code?: string }> {
   const start = await req("/api/auth/google");
   expect(start.status).toBe(302);
-  const g = new URL(start.headers.get("location")!);
-  const cb = await req(`/api/auth/google/callback?code=abc&state=${g.searchParams.get("state")}`);
-  const setCookie = cb.headers.get("set-cookie") ?? "";
-  return { cookie: setCookie.split(";")[0]!, location: cb.headers.get("location")! };
+  const state = new URL(start.headers.get("location")!).searchParams.get("state")!;
+  const stateCookie = start.headers.getSetCookie().find((c) => c.startsWith("hs_oauth_state="))!.split(";")[0]!;
+  const sent = o.stateCookie === undefined ? stateCookie : o.stateCookie;
+  const cb = await req(`/api/auth/google/callback?code=abc&state=${state}`, { headers: sent ? { cookie: sent } : {} });
+  const session = cb.headers.getSetCookie().find((c) => c.startsWith("hs_session="));
+  return { cookie: session?.split(";")[0] ?? "", location: cb.headers.get("location") ?? "", status: cb.status, code: cb.status === 400 ? (await body(cb)).code : undefined };
 }
 
 async function devLogin(devId: string) {
@@ -105,6 +108,15 @@ describe("Google Login", () => {
     expect((await db.select().from(accounts).where(eq(accounts.googleSub, "g-login"))).length).toBe(1);
     const me = await body(await req("/api/auth/me", { headers: { cookie: a.cookie } }));
     expect(me).toEqual({ ok: true, character: null });
+  });
+
+  it("callback จากเบราว์เซอร์อื่น (ไม่มี/ไม่ตรง cookie state) → account.google_failed ไม่สร้าง session", async () => {
+    googleSub = "g-attacker";
+    const before = (await db.select().from(sessions)).length;
+    expect(await googleLogin({ stateCookie: null })).toMatchObject({ status: 400, code: "account.google_failed", cookie: "" });
+    expect(await googleLogin({ stateCookie: "hs_oauth_state=other" })).toMatchObject({ status: 400, code: "account.google_failed", cookie: "" });
+    expect((await db.select().from(sessions)).length).toBe(before);
+    expect(tokenCalls).toEqual([]); // ไม่ได้แลก code กับ Google ด้วยซ้ำ
   });
 
   it("state ใช้ได้ครั้งเดียว / ไม่รู้จัก → account.google_failed", async () => {

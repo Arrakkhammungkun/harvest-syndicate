@@ -11,10 +11,10 @@ export function parseCookies(header: string | null | undefined): Record<string, 
   return out;
 }
 
-export function serializeCookie(name: string, value: string, o: { maxAgeSec: number; secure: boolean }): string {
+export function serializeCookie(name: string, value: string, o: { maxAgeSec: number; secure: boolean; path?: string }): string {
   return [
     `${name}=${encodeURIComponent(value)}`,
-    "Path=/",
+    `Path=${o.path ?? "/"}`,
     `Max-Age=${Math.max(0, Math.floor(o.maxAgeSec))}`,
     "HttpOnly",
     "SameSite=Lax",
