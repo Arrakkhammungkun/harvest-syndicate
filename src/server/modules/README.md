@@ -1,6 +1,6 @@
 # src/server/modules/ — หนึ่ง Domain = หนึ่งโมดูล
 
-วิธีสร้างโมดูลดู [`docs/tech/19`](../../../docs/tech/19-tech-foundation.md) หัวข้อ 3 · มีแล้ว: `world/` (แม่แบบ), `account/`, `market/`, `movement/`, `farm/`, `crime/`
+วิธีสร้างโมดูลดู [`docs/tech/19`](../../../docs/tech/19-tech-foundation.md) หัวข้อ 3 · มีแล้ว: `world/` (แม่แบบ), `account/`, `market/`, `movement/`, `farm/`, `inventory/` (เฉพาะของบนพื้น), `crime/`
 ตารางนี้คือ **ชื่อโมดูลที่จองไว้** ตามเฟสใน README — สร้างเมื่อเฟสนั้นเริ่ม และเมื่อ Open Question ที่ติดอยู่ถูกเคาะแล้ว
 
 | โมดูล (id) | Domain | เฟส | ติดอะไรอยู่ |
@@ -9,10 +9,10 @@
 | `account` ✅ | G ตัวตน/เซสชัน (Google Login, 1 บัญชี = 1 ตัวละคร, ลบตัวละคร #37 · ชุดเริ่มต้น + แจกแปลง #78) | M1 | — (`Q4` ปิดแล้ว: `BALANCE.antiAlt`) |
 | `movement` | G เดิน/แมป/ประตูอาคาร | M1 | — |
 | `farm` ✅ | B ปลูก/รดน้ำ/เก็บเกี่ยว (Action ฝั่ง server #76) | M1 | กติกาล้วน #75/#51/#52/#77/#79 (ทีมทำ) — ตอนนี้ต่อเป็น `pendingFarmRules` |
-| `inventory` | B4 กระเป๋า/คลัง/ความสด | M1 | — |
+| `inventory` 🟡 | B4 กระเป๋า/คลัง/ความสด (มีแล้วเฉพาะของบนพื้น `ground_items` + `inventory.pickup` #83 ส่วน 2 · กระเป๋าจริงรอ #77) | M1 | ของบนพื้นหายเมื่อไร (ยังไม่เคาะ) |
 | `market` | C1–C4 ตลาด/ภาษี/Upkeep/จำนำ-ประมูล | M2 | — (`Q4` ปิดแล้ว) |
 | `land` | B6 ที่ดิน/District/Archive | M2 | — (`Q3` ปิดแล้ว) |
-| `crime` ✅ | D ขโมย/ป้องกัน/คุก (ร่ายขโมยผัก + Raid Alert + เพดาน 25% #83 ส่วน 1 · หวดไล่/ของหล่น/Bin รอส่วน 2) | M1 (ส่วน Demo) / M3 | ตัวเลข Domain D ส่วน MVP (`Q2`) · Stamina จริงรอ #75 |
+| `crime` ✅ | D ขโมย/ป้องกัน/คุก (ร่ายขโมยผัก + Raid Alert + เพดาน 25% #83 ส่วน 1 · หวดไล่ + ของหล่น #83 ส่วน 2 · ขโมย Shipping Bin ยังไม่ทำ — ยังไม่มี Bin บนแมป) | M1 (ส่วน Demo) / M3 | ตัวเลข Domain D ส่วน MVP (`Q2`) · Stamina จริงรอ #75 |
 | `livestock` | H ปศุสัตว์/สัตว์คู่ใจ | M4 | `Q5` |
 | `gathering` | I ตกปลา/ของป่า/เหมือง | M4 | `Q6` |
 | `town` | F เมือง/การเมือง/Event | M4 | — |

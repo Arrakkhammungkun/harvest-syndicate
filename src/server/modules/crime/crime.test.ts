@@ -1,16 +1,17 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { BALANCE } from "../../../shared/balance-config.js";
-import type { CastEnded, RaidAlert, RaidEnded } from "../../../shared/protocol.js";
-import type { Facing } from "../../../shared/tilemap.js";
+import type { CastEnded, RaidAlert, RaidEnded, Swatted } from "../../../shared/protocol.js";
+import { standingTile, type Facing } from "../../../shared/tilemap.js";
 import { absenceSummary } from "../../db/events.js";
 import { createMemoryDb } from "../../db/memory-db.js";
-import { accounts, farmTiles, inventoryItems, players, theftEvents, weatherDays } from "../../db/schema/index.js";
+import { accounts, farmTiles, groundItems, inventoryItems, players, theftEvents, weatherDays } from "../../db/schema/index.js";
 import type { Database } from "../../db/types.js";
 import { createFarm, type FarmAction } from "../farm/service.js";
 import { standInFarmRules } from "../farm/stand-in-rules.js";
 import { loadMaps } from "../movement/maps.js";
 import { lastCutoff } from "../world/clock.js";
+import { createGround } from "../inventory/ground.js";
 import { createTheft, type TheftBody } from "./service.js";
 
 // dev-sandbox: แปลง "1" = ช่อง x 1–6, y 5–8 (โจร) · แปลง "2" = ช่อง x 13–18, y 9–11 (เหยื่อ)
@@ -31,7 +32,9 @@ let thief: number, victim: number, thief2: number;
 let farm: ReturnType<typeof createFarm>;
 let theft: ReturnType<typeof createTheft>;
 let now: number;
-let sent: { to: number; type: string; p: RaidAlert | RaidEnded | CastEnded }[];
+let sent: { to: number; type: string; p: RaidAlert | RaidEnded | CastEnded | Swatted }[];
+let ground: ReturnType<typeof createGround>;
+const slowed = new Map<number, number>();
 const bodies = new Map<number, TheftBody | null>();
 
 const code = (p: Promise<unknown>) => p.then(() => "ok", (e) => e.code ?? String(e));
@@ -40,8 +43,8 @@ const farmAct = (playerId: number, action: FarmAction, tx: number, ty: number, i
   return farm.act(db, action, { playerId, body: facingTo(tx, ty), tileX: tx, tileY: ty, itemId }, now);
 };
 /** เหยื่อปลูกผักช่องเร็วตามช่องที่ให้ แล้วเดินเวลาจนสุก */
-async function ripe(cols: number[], row = 10) {
-  await db.insert(inventoryItems).values({ playerId: victim, container: "backpack", slot: 0, itemId: "seed.spring.fast", qty: cols.length });
+async function ripe(cols: number[], row = 10, slot = 0) {
+  await db.insert(inventoryItems).values({ playerId: victim, container: "backpack", slot, itemId: "seed.spring.fast", qty: cols.length });
   for (const x of cols) {
     await farmAct(victim, "till", x, row);
     await farmAct(victim, "water", x, row);
@@ -81,12 +84,25 @@ beforeEach(async () => {
   expect(await farm.assignPlot(db, victim, "dev-sandbox")).toBe("2");
   sent = [];
   bodies.clear();
+  slowed.clear();
+  await db.delete(groundItems);
+  ground = createGround({ maps, farm, listener: { added() {}, removed() {} } });
+  const map = maps.get("dev-sandbox")!;
+  const STEP: Record<Facing, [number, number]> = { up: [0, -TILE], down: [0, TILE], left: [-TILE, 0], right: [TILE, 0] };
   theft = createTheft({
-    maps, farm,
+    maps, farm, ground,
     notify: {
       raidAlert: (to, p) => sent.push({ to, type: "raidAlert", p }),
       raidEnded: (to, p) => sent.push({ to, type: "raidEnded", p }),
       castEnded: (to, p) => sent.push({ to, type: "castEnded", p }),
+      swatted: (to, p) => sent.push({ to, type: "swatted", p }),
+    },
+    // ตัวละครในโลกแบบง่าย (ห้องจริงใช้ movement: ชนกำแพง/ประตู)
+    world: {
+      playerAt: (zone, t, ex) => [...bodies].find(([id, b]) => id !== ex && b && b.zone === zone && standingTile(map, b).tx === t.tx && standingTile(map, b).ty === t.ty)?.[0] ?? null,
+      bodyOf: (id) => bodies.get(id) ?? null,
+      knockback: (id, dir, n) => { const b = bodies.get(id); if (b) bodies.set(id, { ...b, x: b.x + STEP[dir][0] * n, y: b.y + STEP[dir][1] * n }); },
+      slow: (id, _m, until) => void slowed.set(id, until),
     },
   });
   now = EPOCH + H;
@@ -228,5 +244,142 @@ describe("เพดาน 25% ต่อฟาร์มต่อ 24 ชม. (ป�
     expect(await code(steal(thief, 14))).toBe("crime.capped");
     now = endsAt + BALANCE.theft.farmDamageCapWindowHours * H;
     expect(await code(steal(thief, 14))).toBe("ok");
+  });
+});
+
+describe("หวดไล่ (D3) + ของหล่น", () => {
+  /** เจ้าของยืนใต้โจร (โจรยืนที่ (x,11) หน้าผัก (x,10)) แล้วหันขึ้นหวด */
+  const swat = (hitter: number, x = 13, y = 11, t?: number) => {
+    if (t == null) now += BALANCE.actions.cooldownSeconds * 1000; else now = t;
+    const body = facingTo(x, y);
+    bodies.set(hitter, body);
+    return theft.swat(db, { playerId: hitter, body, tileX: x, tileY: y }, now);
+  };
+  const SW = BALANCE.theft.swat;
+
+  it("หวดช่องว่าง = crime.no_target ไม่หัก Stamina · กำลังร่ายอยู่หวดไม่ได้", async () => {
+    expect(await code(swat(victim))).toBe("crime.no_target");
+    expect(await stamina(victim)).toBeNull(); // ยังไม่เคยใช้ = เต็ม
+    await ripe([13, 14, 15, 16]);
+    await steal(thief, 13);
+    bodies.set(thief2, facingTo(13, 12));
+    expect(await code(theft.swat(db, { playerId: thief, body: facingTo(13, 10), tileX: 13, tileY: 10 }, (now += 600)))).toBe("crime.casting");
+  });
+
+  it("หวดโจรที่กำลังร่าย: ตัดร่าย + กระเด็นไปทางที่หัน 1 ช่อง + ช้า 2 วิ + หัก Stamina คนตี", async () => {
+    await ripe([13, 14, 15, 16]);
+    await steal(thief, 13);
+    const before = bodies.get(thief)!;
+    const r = await swat(victim);
+    expect(r.cut).toBe(true);
+    expect((await events()).map((e) => e.outcome)).toEqual(["interrupted"]);
+    expect(bodies.get(thief)!.y).toBe(before.y - SW.knockbackTiles * TILE);
+    expect(slowed.get(thief)).toBe(now + SW.slowSeconds * 1000);
+    expect(await stamina(victim)).toBe(BALANCE.stamina.max - BALANCE.stamina.cost.till * 4 - BALANCE.stamina.cost.water * 4 - BALANCE.stamina.cost.swat);
+    expect(sent.at(-1)).toEqual({ to: thief, type: "swatted", p: { slowUntil: now + SW.slowSeconds * 1000, dropped: false } });
+  });
+
+  it("เพิ่งโดนหวด = อมตะ 0.5 วิ (คนอื่นตีซ้ำไม่ได้ ไม่หัก Stamina)", async () => {
+    bodies.set(thief, facingTo(13, 10));
+    await swat(victim);
+    bodies.set(thief, facingTo(13, 10)); // ยืนที่เดิม
+    expect(await code(swat(thief2, 13, 11, now + SW.hitImmunitySeconds * 1000 - 1))).toBe("crime.target_immune");
+    expect(await stamina(thief2)).toBeNull();
+    expect(await code(swat(thief2, 13, 11, now + 1))).toBe("ok");
+  });
+
+  it("หวดพร้อมกัน 2 คน (คนละคิว): ผ่านคนเดียว อีกคน target_immune · กระเด็นครั้งเดียว · หัก Stamina คนเดียว", async () => {
+    const start = facingTo(13, 10);
+    bodies.set(thief, { ...start });
+    const t = (now += 1_000);
+    const res = await Promise.all([victim, thief2].map((p) => code(theft.swat(db, { playerId: p, body: facingTo(13, 11), tileX: 13, tileY: 11 }, t))));
+    expect(res.sort()).toEqual(["crime.target_immune", "ok"]);
+    expect(bodies.get(thief)!.y).toBe(start.y - SW.knockbackTiles * TILE);
+    const spent = [await stamina(victim), await stamina(thief2)].filter((s) => s != null);
+    expect(spent).toEqual([BALANCE.stamina.max - BALANCE.stamina.cost.swat]);
+  });
+
+  it("ของหล่นดาวไม่เกินที่ขโมยไป (กันไอดีรองขโมย 1★ แล้วให้ไอดีหลักหวดเอา 5★ ของตัวเอง — Q4)", async () => {
+    await db.insert(inventoryItems).values({ playerId: thief, container: "backpack", slot: 5, itemId: "crop.spring.fast", qty: 1, star: 5 });
+    await ripe([13, 14, 15, 16]);
+    const { endsAt } = await steal(thief, 13);
+    await tickAt(endsAt); // ได้ 4★
+    // โจรขายผักที่ขโมยไปแล้ว เหลือแต่ 5★ ของตัวเอง → หวดครบ 3 ทีไม่มีอะไรหล่น
+    const stolen = (await bag(thief)).find((r) => r.star === 4)!;
+    await db.delete(inventoryItems).where(eq(inventoryItems.id, stolen.id));
+    expect((await hit3(1_000)).dropped).toEqual([]);
+    expect((await bag(thief)).map((r) => r.star)).toEqual([5]);
+  });
+
+  /** โจรขโมยสำเร็จ 1 ต้น แล้วยืนที่ (13,11) */
+  async function stolenOne() {
+    await ripe([13, 14, 15, 16]);
+    const { endsAt } = await steal(thief, 13);
+    await tickAt(endsAt);
+    expect((await bag(thief)).map((r) => r.itemId)).toEqual(["crop.spring.fast"]);
+  }
+  const hit3 = async (gapMs: number) => {
+    let r;
+    for (let i = 0; i < SW.hitsToDrop; i++) { bodies.set(thief, facingTo(13, 10)); r = await swat(victim, 13, 11, now + gapMs); }
+    return r!;
+  };
+
+  it("เจ้าของหวดครบ 3 ทีใน 10 วิ = ผักที่ขโมยไปหล่นลงพื้นตรงที่โจรยืน (เจ้าของเก็บได้คนเดียว 60 วิ)", async () => {
+    await stolenOne();
+    const r = await hit3(1_000);
+    expect(r.dropped).toEqual([{ itemId: "crop.spring.fast", star: 4, qty: 1 }]);
+    expect(await bag(thief)).toEqual([]);
+    const g = await db.select().from(groundItems);
+    expect(g).toHaveLength(1);
+    expect(g[0]).toMatchObject({ zone: "dev-sandbox", tx: 13, ty: 10, itemId: "crop.spring.fast", qty: 1, star: 4, reservedFor: victim });
+    expect(g[0]!.reservedUntil!.getTime()).toBe(now + BALANCE.theft.dropOwnerOnlyPickupSeconds * 1000);
+    expect((await events()).find((e) => e.outcome === "success")!.recoveredQty).toBe(1);
+    expect(sent.at(-1)).toMatchObject({ to: thief, type: "swatted", p: { dropped: true } });
+    // หวดต่อไม่หล่นซ้ำ (เอาคืนไปแล้ว)
+    expect((await hit3(1_000)).dropped).toEqual([]);
+  });
+
+  it("3 ทีแต่ห่างกันเกิน 10 วิ = ไม่หล่น · คนอื่น (ไม่ใช่เจ้าของฟาร์ม) หวดครบ 3 ที = ไม่หล่น", async () => {
+    await stolenOne();
+    expect((await hit3(SW.hitsWindowSeconds * 1000 / 2 + 1)).dropped).toEqual([]);
+    let r;
+    for (let i = 0; i < SW.hitsToDrop; i++) { bodies.set(thief, facingTo(13, 10)); r = await swat(thief2, 13, 11, now + 1_000); }
+    expect(r!.dropped).toEqual([]);
+    expect(await bag(thief)).toHaveLength(1);
+  });
+
+  it("ของบนพื้น: คนอื่นเก็บไม่ได้ใน 60 วิ · เจ้าของเก็บได้ · หมดเวลาแล้วใครก็เก็บได้", async () => {
+    await stolenOne();
+    await hit3(1_000);
+    const t0 = now;
+    const pick = (who: number, t: number) => ground.pickup(db, { playerId: who, body: facingTo(13, 10), tileX: 13, tileY: 10 }, t);
+    expect(await code(pick(thief2, t0 + 1_000))).toBe("inventory.reserved");
+    expect(await code(pick(thief, t0 + BALANCE.theft.dropOwnerOnlyPickupSeconds * 1000 - 1))).toBe("inventory.reserved");
+    expect(await code(pick(victim, t0 + 2_000))).toBe("ok");
+    expect((await bag(victim)).filter((r) => r.itemId === "crop.spring.fast")).toHaveLength(1);
+    expect(await code(pick(victim, t0 + 3_000))).toBe("inventory.nothing_here");
+    // หล่นอีกรอบ แล้วรอเกิน 60 วิ → โจรเก็บคืนได้
+    await stolenAgain();
+    await hit3(1_000);
+    expect(await code(pick(thief, now + BALANCE.theft.dropOwnerOnlyPickupSeconds * 1000))).toBe("ok");
+  });
+  async function stolenAgain() {
+    now += BALANCE.theft.farmDamageCapWindowHours * H;
+    await ripe([17], 10, 8);
+    const { endsAt } = await steal(thief, 14);
+    await tickAt(endsAt);
+  }
+
+  it("ร่ายครบเวลาพอดีกับโดนหวด: tick จองไปแล้ว → หวดไม่ตัดร่าย ได้ผลเดียว (success)", async () => {
+    await ripe([13, 14, 15, 16]);
+    const { endsAt } = await steal(thief, 13);
+    now = endsAt;
+    const jobs = theft.tick(now, (id) => bodies.get(id) ?? null); // จองแล้ว ยังไม่รัน
+    expect(jobs).toHaveLength(1);
+    const r = await swat(victim, 13, 11, now + 1);
+    for (const j of jobs) await j.run(db);
+    expect(r.cut).toBe(false);
+    expect((await events()).map((e) => e.outcome)).toEqual(["success"]);
+    expect(sent.filter((x) => x.type === "castEnded")).toHaveLength(1);
   });
 });

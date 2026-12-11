@@ -55,6 +55,11 @@ export const AckCode = z.enum([
   "crime.capped", //      ฟาร์มนี้ถึงเพดานโดนขโมยใน 24 ชม.แล้ว (BALANCE.theft.farmDamageCap*)
   "crime.shielded", //    ฟาร์มนี้มีเกราะหลังโดนปล้น
   "crime.new_account", // บัญชีโจรยังใหม่เกินเกณฑ์กันไอดีรอง (BALANCE.antiAlt)
+  "crime.no_target", //   หวดช่องที่ไม่มีใครยืน (ไม่หัก Stamina)
+  "crime.target_immune", // เป้าเพิ่งโดนหวด ยังอยู่ในช่วงอมตะ (BALANCE.theft.swat.hitImmunitySeconds · ไม่หัก Stamina)
+  // --- ของบนพื้น (#83 ส่วน 2) ---
+  "inventory.nothing_here", // ไม่มีของบนพื้นที่ช่องนั้น
+  "inventory.reserved", //     ของนั้นเจ้าของฟาร์มยังจองเก็บอยู่ (BALANCE.theft.dropOwnerOnlyPickupSeconds)
 ]);
 export type AckCode = z.infer<typeof AckCode>;
 
@@ -106,6 +111,8 @@ export const ServerMessages = {
   raidEnded: "crime.raidEnded",
   /** ถึงโจร: การร่ายของตัวเองจบ (สำเร็จได้ของอะไร / ถูกยกเลิกเพราะอะไร) */
   castEnded: "crime.castEnded",
+  /** ถึงคนโดนหวด: ช้าถึงเมื่อไร / ของหล่นไหม (ตำแหน่งใหม่หลังกระเด็นมาทาง state) */
+  swatted: "crime.swatted",
 } as const;
 
 /** ผลการร่ายขโมย — ค่าเดียวกับ `theft_events.outcome` */
@@ -128,6 +135,8 @@ export const CastEnded = z.object({
 export type RaidAlert = z.infer<typeof RaidAlert>;
 export type RaidEnded = z.infer<typeof RaidEnded>;
 export type CastEnded = z.infer<typeof CastEnded>;
+export const Swatted = z.object({ slowUntil: z.number(), dropped: z.boolean() }).strict();
+export type Swatted = z.infer<typeof Swatted>;
 
 // ---------- message จาก client (รวมทุกโมดูลไว้ที่นี่) ----------
 
@@ -154,6 +163,10 @@ export const ClientMessages = {
   /** ขโมย (#83): เริ่มร่ายที่ช่องตรงหน้า — server จบให้เองเมื่อครบเวลา (`crime.castEnded`) · ปล่อยปุ่ม = `crime.stealCancel` */
   "crime.steal": z.object(Tile).strict(),
   "crime.stealCancel": z.object({}).strict(),
+  /** หวดไล่ (#83 ส่วน 2): ช่องตรงหน้า — server หาเองว่าใครยืนอยู่ */
+  "crime.swat": z.object(Tile).strict(),
+  /** เก็บของบนพื้น 1 กอง: ช่องตรงหน้าหรือช่องที่ยืน */
+  "inventory.pickup": z.object(Tile).strict(),
   // --- dev เท่านั้น (ปิดเมื่อ NODE_ENV=production) — ใช้ลอง protocol บนเครื่อง: `pnpm try:protocol` ---
   "dev.echo": z.object({ n: uint(1000) }).strict(),
   "dev.fail": z.object({}).strict(),

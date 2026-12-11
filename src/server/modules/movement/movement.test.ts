@@ -53,4 +53,30 @@ describe("movement (แมป dev)", () => {
   it("จุดเกิดไม่มีจริง → error ตอนบูต", () => {
     expect(() => createMovement(maps, P, { zone: "dev-sandbox", spawn: "nope" })).toThrow();
   });
+
+  it("โดนหวด: กระเด็น 1 ช่อง · ชนรั้วหยุดชิดรั้ว · ปลายทางเป็นประตู = ไม่กระเด็น · ช้าลงถึงเวลาที่กำหนด", () => {
+    const m = createMovement(maps, P, { zone: "dev-sandbox", spawn: "start" });
+    const p = mk();
+    m.spawn(p, "a");
+    // ที่โล่ง: กระเด็นขวา 1 ช่องเต็ม
+    Object.assign(p, { x: 144, y: 320 });
+    expect(m.knockback("a", "right", 1)).toBe(true);
+    expect({ x: p.x, y: p.y }).toEqual({ x: 176, y: 320 });
+    // รั้ว (y 384–416) อยู่ใต้: ยืน y=380 กระเด็นลง → หยุดชิดรั้ว ไม่ทะลุ
+    Object.assign(p, { x: 144, y: 380 });
+    m.knockback("a", "down", 1);
+    expect(p.y).toBeLessThanOrEqual(384);
+    // ใต้ประตู (ประตู x 320–352, y 224–240): ยืน y=272 กระเด็นขึ้นไปทับประตู → ไม่ขยับ (กันวาร์ปเข้าบ้าน)
+    Object.assign(p, { x: 336, y: 272 });
+    expect(m.knockback("a", "up", 1)).toBe(false);
+    expect({ x: p.x, y: p.y, zone: p.zone }).toEqual({ x: 336, y: 272, zone: "dev-sandbox" });
+    // ช้า 50% ถึง t=1000: เดิน 50 ms ได้ครึ่งเดียว · หลังหมดเวลากลับปกติ
+    Object.assign(p, { x: 144, y: 320 });
+    m.slow("a", 0.5, 1000);
+    m.setIntent("a", { dx: 1, dy: 0 });
+    m.tick([["a", p]], 50, 500);
+    const slowDx = p.x - 144;
+    m.tick([["a", p]], 50, 1000);
+    expect(p.x - 144 - slowDx).toBeCloseTo(slowDx * 2);
+  });
 });

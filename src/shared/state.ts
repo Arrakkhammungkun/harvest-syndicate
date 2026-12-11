@@ -17,6 +17,22 @@ export class PlayerState extends Schema {
   @type("boolean") away = false;
 }
 
+/** ของที่ตกบนพื้น (#83 ส่วน 2) — ทุกคนเห็น · ไม่บอกว่าใครทำหล่น */
+export class GroundItemState extends Schema {
+  @type("string") zone = "";
+  /** ช่องในแมป */
+  @type("number") tx = 0;
+  @type("number") ty = 0;
+  @type("string") itemId = "";
+  @type("number") qty = 0;
+  /** 0 = ไม่มีดาว */
+  @type("number") star = 0;
+  /** เก็บได้เฉพาะเจ้าของฟาร์มถึงเวลานี้ (ms · 0 = ใครก็เก็บได้) */
+  @type("number") reservedUntil = 0;
+}
+
 export class TownState extends Schema {
   @type({ map: PlayerState }) players = new MapSchema<PlayerState>();
+  /** key = id ของแถว ground_items */
+  @type({ map: GroundItemState }) ground = new MapSchema<GroundItemState>();
 }
