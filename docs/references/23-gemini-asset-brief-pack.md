@@ -78,11 +78,13 @@ Do not invent gameplay numbers. Do not mention or imitate any existing game, art
 ## ด่าน 2 — Prompt ภาพอ้างอิง (เจนภาพ)
 
 > 🧪 **ผลทดลองจริง (กะหล่ำ 5 ระยะ, 2026-12-10):** ภาพสวยและใช้เป็น ref เรื่องทรง/ลำดับโต/สีได้ดี แต่วัดแล้ว **1 ช่องมี ~9,600 สี** (noise + ไล่สี), รายละเอียดจริงราว **32px ไม่ใช่ 16px**, ขนาดพิกเซลไม่สม่ำเสมอ และระยะสุดท้าย **ล้นช่อง** — ลองย่อเป็น 16×16 จริงแล้วต้นกล้าและเส้นขอบหายเกือบหมด → ยืนยันว่า **ต้องวาดใหม่บน grid** โดยเน้นทรงให้อ่านออกมากกว่ารายละเอียด · *(หลังเปลี่ยนสเปกเป็น 32px ระดับรายละเอียดของภาพนี้ใกล้เป้าหมายแล้ว แต่ยังต้องวาดใหม่เพราะสี/grid/การล้นช่อง)*
+>
+> ✅ **มติ 2026-12-11:** ภาพนิ่ง (ผัก/ไอคอน) แก้ 3 ปัญหานี้ด้วย `pnpm pixelize` แทนการวาดใหม่ (ลดสี ≤ 24 / ย่อลง grid / เว้นขอบช่อง 1 px + ใช้สเกลเดียวทุกระยะ) — ขั้นตอนใน [`22`](22-ai-art-prompt-guide.md) ข้อ 5 · prompt ทุกอันเปลี่ยนพื้นหลังเป็นบานเย็น `#FF00FF` ให้สคริปต์ตัดพื้นหลังได้ (พื้นสีอ่อนจะกินโคนขาวของต้นหอม/กระเทียม)
 
 ### 2.1 ก้อนล็อกสไตล์ (วางหน้าทุก prompt)
 
 ```text
-Pixel art game asset reference, {TILE}x{TILE} pixel grid, 3/4 top-down view, crisp hard-edged pixels, limited palette of about 24–32 colors, {OUTLINE}, flat solid background in a single plain color, no text, no watermark, centered, front-lit, readable silhouette.
+Pixel art game asset reference, {TILE}x{TILE} pixel grid, 3/4 top-down view, crisp hard-edged pixels, limited palette of about 24–32 colors, {OUTLINE}, flat solid pure magenta (#FF00FF) background, no text, no watermark, centered, front-lit, readable silhouette.
 Avoid: 3D render, realism, photo, blur, soft gradients, anti-aliasing, painterly texture, logos, any existing game characters or styles.
 ```
 

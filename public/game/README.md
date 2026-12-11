@@ -5,7 +5,7 @@ Vite เสิร์ฟโฟลเดอร์นี้ที่ `/game/...` �
 
 | โฟลเดอร์ (สร้างเมื่อเริ่มใช้) | ใส่อะไร | เฟส |
 | :--- | :--- | :--- |
-| `sprites/` | Texture Atlas `.png` + `.json` จาก Aseprite (ตัวละคร พืช ไอเทม) | M1 |
+| `sprites/` | แผ่นเรียงเฟรม `.png` (ตัวละคร พืช ไอเทม) · ผัก: `sprites/crops/<ชื่อ>-stages.png` (ระยะโต) + `<ชื่อ>-icons.png` (ผลผลิต + ซองเมล็ด) จาก `pnpm pixelize` · ชื่อไฟล์ตัวพิมพ์เล็กคั่นด้วย `-` เช่น `green-onion` | M1 |
 | `tilesets/` | tileset `.png` + `.tsj` ที่ Tiled ใช้ | M1 |
 | `maps/` | แมป Tiled `.tmj` — server อ่านเลเยอร์ `Collision`/`Zones` จากไฟล์เดียวกัน | M1 |
 | `audio/` | เพลง/เสียง `.ogg` | M2+ |
