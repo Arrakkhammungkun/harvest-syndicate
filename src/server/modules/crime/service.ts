@@ -1,5 +1,6 @@
-import { and, count, eq, gt } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray } from "drizzle-orm";
 import { BALANCE } from "../../../shared/balance-config.js";
+import { theftCapAllows } from "../../../shared/crime.js";
 import { baseSellPrice, starMultiplier } from "../../../shared/items.js";
 import type { CastEnded, RaidAlert, RaidEnded, TheftOutcome } from "../../../shared/protocol.js";
 import { frontTile, plotAt, standingTile, type Facing, type GameMap, type TileXY } from "../../../shared/tilemap.js";
@@ -19,6 +20,9 @@ import type { Stack } from "../farm/rules.js";
  * - เพดาน: ต้นที่โดนขโมยสำเร็จใน `farmDamageCapWindowHours` ต้องไม่เกิน ⌊ratio × (ต้นสุกตอนนี้ + ต้นที่โดนไปแล้ว)⌋
  *   นับรวมโจรทุกคน (มติ Q4 กันไอดีรองรุม) · ปัดลง → ฟาร์มที่สุกไม่ถึง 4 ต้นขโมยไม่ได้ (มติเจ้าของงาน 2026-12-11)
  * - เขียน `theft_events` 1 แถวต่อการร่าย 1 ครั้ง (ทุกผล) — Absence Summary ของเจ้าของอ่านจากตรงนี้
+ *
+ * **ลำดับล็อกแถว (กัน deadlock):** ช่องดิน `farm_tiles` → แถว `players` (หลายแถวเรียงตาม id) → กระเป๋า — ตรงกับ `farm.act` (ช่อง → Stamina)
+ *   ขโมยสวนกัน (A ขโมย B ขณะ B ขโมย A) ล็อกผู้เล่นตามลำดับ id เหมือนกัน → ไม่ไขว้
  *
  * ไม่ผูก Colyseus: ห้องเกมส่งตำแหน่ง/เวลา/ช่องทางแจ้งเตือนเข้ามา → ทดสอบได้
  * การเขียน DB ทุกครั้ง (เริ่ม/จบ/ยกเลิก) ต้องเรียกผ่านคิวคำสั่งของโจร (CommandQueue) — ไม่ชนกับคำสั่งอื่นของโจรเอง
@@ -62,9 +66,6 @@ const same = (a: TileXY, b: TileXY) => a.tx === b.tx && a.ty === b.ty;
 /** ห่างกันกี่ช่อง (8 ทิศ — ทแยง 1 ช่องนับ 1) */
 const tilesApart = (a: TileXY, b: TileXY) => Math.max(Math.abs(a.tx - b.tx), Math.abs(a.ty - b.ty));
 
-/** เพดาน: ขโมยได้อีกไหม (ต้องอยู่ใน Tx · ล็อกแถวเหยื่อก่อน กันโจร 2 คนจบพร้อมกันแล้วผ่านเพดานทั้งคู่) */
-export const capAllows = (ready: number, stolen: number) =>
-  stolen < Math.floor(BALANCE.theft.farmDamageCapRatio * (ready + stolen));
 
 export function createTheft(deps: TheftDeps) {
   const casts = new Map<number, Cast>();
@@ -77,16 +78,19 @@ export function createTheft(deps: TheftDeps) {
     return Number(r?.n ?? 0);
   }
 
-  /** ล็อกแถวเหยื่อ (ก่อนล็อกช่องเสมอ — ลำดับล็อกเดียวกันทุกที่) + ตรวจเกราะ */
-  async function lockVictim(tx: Tx, victimId: number, now: number) {
-    const [v] = await tx.select({ shieldUntil: players.shieldUntil }).from(players).where(eq(players.id, victimId)).for("update");
+  /** ล็อกแถวผู้เล่น (เรียงตาม id · หลังล็อกช่องดินแล้ว) + ตรวจเกราะของเหยื่อ */
+  async function lockPlayers(tx: Tx, victimId: number, thiefId: number | null, now: number) {
+    const ids = thiefId == null ? [victimId] : [victimId, thiefId];
+    const rows = await tx.select({ id: players.id, shieldUntil: players.shieldUntil }).from(players)
+      .where(inArray(players.id, ids)).orderBy(asc(players.id)).for("update");
+    const v = rows.find((r) => r.id === victimId);
     if (!v) return fail("farm.invalid_tile");
     if (v.shieldUntil && v.shieldUntil.getTime() > now) fail("crime.shielded");
   }
 
   /** เพดาน (หลังล็อกแถวเหยื่อแล้ว — กันโจร 2 คนจบพร้อมกันแล้วผ่านเพดานทั้งคู่) */
   async function checkCap(tx: Tx, victimId: number, now: number) {
-    if (!capAllows(await deps.farm.readyCountTx(tx, victimId, now), await stolenInWindow(tx, victimId, now))) fail("crime.capped");
+    if (!theftCapAllows(await deps.farm.readyCountTx(tx, victimId, now), await stolenInWindow(tx, victimId, now))) fail("crime.capped");
   }
 
   /** เกณฑ์กันไอดีรอง (Q4 · BALANCE.antiAlt) — อายุนับจากบัญชี ไม่ใช่ตัวละคร (ลบแล้วสร้างใหม่ไม่รีเซ็ต) */
@@ -122,8 +126,8 @@ export function createTheft(deps: TheftDeps) {
       if (!p) return fail("farm.invalid_tile"); // แปลงว่าง ไม่มีเจ้าของ
       if (p.ownerId === a.playerId) fail("crime.own_plot");
       await checkThief(tx, a.playerId, now);
-      await lockVictim(tx, p.ownerId, now);
       const [tile] = await lockTile(tx, { zone: map.id, tile: t });
+      await lockPlayers(tx, p.ownerId, a.playerId, now);
       if (!tile?.cropId) fail("farm.invalid_tile");
       if (!(await deps.farm.tileReadyTx(tx, tile!, now))) fail("farm.not_ready");
       await checkCap(tx, p.ownerId, now);
@@ -144,8 +148,8 @@ export function createTheft(deps: TheftDeps) {
     let items: Stack[] | undefined;
     try {
       items = await withTx(db, async (tx) => {
-        await lockVictim(tx, c.victimId, now);
         const [tile] = await lockTile(tx, c);
+        await lockPlayers(tx, c.victimId, null, now);
         // ผักยังอยู่และสุกไหม (เจ้าของ/โจรคนอื่นเก็บไปก่อน = interrupted) แล้วค่อยดูเพดาน
         if (!tile || tile.ownerId !== c.victimId || !(await deps.farm.tileReadyTx(tx, tile, now))) return fail("farm.invalid_tile");
         await checkCap(tx, c.victimId, now);
@@ -190,7 +194,12 @@ export function createTheft(deps: TheftDeps) {
         thiefId,
         run: async (db) => {
           try { await (gone ? stop(db, thiefId, "outOfRange", now) : finish(db, thiefId, now)); }
-          catch (e) { casts.delete(thiefId); throw e; } // พังแบบไม่คาดคิด (เช่น ตัวละครถูกลบกลางร่าย) — ไม่ให้ค้าง
+          catch (e) {
+            // พังแบบไม่คาดคิด (เช่น ตัวละครถูกลบกลางร่าย) — จบการร่ายและบอกทั้งสองฝั่ง ไม่ให้ UI ค้าง
+            const c = casts.get(thiefId);
+            if (c) ended(thiefId, c, "interrupted");
+            throw e;
+          }
         },
         onSkipped: () => { c.busy = false; }, // คิวเต็ม → ลองใหม่ tick หน้า
       });
