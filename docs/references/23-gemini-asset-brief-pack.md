@@ -84,7 +84,7 @@ Do not invent gameplay numbers. Do not mention or imitate any existing game, art
 ### 2.1 ก้อนล็อกสไตล์ (วางหน้าทุก prompt)
 
 ```text
-Pixel art game asset reference, {TILE}x{TILE} pixel grid, 3/4 top-down view, crisp hard-edged pixels, limited palette of about 24–32 colors, {OUTLINE}, flat solid pure magenta (#FF00FF) background, no text, no watermark, centered, front-lit, readable silhouette.
+Pixel art game asset reference, {TILE}x{TILE} pixel grid, 3/4 top-down view (camera in front of the subject, tilted down about 30–45 degrees: we see its front side and a little of its top; NOT isometric, NOT diamond-shaped tiles, NOT straight overhead), crisp hard-edged pixels, limited palette of about 24–32 colors, {OUTLINE}, flat solid pure magenta (#FF00FF) background, no text, no watermark, centered, front-lit, readable silhouette.
 Avoid: 3D render, realism, photo, blur, soft gradients, anti-aliasing, painterly texture, logos, any existing game characters or styles.
 ```
 
@@ -106,7 +106,7 @@ Avoid: 3D render, realism, photo, blur, soft gradients, anti-aliasing, painterly
 | อาคารภายนอก (`buildings/`) | `Exterior of a small {BUILDING} seen from 3/4 top-down, footprint {W}x{H} tiles, visible front wall and door, roof readable from above.` |
 | ภายในอาคาร (`interiors/`) | `Interior room layout from 3/4 top-down: {ROOM}, wall and floor tiles plus separate furniture pieces laid out on a grid.` |
 | ไอคอนไอเทม/พืช (`items/`) | `Icon sheet on a 32x32 grid: {ITEMS}. One item per cell, strong silhouette, 1-pixel outline.` |
-| ระยะโตของพืช (`items/` + `tiles/`) | `Growth stages of {CROP} on one soil tile: seed, sprout, young, mature, ready to harvest, shown left to right on 32x32 (tall crops 32x64).` |
+| ระยะโตของพืช (`items/` + `tiles/`) | `Growth stages of {CROP}, plant only (at most a small dirt mound hugging the base; no ground tile, no square or diamond patch of soil): seed, sprout, young, mature, ready to harvest, shown left to right on 32x32 (tall crops 32x64).` |
 | UI (`ui/`) | `Pixel UI kit: 9-slice wooden panel, button normal/hover/pressed, hotbar slot, selected slot, small HUD icons for {ICONS}. Flat front view.` |
 | เอฟเฟกต์/อีโมต | `Small pixel effect sprite sheet: {FX: rain drops / snow / falling leaves / emote bubbles ! ? heart coin}, 4–6 frames per row.` |
 
