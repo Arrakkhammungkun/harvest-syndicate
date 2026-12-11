@@ -91,7 +91,8 @@ export const theftEvents = pgTable("theft_events", {
   thiefId: integer("thief_id").notNull().references(() => players.id, { onDelete: "cascade" }),
   victimId: integer("victim_id").notNull().references(() => players.id, { onDelete: "cascade" }),
   target: text("target").$type<"crop" | "shippingBin">().notNull(),
-  outcome: text("outcome").$type<"success" | "interrupted" | "outOfRange" | "blocked">().notNull(),
+  /** ค่าเดียวกับ `TheftOutcome` (src/shared/protocol.ts) */
+  outcome: text("outcome").$type<"success" | "cancelled" | "outOfRange" | "interrupted" | "blocked" | "backpackFull">().notNull(),
   itemId: text("item_id"),
   qty: integer("qty").notNull().default(0),
   /** มูลค่าที่เสีย (ใช้รวมเทียบเพดาน) */
