@@ -15,8 +15,9 @@ Vite เสิร์ฟโฟลเดอร์นี้ที่ `/game/...` �
 - tile `32×32 px` (32px Hi-bit); ตั้งชื่อไฟล์ `farm-district-01.tmj`, `town-hub.tmj`, `interior-<อาคาร>-<ระดับ>.tmj` (เช่น `interior-house-t1.tmj`, `interior-coop-t1.tmj`)
 - เลเยอร์ตาม [`docs/tech/12`](../../docs/tech/12-tech-stack-and-art-pipeline.md): `Ground`, `Water`, `Paths`, `Collision`, `YSortObjects`, `LightSources`, `Zones`
 - **อาคารแต่ละหลังเป็นแมปแยก** (แบบ Stardew) — ประตูเป็น object ใน `Zones`: `type = door`, properties `targetMap`, `targetSpawn`; จุดเกิดเป็น object `type = spawn`, `name = <ชื่อจุด>`
+- **แปลงฟาร์ม** เป็นสี่เหลี่ยม object `type = plot`, `name = <เลขแปลง>` ใน `Zones` ครอบช่องที่พรวนได้ (นับจากกึ่งกลางช่อง · ช่องที่ทับ `Collision` พรวนไม่ได้) — ชื่อแปลงห้ามซ้ำในแมปเดียว · เจ้าของแปลงเก็บใน DB (`farm_plots`)
 - ภายในบ้านผู้เล่นเป็นเขตปลอดขโมย (`docs/game-design/15`) — ใส่ property `safeZone = true` ที่แมปภายในบ้าน
 - การแบ่ง/ขยาย Farm District เคาะแล้วใน `Q3` (ดู `docs/game-design/15`) — เริ่มจาก `farm-district-01` แมปเดียว แล้วค่อยเพิ่มตามจำนวนผู้เล่น
 
 ## แมปทดสอบ (dev เท่านั้น)
-`maps/dev-sandbox.tmj` + `maps/dev-house.tmj` — แมปเปล่าไว้ลองเดิน/ชน/ประตู (`pnpm try:movement`) ไม่ใช่งานภาพจริง · มี property `devOnly = true` → server production ไม่โหลด · แมปจริงตั้งชื่อตามกติกาด้านบนแล้วตั้ง `START_ZONE`
+`maps/dev-sandbox.tmj` + `maps/dev-house.tmj` — แมปเปล่าไว้ลองเดิน/ชน/ประตู (`pnpm try:movement`) และแปลง `1`, `2` ไว้ลองทำฟาร์ม (`pnpm try:farm`) ไม่ใช่งานภาพจริง · มี property `devOnly = true` → server production ไม่โหลด · แมปจริงตั้งชื่อตามกติกาด้านบนแล้วตั้ง `START_ZONE`

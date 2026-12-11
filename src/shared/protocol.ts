@@ -37,6 +37,17 @@ export const AckCode = z.enum([
   "not_allowed", //       ทำไม่ได้ในสถานะนี้ (ใช้ทั่วไป)
   "internal_error", //    server พัง — รายละเอียดอยู่ใน log ฝั่ง server เท่านั้น
   "ledger.insufficient_funds", // เงินไม่พอ (db/ledger.ts)
+  // --- ทำฟาร์ม (#76) ---
+  "farm.cooldown", //           กดถี่กว่าคูลดาวน์ Action (BALANCE.actions)
+  "farm.out_of_range", //       ไม่ใช่ช่องตรงหน้า (รดน้ำ: หรือช่องที่ยืน)
+  "farm.no_permission", //      ไม่ใช่แปลงของตัวเอง
+  "farm.invalid_tile", //       ช่องทำแบบนี้ไม่ได้ (ไม่ใช่ที่ดิน/ทึบ/พรวนแล้ว/ยังไม่พรวน/มีพืช/ไม่มีพืช)
+  "farm.invalid_item", //       ไอเทมใช้กับคำสั่งนี้ไม่ได้ (เช่น หว่านของที่ไม่ใช่เมล็ด, ปุ๋ยที่ยังไม่เปิด)
+  "farm.no_item", //            ไม่มีไอเทมนั้นในกระเป๋า
+  "farm.already_fertilized", // ช่องนี้ใส่ปุ๋ยรอบปลูกนี้แล้ว
+  "farm.not_enough_stamina", // Stamina ไม่พอ
+  "farm.not_ready", //          พืชยังไม่สุก
+  "farm.backpack_full", //      กระเป๋าเต็ม เก็บเกี่ยวไม่ได้ (ไม่มีอะไรเปลี่ยน)
 ]);
 export type AckCode = z.infer<typeof AckCode>;
 
@@ -54,6 +65,12 @@ export const ServerMessages = { ack: "ack" } as const;
 
 // ---------- message จาก client (รวมทุกโมดูลไว้ที่นี่) ----------
 
+/** เพดานพิกัดช่องในแมป (กันค่ามหาศาล — ไม่ใช่ค่าเกม) */
+export const MAP_MAX_TILES = 1023;
+/** id ไอเทม เช่น `seed.spring.fast`, `fertilizer.compost` */
+export const ItemId = z.string().max(64).regex(/^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9]+)*$/);
+const Tile = { tileX: uint(MAP_MAX_TILES), tileY: uint(MAP_MAX_TILES) };
+
 /**
  * ทะเบียน message จาก client: ชื่อ → schema ของ `data`
  * ตอนนี้มีแค่ `dev.*` (ไว้ลองบนเครื่อง) — โมดูลจริงตัวแรก (movement/farming) เพิ่มที่นี่
@@ -62,6 +79,12 @@ export const ServerMessages = { ack: "ack" } as const;
 export const ClientMessages = {
   /** เดิน: ส่งแค่ทิศ (-1/0/1) ตอนทิศเปลี่ยน — server ขยับเองทุก tick 20 Hz (docs/tech/19 ข้อ 0.7) */
   "movement.move": z.object({ dx: z.union([z.literal(-1), z.literal(0), z.literal(1)]), dy: z.union([z.literal(-1), z.literal(0), z.literal(1)]) }).strict(),
+  /** ทำฟาร์ม (#76): ส่งช่องเป้าหมาย — server ตรวจว่าเป็นช่องตรงหน้าจริง (รดน้ำ: หรือช่องที่ยืน) */
+  "farm.till": z.object(Tile).strict(),
+  "farm.water": z.object(Tile).strict(),
+  "farm.plant": z.object({ ...Tile, itemId: ItemId }).strict(),
+  "farm.fertilize": z.object({ ...Tile, itemId: ItemId }).strict(),
+  "farm.harvest": z.object(Tile).strict(),
   // --- dev เท่านั้น (ปิดเมื่อ NODE_ENV=production) — ใช้ลอง protocol บนเครื่อง: `pnpm try:protocol` ---
   "dev.echo": z.object({ n: uint(1000) }).strict(),
   "dev.fail": z.object({}).strict(),

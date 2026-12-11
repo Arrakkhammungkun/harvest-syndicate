@@ -41,7 +41,7 @@ export class TownRoom extends Room<{ state: TownState }> {
 
   onJoin(client: Client) {
     const p = new PlayerState();
-    getMovement().spawn(p);
+    getMovement().spawn(p, client.sessionId);
     this.state.players.set(client.sessionId, p);
   }
 
@@ -60,7 +60,7 @@ export class TownRoom extends Room<{ state: TownState }> {
 
   /** ออกจริง (กดออก หรือหมดเวลารอ) */
   onLeave(client: Client) {
-    getMovement().stop(client.sessionId);
+    getMovement().remove(client.sessionId);
     this.state.players.delete(client.sessionId);
     dispatcher().forget(this.ctx(client));
   }

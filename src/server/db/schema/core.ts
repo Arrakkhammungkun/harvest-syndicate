@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, serial, text, integer, bigint, timestamp, jsonb, index, uniqueIndex, check } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, bigint, doublePrecision, timestamp, jsonb, index, uniqueIndex, check } from "drizzle-orm/pg-core";
 
 /** คอลัมน์เวลาใช้ timestamptz เสมอ (มติ docs/tech/19 ข้อ 0.8) */
 export const tstz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
@@ -12,6 +12,9 @@ export const players = pgTable("players", {
   /** กันโดนขโมยถึงเวลานี้ (D2/D3) — ระยะเวลายังไม่เคาะ ใส่แค่โครง */
   shieldUntil: tstz("shield_until"),
   lastSeenAt: tstz("last_seen_at"),
+  /** Stamina ณ `stamina_at` (ฟื้นแบบ lazy ตามกติกา #75) — null = ยังไม่เคยใช้ = เต็มหลอด */
+  stamina: doublePrecision("stamina"),
+  staminaAt: tstz("stamina_at"),
   createdAt: tstz("created_at").notNull().defaultNow(),
 }, (t) => [check("players_cash_nonneg", sql`${t.cash} >= 0`)]);
 

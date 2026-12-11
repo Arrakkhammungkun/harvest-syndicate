@@ -1,0 +1,221 @@
+import { and, asc, eq } from "drizzle-orm";
+import { BALANCE } from "../../../shared/balance-config.js";
+import { cropItemId, parseCropItem, parseFertilizerItem, type FertilizerKind } from "../../../shared/items.js";
+import { frontTile, plotAt, standingTile, tileSolid, type Facing, type GameMap, type TileXY } from "../../../shared/tilemap.js";
+import { GameError } from "../../core/errors.js";
+import { farmPlots, farmTiles, inventoryItems, players } from "../../db/schema/index.js";
+import { withTx } from "../../db/tx.js";
+import type { Database, Tx } from "../../db/types.js";
+import { REAL_DAY_MS, realDayIndex } from "../world/clock.js";
+import { ensureWeather } from "../world/service.js";
+import type { FarmRules, PlotInput, Stack, StaminaAction, WetInterval } from "./rules.js";
+
+/**
+ * Action ทำฟาร์มฝั่ง server (#76 · G4): พรวน / รดน้ำ / หว่าน / ใส่ปุ๋ย / เก็บเกี่ยว
+ * ลำดับตรวจ: คูลดาวน์ → ระยะ (ช่องตรงหน้า) → เป็นที่ดินแปลงไหม → แปลงของเราไหม → สถานะช่อง/ไอเทม → Stamina → เขียน
+ * ทุกการเขียน (ช่องดิน + กระเป๋า + Stamina) อยู่ใน Tx เดียว — ล้มกลางทาง = ไม่มีอะไรเปลี่ยน
+ * ไม่ผูก Colyseus: รับตำแหน่งผู้เล่นและ `now` เข้ามา → ทดสอบได้
+ */
+export type FarmAction = "till" | "water" | "plant" | "fertilize" | "harvest";
+
+export interface ActInput {
+  playerId: number;
+  /** ตำแหน่งจาก state ของ server (ไม่ใช่ที่ client ส่ง) */
+  body: { zone: string; x: number; y: number; facing: Facing };
+  tileX: number;
+  tileY: number;
+  itemId?: string;
+}
+
+export interface FarmDeps {
+  maps: Map<string, GameMap>;
+  rules: FarmRules;
+  world: { epoch: number; worldSeed: number };
+  rng?: () => number;
+  /** ปุ๋ยที่เปิดใช้แล้ว — Demo มีแค่ compost (#79: manure/fishEmulsion ใส่ type ไว้แต่ยังไม่เปิด) */
+  enabledFertilizers?: readonly FertilizerKind[];
+  /** ขั้นกระเป๋า — ยังไม่มีระบบอัปเกรด (#77) ทุกคนใช้ขั้นเริ่มต้น */
+  backpackLevel?: (playerId: number) => number;
+  /** โบนัส 5★ จากทักษะ (E1 ยังไม่เคาะ/ยังไม่มีระบบ) */
+  skillStar5Bonus?: (playerId: number) => number;
+}
+
+const H = 3_600_000;
+const same = (a: TileXY, b: TileXY) => a.tx === b.tx && a.ty === b.ty;
+const fail = (code: ConstructorParameters<typeof GameError>[0]): never => { throw new GameError(code); };
+
+/** ดินชุ่มนานเท่าไรต่อการรด 1 ครั้ง (ปุ๋ยปลาชุ่มนานกว่า — BALANCE.crops.fertilizer.fishEmulsion) */
+export const wetMsFor = (f: FertilizerKind | null | undefined) =>
+  (f === "fishEmulsion" ? BALANCE.crops.fertilizer.fishEmulsion.soilWetRealHours : BALANCE.crops.soilWetRealHours) * H;
+
+export function createFarm(deps: FarmDeps) {
+  const rng = deps.rng ?? Math.random;
+  const enabled = deps.enabledFertilizers ?? ["compost"];
+  const level = deps.backpackLevel ?? (() => 0);
+  const star5 = deps.skillStar5Bonus ?? (() => 0);
+  const lastAction = new Map<number, number>();
+  const cooldownMs = BALANCE.actions.cooldownSeconds * 1000;
+
+  // ---------- Stamina ----------
+  async function spendStamina(tx: Tx, playerId: number, action: StaminaAction, now: number) {
+    const [p] = await tx.select({ stamina: players.stamina, at: players.staminaAt }).from(players).where(eq(players.id, playerId)).for("update");
+    if (!p) fail("not_allowed");
+    const state = p!.stamina == null || !p!.at ? { value: BALANCE.stamina.max, updatedAtMs: now } : { value: p!.stamina, updatedAtMs: p!.at.getTime() };
+    const r = deps.rules.spend(state, action, now);
+    if (!r.ok) fail("farm.not_enough_stamina");
+    else await tx.update(players).set({ stamina: r.next.value, staminaAt: new Date(r.next.updatedAtMs) }).where(eq(players.id, playerId));
+  }
+
+  // ---------- กระเป๋า ----------
+  type Row = typeof inventoryItems.$inferSelect;
+  const backpackRows = (tx: Tx, playerId: number) =>
+    tx.select().from(inventoryItems).where(and(eq(inventoryItems.playerId, playerId), eq(inventoryItems.container, "backpack")))
+      .orderBy(asc(inventoryItems.slot)).for("update");
+  const agedHours = (r: Row, now: number) => (r.agedSeconds + Math.max(0, now - r.agedAt.getTime()) / 1000 * BALANCE.spoilage.rateMultiplier.backpack) / 3600;
+
+  /** ใช้ไอเทม 1 ชิ้นจากกระเป๋า (ช่องเลขน้อยก่อน) — ไม่มี = farm.no_item */
+  async function consumeOne(tx: Tx, playerId: number, itemId: string) {
+    const row = (await backpackRows(tx, playerId)).find((r) => r.itemId === itemId && !r.rotten);
+    if (!row) return fail("farm.no_item");
+    if (row.qty > 1) await tx.update(inventoryItems).set({ qty: row.qty - 1 }).where(eq(inventoryItems.id, row.id));
+    else await tx.delete(inventoryItems).where(eq(inventoryItems.id, row.id));
+  }
+
+  /** ใส่ผลผลิตลงกระเป๋าตามกติกากอง (#77) — ล้น = farm.backpack_full (ทั้ง Tx ยกเลิก) */
+  async function putInBackpack(tx: Tx, playerId: number, s: Stack, now: number) {
+    const rows = await backpackRows(tx, playerId);
+    const lv = level(playerId);
+    const size = Math.max(deps.rules.backpackSlots(lv), ...rows.map((r) => (r.slot ?? -1) + 1));
+    const bySlot = new Map(rows.filter((r) => r.slot != null).map((r) => [r.slot!, r]));
+    const before: (Stack | null)[] = Array.from({ length: size }, (_, i) => {
+      const r = bySlot.get(i);
+      return r ? { itemId: r.itemId, star: r.star as Stack["star"], rotten: r.rotten, count: r.qty, agedHours: agedHours(r, now) } : null;
+    });
+    const { slots, overflow } = deps.rules.addToBackpack(before.map((x) => (x ? { ...x } : null)), s, lv);
+    if (overflow) fail("farm.backpack_full");
+    for (let i = 0; i < slots.length; i++) {
+      const a = before[i] ?? null, b = slots[i] ?? null, old = bySlot.get(i);
+      if (a && b && a.itemId === b.itemId && a.star === b.star && a.rotten === b.rotten && a.count === b.count) continue;
+      if (!a && !b) continue;
+      if (!b) { await tx.delete(inventoryItems).where(eq(inventoryItems.id, old!.id)); continue; }
+      const v = { itemId: b.itemId, qty: b.count, star: b.star, rotten: b.rotten, agedSeconds: b.agedHours * 3600, agedAt: new Date(now) };
+      if (old) await tx.update(inventoryItems).set(v).where(eq(inventoryItems.id, old.id));
+      else await tx.insert(inventoryItems).values({ ...v, playerId, container: "backpack", slot: i, movedAt: new Date(now) });
+    }
+  }
+
+  // ---------- ดินชุ่ม ----------
+  /** ช่วงดินชุ่ม = การรดน้ำแต่ละครั้ง + วันจริงที่ฝน/พายุ/หิมะ (ทั้งวัน · weather_days) */
+  async function wetIntervals(tx: Tx, tile: typeof farmTiles.$inferSelect, fromMs: number, now: number): Promise<WetInterval[]> {
+    const wet = tile.waterings.map((w) => ({ fromMs: w, toMs: w + wetMsFor(tile.fertilizer) }));
+    const d0 = Math.max(0, realDayIndex(fromMs, deps.world.epoch)), d1 = realDayIndex(now, deps.world.epoch);
+    if (d1 >= d0) {
+      for (const w of await ensureWeather(tx, deps.world.worldSeed, d0, d1))
+        if (w.kind !== "sunny") wet.push({ fromMs: deps.world.epoch + w.day * REAL_DAY_MS, toMs: deps.world.epoch + (w.day + 1) * REAL_DAY_MS });
+    }
+    return deps.rules.mergeWetIntervals(wet);
+  }
+
+  // ---------- Action ----------
+  async function act(db: Database, action: FarmAction, a: ActInput, now: number): Promise<{ harvested?: Stack[] }> {
+    const last = lastAction.get(a.playerId);
+    if (last != null && now - last < cooldownMs) fail("farm.cooldown");
+
+    const map = deps.maps.get(a.body.zone) ?? fail("farm.invalid_tile");
+    const t = { tx: a.tileX, ty: a.tileY };
+    const inReach = same(t, frontTile(map, a.body, a.body.facing, BALANCE.actions.rangeTiles))
+      || (action === "water" && same(t, standingTile(map, a.body)));
+    if (!inReach) fail("farm.out_of_range");
+    const plot = plotAt(map, t);
+    if (!plot || tileSolid(map, t)) fail("farm.invalid_tile");
+
+    const out = await withTx(db, async (tx) => {
+      const [owner] = await tx.select({ id: farmPlots.ownerId }).from(farmPlots).where(and(eq(farmPlots.zone, map.id), eq(farmPlots.plot, plot!)));
+      if (owner?.id !== a.playerId) fail("farm.no_permission");
+      const [tile] = await tx.select().from(farmTiles)
+        .where(and(eq(farmTiles.zone, map.id), eq(farmTiles.tx, t.tx), eq(farmTiles.ty, t.ty))).for("update");
+      const set = (v: Partial<typeof farmTiles.$inferInsert>) => tx.update(farmTiles).set({ ...v, updatedAt: new Date(now) }).where(eq(farmTiles.id, tile!.id));
+
+      switch (action) {
+        case "till": {
+          if (tile) fail("farm.invalid_tile"); // พรวนแล้ว
+          await spendStamina(tx, a.playerId, "till", now);
+          await tx.insert(farmTiles).values({ zone: map.id, tx: t.tx, ty: t.ty, ownerId: a.playerId, updatedAt: new Date(now) });
+          return {};
+        }
+        case "water": {
+          if (!tile) fail("farm.invalid_tile"); // ยังไม่พรวน
+          await spendStamina(tx, a.playerId, "water", now);
+          await set({ waterings: [...tile!.waterings, now] });
+          return {};
+        }
+        case "plant": {
+          const seed = parseCropItem(a.itemId ?? "");
+          if (seed?.kind !== "seed") fail("farm.invalid_item");
+          if (!tile || tile.cropId) fail("farm.invalid_tile"); // ยังไม่พรวน / มีพืชอยู่แล้ว
+          await consumeOne(tx, a.playerId, a.itemId!);
+          // ตัดการรดน้ำที่หมดผลก่อนหว่าน (ไม่ให้ประวัติโตไม่สิ้นสุด)
+          const keep = tile!.waterings.filter((w) => w + wetMsFor(tile!.fertilizer) > now);
+          await set({ cropId: cropItemId(seed!.season, seed!.slot), plantedAt: new Date(now), lastHarvestAt: null, harvestCount: 0, waterings: keep });
+          return {};
+        }
+        case "fertilize": {
+          const f = parseFertilizerItem(a.itemId ?? "");
+          if (!f || !enabled.includes(f)) fail("farm.invalid_item");
+          const check = deps.rules.canFertilize(
+            { tilled: !!tile, fertilizer: tile?.fertilizer ?? undefined, plantedAtMs: tile?.plantedAt?.getTime() },
+            f!,
+          );
+          if (!check.ok) fail(check.code === "ALREADY_FERTILIZED" ? "farm.already_fertilized" : "farm.invalid_tile");
+          await consumeOne(tx, a.playerId, a.itemId!);
+          await set({ fertilizer: f! });
+          return {};
+        }
+        case "harvest": {
+          const crop = tile?.cropId ? parseCropItem(tile.cropId) : null;
+          if (!tile || !crop || !tile.plantedAt) return fail("farm.invalid_tile");
+          const start = (tile.lastHarvestAt ?? tile.plantedAt).getTime();
+          const input: PlotInput = {
+            slot: crop.slot,
+            plantedAtMs: tile.plantedAt.getTime(),
+            lastHarvestAtMs: tile.lastHarvestAt?.getTime(),
+            wet: await wetIntervals(tx, tile, Math.min(start, ...tile.waterings), now),
+            fertilizer: tile.fertilizer ?? undefined,
+          };
+          const state = deps.rules.plotState(input, now);
+          if (!state.ready) fail("farm.not_ready");
+          const { stars } = deps.rules.rollHarvest(crop.slot, state.wateredWholeTime, tile.fertilizer ?? "none", star5(a.playerId), rng);
+          // ดาวทีละผล → รวมเป็นกองละดาว (ดาวน้อยก่อน) แล้วใส่กระเป๋าทีละกอง — ล้นกองไหน = ยกเลิกทั้งหมด
+          const stacks: Stack[] = [...new Set(stars)].sort().map((star) => ({ itemId: tile.cropId!, star, rotten: false, count: stars.filter((s) => s === star).length, agedHours: 0 }));
+          for (const s of stacks) await putInBackpack(tx, a.playerId, s, now);
+          if (crop.slot === "regrow") await set({ lastHarvestAt: new Date(now), harvestCount: tile.harvestCount + 1 });
+          else await set({ cropId: null, plantedAt: null, lastHarvestAt: null, fertilizer: null, harvestCount: 0 });
+          return { harvested: stacks };
+        }
+      }
+    });
+    lastAction.set(a.playerId, now);
+    return out;
+  }
+
+  /**
+   * ให้ผู้เล่น 1 แปลงในแมปนี้ (แปลงว่างชื่อน้อยสุด) — มีอยู่แล้วคืนแปลงเดิม · null = เต็ม
+   * การแจกแปลงจริงตอนสร้างตัวละครอยู่ใน #78 (ชุดเริ่มต้น) — ตอนนี้ใช้ในสคริปต์ลอง/เทส
+   */
+  async function assignPlot(db: Database, playerId: number, zone: string): Promise<string | null> {
+    const map = deps.maps.get(zone);
+    if (!map) throw new Error(`farm: ไม่มีแมป ${zone}`);
+    return withTx(db, async (tx) => {
+      const mine = await tx.select().from(farmPlots).where(and(eq(farmPlots.zone, zone), eq(farmPlots.ownerId, playerId)));
+      if (mine[0]) return mine[0].plot;
+      const taken = new Set((await tx.select({ plot: farmPlots.plot }).from(farmPlots).where(eq(farmPlots.zone, zone))).map((r) => r.plot));
+      const free = [...map.plots.keys()].sort((x, y) => x.localeCompare(y, undefined, { numeric: true })).find((p) => !taken.has(p));
+      if (!free) return null;
+      await tx.insert(farmPlots).values({ zone, plot: free, ownerId: playerId });
+      return free;
+    });
+  }
+
+  return { act, assignPlot, forget: (playerId: number) => lastAction.delete(playerId) };
+}
+export type Farm = ReturnType<typeof createFarm>;

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, serial, text, integer, smallint, boolean, doublePrecision, bigint, index, uniqueIndex, check } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, smallint, boolean, doublePrecision, bigint, jsonb, primaryKey, index, uniqueIndex, check } from "drizzle-orm/pg-core";
 import { players, tstz } from "./core.js";
 
 /**
@@ -8,29 +8,43 @@ import { players, tstz } from "./core.js";
  * สิ่งที่เปลี่ยนตามเวลาเก็บเป็น "วัน/เวลาอ้างอิง" แล้วคำนวณตอนอ่าน (lazy) ไม่ tick
  */
 
-/** 1 แถว = 1 ช่องดินในฟาร์มของผู้เล่น (แถวเกิดเมื่อพรวนครั้งแรก) */
+/**
+ * แปลงที่ดินในแมปฟาร์ม (object `type = plot` ในเลเยอร์ `Zones` ของ .tmj) → เจ้าของ
+ * 1 แปลงมีเจ้าของได้คนเดียว · การแจกแปลงจริงอยู่ใน #78 (ชุดเริ่มต้น) — ตอนนี้มีแค่ `assignPlot` (modules/farm)
+ */
+export const farmPlots = pgTable("farm_plots", {
+  /** ชื่อแมป (= ชื่อไฟล์ .tmj) */
+  zone: text("zone").notNull(),
+  /** ชื่อ object plot ในแมป (เช่น "1") */
+  plot: text("plot").notNull(),
+  ownerId: integer("owner_id").notNull().references(() => players.id, { onDelete: "cascade" }),
+  assignedAt: tstz("assigned_at").notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.zone, t.plot] }), index("farm_plots_owner_idx").on(t.ownerId)]);
+
+/**
+ * 1 แถว = 1 ช่องดินที่พรวนแล้ว (แถวเกิดเมื่อพรวน) — ตำแหน่งเป็นช่องในแมป (zone, tx, ty)
+ * การโตคำนวณตอนอ่าน (lazy) จาก `planted_at`/`last_harvest_at` + ช่วงดินชุ่ม (การรดน้ำ + ฝนจาก weather_days) ตามสัญญา #51
+ */
 export const farmTiles = pgTable("farm_tiles", {
   id: serial("id").primaryKey(),
-  ownerId: integer("owner_id").notNull().references(() => players.id, { onDelete: "cascade" }),
+  zone: text("zone").notNull(),
   tx: smallint("tx").notNull(),
   ty: smallint("ty").notNull(),
-  /** id พืชจากแคตตาล็อกใน src/shared (null = ดินว่าง/พรวนแล้ว) */
+  /** คนพรวน (= เจ้าของแปลงตอนพรวน) */
+  ownerId: integer("owner_id").notNull().references(() => players.id, { onDelete: "cascade" }),
+  /** id ผลผลิต `crop.<season>.<slot>` (src/shared/items.ts) — null = ดินพรวนแล้วแต่ว่าง */
   cropId: text("crop_id"),
-  /** วันโลก (worldDay) ที่หว่าน */
-  plantedDay: integer("planted_day"),
-  /** จำนวนวันที่โตแล้ว ณ `last_eval_day` (lazy) */
-  growthDays: integer("growth_days").notNull().default(0),
-  lastWateredDay: integer("last_watered_day"),
-  /** วันที่คำนวณการโตล่าสุด — อ่านครั้งถัดไปคำนวณต่อจากนี้ */
-  lastEvalDay: integer("last_eval_day"),
-  /** รดน้ำครบทุกวันตั้งแต่หว่าน (เงื่อนไขโอกาสดาว) */
-  wateredEveryDay: boolean("watered_every_day").notNull().default(true),
+  plantedAt: tstz("planted_at"),
+  /** เก็บล่าสุด (พืชเก็บซ้ำ — รอบโตถัดไปนับจากนี้) */
+  lastHarvestAt: tstz("last_harvest_at"),
+  /** เวลาที่รดน้ำ (ms) — สร้างช่วงดินชุ่มตอนอ่าน · ตัดของเก่าที่หมดผลแล้วตอนหว่านใหม่ */
+  waterings: jsonb("waterings").$type<number[]>().notNull().default([]),
   /** ปุ๋ยรอบปลูกนี้ (1 สูตร/ช่อง/รอบ — BALANCE.crops.fertilizer) */
   fertilizer: text("fertilizer").$type<"compost" | "manure" | "fishEmulsion">(),
   /** จำนวนครั้งที่เก็บแล้ว (พืชเก็บซ้ำ) */
   harvestCount: smallint("harvest_count").notNull().default(0),
   updatedAt: tstz("updated_at").notNull().defaultNow(),
-}, (t) => [uniqueIndex("farm_tiles_owner_xy_uq").on(t.ownerId, t.tx, t.ty)]);
+}, (t) => [uniqueIndex("farm_tiles_zone_xy_uq").on(t.zone, t.tx, t.ty), index("farm_tiles_owner_idx").on(t.ownerId)]);
 
 export type Container = "backpack" | "storageBox" | "silo" | "barn" | "fridge" | "shippingBin";
 
