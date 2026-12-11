@@ -13,7 +13,7 @@
   - **Server & DB:** Node.js/TS + **Express/Fastify + Colyseus** (ฝังใน HTTP Server เดียวกัน, Authoritative `20 Hz` Room Sync, **No Menu-Pause**, เก็บ World Clock & Real-Time State ใน RAM — **ตัด Redis ออก**) + **PostgreSQL 16+ ก้อนเดียว** (ACID Economy Transactions + Weekly Meta Telemetry)
 - **Art Standard (`docs/05-art-controls-ui-spec.md`, `docs/tech/12-tech-stack-and-art-pipeline.md`):**
   - 2D 3/4 Top-Down Pixel Art (32px Hi-bit — Tileset `32x32 px`, ตัวละคร `32x64 px` ใน Modular Canvas `64x64 px`, สัตว์ `16x16`–`64x64 px`)
-  - ไฟล์ต้นฉบับ (`.aseprite`, `.png`, `.ogg`) ใช้ Git LFS ตาม `.gitattributes`
+  - ไฟล์ใน `art/` และ `public/game/` เก็บใน git ปกติ (LFS ติด billing — มติ 2026-12-11) · ภาพนิ่งผัก/ไอคอนทำจาก Gemini ผ่าน `pnpm pixelize` ได้ ([`docs/references/22`](docs/references/22-ai-art-prompt-guide.md))
 
 ---
 

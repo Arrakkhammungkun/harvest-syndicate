@@ -1,14 +1,14 @@
-# 22 — AI Art Prompt Guide (บรีฟ AI สำหรับภาพ Concept / Mood เท่านั้น)
+# 22 — AI Art Prompt Guide (บรีฟ AI สำหรับภาพ Concept / Mood + ภาพนิ่งผัก/ไอคอน)
 
 > **สถานะ:** ไฟล์อ้างอิง — **ไม่ได้เปลี่ยนทิศทางงานภาพ** (Art Direction ยังเป็นของทีม UX และยังโหวตอยู่ที่ [Art Direction Board](../art-direction/index.html); สเปกปัจจุบันอยู่ที่ [`docs/05`](../05-art-controls-ui-spec.md))
 > ดัดแปลงจากบรีฟ "ภาพสไตล์เกมฟาร์ม pixel 16-bit" ที่เจ้าของงานส่งมา (2026-12-10): **ตัดชื่อเกมอื่นออกจาก prompt ทั้งหมด** และเพิ่มสเปกเฉพาะของ Harvest Syndicate
 
-## ✅ กติกาการใช้ภาพจาก AI (มติเจ้าของงาน 2026-12-10)
+## ✅ กติกาการใช้ภาพจาก AI (มติเจ้าของงาน 2026-12-10 · แก้ข้อ 2 และ 4 เมื่อ 2026-12-11)
 
-1. **ใช้ได้เฉพาะเป็น concept / mood / reference** — ช่วยหาไอเดียองค์ประกอบ สี การจัดฉาก
-2. **ห้ามใช้ภาพจาก AI เป็น asset ในเกมตรงๆ** — asset จริงต้องวาดใหม่ใน Aseprite บน grid `32×32` (ตัวละคร `32×64`) ตาม [`docs/05`](../05-art-controls-ui-spec.md) แล้วเก็บต้นฉบับใน [`art/`](../../art/README.md) ตามกติกาทีม UX
+1. **นอกจากภาพนิ่งในข้อ 2 ใช้ได้เฉพาะเป็น concept / mood / reference** — ช่วยหาไอเดียองค์ประกอบ สี การจัดฉาก
+2. **ภาพนิ่ง (ผัก ระยะโต ไอคอนไอเทม) ใช้ภาพ Gemini ได้ แต่ต้องผ่าน `pnpm pixelize` เสมอ** — สคริปต์ย่อลง grid `32×32` (พืชสูง `32×64`) ตัดพื้นหลัง ลดสี ตัดขอบเบลอ ให้ตรงสเปก [`docs/05`](../05-art-controls-ui-spec.md) → ดูภาพตัวอย่างที่ขนาดจริง ถ้ามีจุดเพี้ยนค่อยเก็บงานด้วยโปรแกรมวาดฟรี (เช่น Pixelorama) *(มติเจ้าของงาน 2026-12-11 — ขั้นตอนใน [ข้อ 5](#5-ขั้นตอนจากภาพ-ai--asset-จริง))* · **ตัวละคร สัตว์ และภาพที่ขยับ ยังต้องวาดเองบน grid** เพราะ AI วาดท่าเดินแต่ละเฟรมไม่ตรงกัน (ผลทดลองกะหล่ำใน [`23`](23-gemini-asset-brief-pack.md))
 3. **ห้ามใส่ชื่อเกม / ศิลปิน / แบรนด์ / ตัวละครของคนอื่นใน prompt** (เช่น "...style", "inspired by ...") — AI มักลอกหน้าตางานต้นฉบับมาใกล้เกินไป ซึ่งขัด [`LICENSE`](../../LICENSE) และกฎ "ห้ามงานคัดลอกจากเกมอื่น" ใน [`art/README.md`](../../art/README.md)
-4. **ห้าม commit ภาพจาก AI ลง `public/game/` หรือ `art/source/`** — ถ้าจะแชร์ให้ทีมดู ให้แนบใน Issue / PR comment และระบุว่า "AI concept"
+4. **ห้าม commit รูปดิบจาก AI** — รูปที่โหลดจาก Gemini ใส่ไว้ใน `art/inbox/` (ไม่เข้า git) · commit ได้เฉพาะไฟล์ที่ผ่าน `pnpm pixelize` แล้ว · ภาพ concept ที่จะแชร์ให้ทีมดู ให้แนบใน Issue / PR comment และระบุว่า "AI concept"
 
 ---
 
@@ -81,9 +81,17 @@ hi-bit pixel art town square, 3/4 top-down view, cobblestone plaza with a wooden
 
 ## 5. ขั้นตอนจากภาพ AI → asset จริง
 
+**ภาพนิ่ง (ผัก ระยะโต ไอคอน) — มติ 2026-12-11:**
+1. คัด prompt ด่าน 2 จากบรีฟของชิ้นนั้น (เช่น `docs/proposals/issue-49-crop-16-names-and-briefs.md` หัวข้อ 4.x) ไปวางใน Gemini บนเบราว์เซอร์ — prompt ต้องสั่ง **พื้นหลังบานเย็น `#FF00FF`** (สีที่ไม่มีในผัก สคริปต์ใช้ตัดพื้นหลัง) และให้แต่ละระยะ/แต่ละชิ้น **วางห่างกัน ไม่ทับกัน**
+2. เลือกรูปที่ทรงและสีดีที่สุด → โหลดเป็น PNG ไปไว้ที่ `art/inbox/<ชื่อ>.png`
+3. รัน `pnpm pixelize art/inbox/<ชื่อ>.png --frames 5 --out public/game/sprites/crops/<ชื่อ>-stages.png` (ไอคอน: `--frames 2 --fit each --out .../<ชื่อ>-icons.png` · พืชสูง: `--cell 32x64`)
+4. เปิด `art/inbox/<ชื่อ>-preview.png` (ขยาย 8 เท่า) ดูด้วยตา — โอเคแล้วส่ง PR ได้เลย · ถ้ามีจุดเพี้ยนเล็กน้อย แก้ไฟล์ใน `public/game/sprites/` ด้วย Pixelorama · ถ้าเพี้ยนมาก เจนรูปใหม่ดีกว่า
+5. เมื่อ UX ล็อก palette แล้ว ใส่ `--palette art/palette.hex` ทุกครั้ง (ตอนนี้สคริปต์ลดสีเหลือ ≤ `24` สีอัตโนมัติ)
+
+**ตัวละคร / สัตว์ / ภาพที่ขยับ:**
 1. เจน concept หลายแบบ → เลือกองค์ประกอบ/สีที่ชอบ (แนบใน Issue ให้ทีมดู)
 2. ทีม UX กำหนด palette จริง (จำนวนสีจำกัด) และขนาดตาม `docs/05`
-3. **วาดใหม่ใน Aseprite** บน grid 32px (ห้าม trace/ลดสีจากภาพ AI ตรงๆ)
+3. **วาดใหม่** บน grid 32px ด้วยโปรแกรมวาดฟรี (ห้าม trace/ลดสีจากภาพ AI ตรงๆ)
 4. Export ไป `public/game/` ตาม [`art/README.md`](../../art/README.md)
 
 > ทำทีละชิ้นแบบมี checklist: ดู [`23-gemini-asset-brief-pack.md`](23-gemini-asset-brief-pack.md) (prompt ให้ Gemini ทำบรีฟ + prompt ภาพ ref ตามประเภท + Issue template "Art Asset")
