@@ -112,6 +112,10 @@ export const BALANCE = {
   charterCycleRealDays: 36,
   /** รอบบิล Upkeep, ภาษี, และกำหนดไถ่ถอนจำนำ = ทุก 24 ชม.จริง (แยกจาก Shipping Bin ที่ตัดรอบทุก 6 ชม.จริง) — มติ C3/C4 (docs/14) */
   billingCycleHours: 24,
+  /** เวลาตัดรอบพร้อมกันทั้งเซิร์ฟ (เริ่มเดือนเกมใหม่ = วันจริง, ออกบิล, สุ่มอากาศ, ตัด Bin ทุก 6 ชม. นับจากเวลานี้ → 04/10/16/22) — มติ 2026-12-11 (docs/tech/19 ข้อ 0.3) */
+  worldCutoff: { hourLocal: 4, timeZone: 'Asia/Bangkok' },
+  /** Action ทุกชนิด (G4/D3): ใช้กับช่องตรงหน้า 1 ช่อง (บัวรดน้ำใช้ช่องที่ยืนได้) · คูลดาวน์ 0.5 วิ · ร่ายขโมยขยับห่างเป้าเกิน 1 ช่อง = ยกเลิก — มติ 2026-12-11 */
+  actions: { rangeTiles: 1, cooldownSeconds: 0.5 },
   /** รอบตัดจ่ายกระเช้าขายของหน้าบ้าน (Shipping Bin Staggered Cutoff) = ทุก 6 ชม.จริง — มติ B4 (docs/15, docs/17) */
   shippingBinCutoffHours: 6,
   /** จำนวนวันจริงที่ไม่ออนไลน์ก่อนย้ายแปลงเข้าคลังสำรอง (Archive) อัตโนมัติ — มติ B6 (docs/15) */
@@ -134,6 +138,22 @@ export const BALANCE = {
     farmDamageCapWindowHours: 24,
     /** เพดานลดความเสียหายรวมของระบบป้องกันทุกชั้น (ห้ามกัน 100%) */
     maxTotalDefenseReductionRatio: 0.65,
+    /** Gate 4 ส่วน Demo — มติเจ้าของงาน 2026-12-11 (docs/game-design/09 ข้อ 2.3) */
+    /** ร่ายผักสำเร็จ 1 ครั้ง = ผลผลิตของต้นนั้นทั้งต้น (ดาวเดิม) · Bin ได้ของมูลค่าไม่เกินสัดส่วนนี้ของ Bin (อย่างน้อย 1 ชิ้น) */
+    shippingBinMaxValueRatioPerCast: 0.2,
+    /** Bin 1 ใบโดนขโมยสำเร็จได้กี่ครั้งต่อรอบตัด Bin (shippingBinCutoffHours) */
+    shippingBinMaxSuccessPerCutoff: 1,
+    /** หวดไล่ (D3): โดน 1 ที = ตัดร่ายทันที + กระเด็น + ช้า · โดนครบ hitsToDrop ภายใน hitsWindowSeconds = ของที่เพิ่งขโมยหล่น */
+    swat: {
+      knockbackTiles: 1,
+      slowMultiplier: 0.5,
+      slowSeconds: 2,
+      hitImmunitySeconds: 0.5,
+      hitsToDrop: 3,
+      hitsWindowSeconds: 10,
+    },
+    /** ของที่ขโมยจากฟาร์มของคนตีที่ยังอยู่ในกระเป๋าโจรหล่นลงพื้น: เจ้าของเก็บได้คนเดียวช่วงนี้ แล้วใครก็เก็บได้ (ของหายจากพื้นเมื่อไรยังไม่เคาะ) */
+    dropOwnerOnlyPickupSeconds: 60,
   },
   /** ค่าคงที่ระบบประมูล/ยึดทรัพย์ที่เคาะตัวเลขเดี่ยวแล้ว — มติ C4/Q4 (ราคาเปิด 70–80% และค่าปรับเปิดไว้จูนตอนเทส) */
   /** Stamina (G2/G4) — Design Review #2, มติเจ้าของงาน 2026-12-11 (docs/game-design/16 ข้อ 1.0) */
