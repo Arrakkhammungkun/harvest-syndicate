@@ -5,18 +5,17 @@
 //   pnpm art ต้นหอม --icons    เหมือนกัน แต่เป็นรูปไอคอน (ผลผลิต + ซองเมล็ด)
 //   เพิ่ม --rows 2 ถ้า Gemini วางภาพ 2 แถว
 // ถ้ามี art/palette.hex (palette ทีม UX) จะใช้ให้อัตโนมัติ
-import { existsSync, readdirSync, readFileSync, renameSync, statSync } from "node:fs";
+import { existsSync, readdirSync, renameSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
-import { parsePalette, pixelize, preview } from "./lib/pixelize.js";
-import { readImage, writePng } from "./lib/image-io.js";
-import { INBOX, OUT_DIR, PALETTE_FILE, cropList, findCrop, loadCrops, type CropArt } from "./lib/crops.js";
+import { INBOX, PALETTE_FILE, cropList, findCrop, loadCrops, type CropArt } from "./lib/crops.js";
+import { convertCrop } from "./lib/art-convert.js";
 
 const args = process.argv.slice(2);
 const icons = args.includes("--icons");
 const rowsArg = args.indexOf("--rows");
 const rows = rowsArg >= 0 ? Number(args[rowsArg + 1]) : 1;
 const key = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--rows");
-const palette = existsSync(PALETTE_FILE) ? parsePalette(readFileSync(PALETTE_FILE, "utf8")) : undefined;
+const palette = existsSync(PALETTE_FILE);
 
 const IMG = /\.(png|jpe?g)$/i;
 const crops = loadCrops();
@@ -67,29 +66,9 @@ if (key) {
 
 let failed = 0;
 for (const { crop, file, icons: isIcons } of jobs) {
-  const [cw, ch] = (isIcons ? "32x32" : crop.cell).split("x").map(Number);
-  const frames = isIcons ? 2 : crop.frames;
-  const out = join(OUT_DIR, `${crop.slug}-${isIcons ? "icons" : "stages"}.png`);
-  const prev = join(INBOX, `${crop.slug}${isIcons ? "-icons" : ""}-preview.png`);
-  try {
-    const r = pixelize(await readImage(join(INBOX, file)), {
-      frames,
-      rows,
-      cellW: cw,
-      cellH: ch,
-      palette,
-      fit: isIcons ? "each" : "shared",
-    });
-    await writePng(out, r.sheet);
-    await writePng(prev, preview(r.sheet, 8, cw));
-    const kb = (statSync(out).size / 1024).toFixed(1);
-    console.log(`✅ ${crop.th} ${isIcons ? "ไอคอน" : "ระยะโต"}: ${out} (${r.sheet.w}×${r.sheet.h}, ${frames} ช่อง, ${r.palette.length} สี, ${kb} KB)`);
-    console.log(`   👀 ดูภาพขยาย: ${prev}`);
-    for (const w of r.warnings) console.log(`   ⚠️  ${w}`);
-  } catch (e) {
-    failed++;
-    console.log(`❌ ${crop.th} ${isIcons ? "ไอคอน" : "ระยะโต"} (${file}): ${(e as Error).message}`);
-  }
+  const r = await convertCrop(crop, file, isIcons, rows);
+  if (!r.ok) failed++;
+  for (const l of r.lines) console.log(l);
 }
 if (!palette) console.log("ℹ️  ยังไม่มี art/palette.hex (รอ UX ล็อก) — ลดสีอัตโนมัติไปก่อน");
 process.exit(failed ? 1 : 0);

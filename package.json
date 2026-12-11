@@ -31,7 +31,9 @@
     "pixelize": "tsx scripts/pixelize.ts",
     "try:pixelize": "tsx scripts/try-pixelize.ts",
     "art": "tsx scripts/art.ts",
-    "art:prompt": "tsx scripts/art-prompt.ts"
+    "art:prompt": "tsx scripts/art-prompt.ts",
+    "art:sweep": "tsx scripts/art-sweep.ts",
+    "try:art-sweep": "tsx scripts/try-art-sweep.ts"
   },
   "dependencies": {
     "@colyseus/core": "^0.18.30",

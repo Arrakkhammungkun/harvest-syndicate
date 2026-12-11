@@ -23,3 +23,20 @@ export function cropList(): string {
     .map((c) => `  ${c.slug.padEnd(14)} ${c.th} (#${c.issue})`)
     .join("\n");
 }
+
+// เส้นขอบ: UX ยังไม่เลือก (docs/references/23 🟡) — ใช้แนวใน docs/05 (เส้นขอบสี ไม่ใช่ดำ) ไปก่อน
+const OUTLINE = "colored outlines, darker shade of each object";
+const SEPARATE =
+  "Each stage or item is drawn separately with clear empty magenta space between them, all on one horizontal row, nothing overlapping.";
+
+/** prompt 2 อัน (ระยะโต, ไอคอน) ของผักจากบรีฟ พร้อมวางใน Gemini */
+export function cropPrompts(crop: CropArt): { stages: string; icons: string } {
+  const doc = readFileSync(BRIEF_FILE, "utf8");
+  const start = doc.indexOf(`### ${crop.brief} `);
+  const end = doc.indexOf("\n### ", start + 1);
+  const section = doc.slice(start, end < 0 ? undefined : end);
+  const blocks = [...section.matchAll(/```text\n([\s\S]*?)```/g)].map((m) => m[1].trim());
+  if (start < 0 || blocks.length < 2) throw new Error(`หา prompt ของ ${crop.th} ในบรีฟหัวข้อ ${crop.brief} ไม่เจอ (${BRIEF_FILE})`);
+  const fill = (p: string) => `${p.replaceAll("{OUTLINE}", OUTLINE)}\n${SEPARATE}`;
+  return { stages: fill(blocks[0]), icons: fill(blocks[1]) };
+}

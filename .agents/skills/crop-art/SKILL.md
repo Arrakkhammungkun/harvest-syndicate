@@ -1,24 +1,34 @@
 ---
 name: crop-art
 description: >-
-  Use this skill when a teammate wants to make or fix crop art (vegetable growth
-  stages or harvest/seed icons) for Harvest Syndicate — e.g. "ทำภาพต้นหอม",
-  "ขอ prompt กะหล่ำ", "โหลดรูปจาก Gemini มาแล้ว", "รับ issue #89", or when a new
-  image appears in art/inbox/. The teammate only pastes a prompt into Gemini and
-  downloads the image into art/inbox/; the AI does everything else: prints the
-  prompt, runs `pnpm art`, looks at the preview, judges it against the brief,
-  and opens the PR that closes the crop's issue.
+  Use this skill for Harvest Syndicate crop art (vegetable growth stages or
+  harvest/seed icons, issues #89–#104) — e.g. "กวาดรูปผัก", "sweep art",
+  "น้องส่งรูปต้นหอมแล้ว", "ทำภาพต้นหอม", "ขอ prompt กะหล่ำ", or a new image in
+  art/inbox/. Main flow: teammates paste the prompt from the issue into Gemini
+  and attach the images as an issue comment; the AI runs `pnpm art:sweep`,
+  looks at every preview, judges it against the brief, replies on the issue,
+  and opens the PR that closes the crop's issue with the teammate as co-author.
 ---
 
 # crop-art — ภาพผักจาก Gemini → ไฟล์เกม → PR
 
 กติกาอยู่ที่ [`docs/references/22`](../../../docs/references/22-ai-art-prompt-guide.md) ข้อ 2, 4, 5 (มติ 2026-12-11) · ข้อมูลผัก 16 ชนิด (slug, issue, จำนวนเฟรม, ขนาดช่อง) อยู่ที่ [`art/crops.json`](../../../art/crops.json) · บรีฟแต่ละชนิดอยู่ที่ `docs/proposals/issue-49-crop-16-names-and-briefs.md` หัวข้อ 4.1–7.4
 
-**น้องทำแค่ 2 อย่าง:** วาง prompt ใน Gemini → โหลดรูปไว้ใน `art/inbox/` (ชื่ออะไรก็ได้) · **ที่เหลือ AI ทำ**
+**ทางหลัก — น้องใช้แค่เบราว์เซอร์:** ก๊อป prompt จาก issue ผัก → Gemini → คอมเมนต์ใน issue แนบ 2 รูป ("ระยะโต" + "ไอคอน") · **ที่เหลือเจ้าของงานสั่ง AI "กวาด"** แล้วทำตามข้อ A
+**ทางสำรอง — น้องมี repo ในเครื่อง:** ทำตามข้อ 1–4 ด้านล่าง
 
-## ขั้นตอน
+## A. กวาดจากคอมเมนต์ issue (ทางหลัก)
+```bash
+pnpm art:sweep               # ทุก issue ผัก เฉพาะคอมเมนต์ที่ยังไม่เคยกวาด · หรือ pnpm art:sweep 89 · --all = กวาดใหม่หมด
+```
+ได้ไฟล์เกม + preview + `art/inbox/<slug>[-icons].source.json` (ใครส่ง, ลิงก์คอมเมนต์, บรรทัด co-author) ต่อรูปที่กวาดได้ แล้ว:
+1. เปิด preview ทุกรูปดูเอง ตามเกณฑ์ข้อ 3
+2. **ผ่าน →** เปิด PR ตามข้อ 4 (ใส่ `Co-authored-by: <coAuthor จาก source.json>` ท้าย commit) แล้วคอมเมนต์ตอบใน issue ว่า "ผ่าน เปิด PR #… แล้ว"
+3. **ไม่ผ่าน →** คอมเมนต์ตอบใน issue ว่าเพี้ยนตรงไหน + ขอให้เจนใหม่แล้วแนบในคอมเมนต์ใหม่ (รอบหน้า `art:sweep` เอาคอมเมนต์ใหม่สุดเอง)
+4. ได้แค่รูปเดียว (เช่น ระยะโตมา ไอคอนยังไม่มา) → รอให้ครบก่อนเปิด PR หรือเปิด PR แค่ระยะโตแล้วเขียนว่ายังไม่ปิด issue
+5. ถ้าโหลดรูปจากคอมเมนต์ไม่ได้ (GitHub ไม่รับไฟล์ / ลิงก์เสีย) → ตอบน้องให้แคปหน้าจอรูปแล้วแนบใหม่
 
-### 1. เตรียม prompt
+## 1. เตรียม prompt (ทางสำรอง)
 ```bash
 pnpm art:prompt <ผัก>        # ชื่อไทย, slug หรือเลข issue ก็ได้ เช่น ต้นหอม / green-onion / 89
 ```
@@ -26,7 +36,7 @@ pnpm art:prompt <ผัก>        # ชื่อไทย, slug หรือเ
 - เลือกรูปที่ทุกระยะ **วางห่างกัน พื้นหลังบานเย็นเรียบ** ไม่มีตัวหนังสือ
 - โหลดมาไว้ที่ `art/inbox/` ทีละรูป แล้วบอก AI ว่า "โหลดแล้ว" (รูปที่ 1 ระยะโต, รูปที่ 2 ไอคอน)
 
-### 2. แปลงภาพ (AI รันเอง)
+## 2. แปลงภาพ (AI รันเอง)
 ```bash
 pnpm art <ผัก>               # รูประยะโต — หยิบรูปล่าสุดใน inbox ที่ยังไม่ได้ตั้งชื่อ ตั้งชื่อให้ แล้วแปลง
 pnpm art <ผัก> --icons       # รูปไอคอน
@@ -41,7 +51,7 @@ pnpm art                     # แปลงทุกรูปที่ตั้�
 | พื้นหลังไม่ใช่บานเย็น / เป็นลายตาราง | ให้น้องเจนใหม่ — สคริปต์ตัดพื้นหลังจากสีขอบภาพ |
 | `Input file contains unsupported image format` | ไฟล์เสีย/ไม่ใช่รูป ให้น้องโหลดใหม่ (WEBP ที่ชื่อ .png อ่านได้ปกติ) |
 
-### 3. ดูภาพด้วยตา (AI เปิดไฟล์ preview ดูเอง)
+## 3. ดูภาพด้วยตา (AI เปิดไฟล์ preview ดูเอง)
 เช็กตามบรีฟของผักนั้น (หัวข้อ `brief` ใน `art/crops.json`):
 - จำนวนระยะครบ เรียงซ้าย→ขวา โตขึ้นเรื่อย ๆ · ระยะ `ready` ดูออกว่าเก็บได้
 - ไม่ล้นขอบซ้าย-ขวา · ไม่มีสีบานเย็นหลุด · ของสำคัญในบรีฟยังเห็น (เช่น โคนขาวต้นหอม)
@@ -49,13 +59,13 @@ pnpm art                     # แปลงทุกรูปที่ตั้�
 
 **ผ่าน →** ส่ง preview ให้น้องดู แล้วไปข้อ 4 · **ไม่ผ่าน →** บอกน้องว่าเพี้ยนตรงไหน แล้วให้เจนใหม่ (เร็วกว่าแก้มือ) · แก้มือด้วย Pixelorama เฉพาะจุดเล็ก ๆ และเฉพาะเมื่อน้องอยากทำ
 
-### 4. เปิด PR (AI ทำ)
+## 4. เปิด PR (AI ทำ)
 1. branch `art/<slug>` จาก `main`
 2. `git add public/game/sprites/crops/<slug>-stages.png public/game/sprites/crops/<slug>-icons.png` — **ห้าม add อะไรใน `art/inbox/`** (รูปดิบ AI ห้าม commit · โฟลเดอร์นี้ถูก ignore อยู่แล้ว)
 3. PR: ชื่อ `art(<slug>): <ชื่อไทย> ระยะโต + ไอคอน` · body มี `Closes #<issue>`, แนบภาพ preview (ลากใส่ใน PR บนเว็บ หรือบอกน้องให้แนบ), ตอบคำถามเฉพาะชิ้นในบรีฟข้อ 6 ถ้ามี, ระบุว่า palette เป็นแบบอัตโนมัติ (ถ้ายังไม่มี `art/palette.hex`)
-4. รอเจ้าของงาน OK ก่อน merge · เพิ่มชื่อน้องใน `CONTRIBUTORS.md` ตอน merge
+4. รอเจ้าของงาน OK ก่อน merge · เพิ่มชื่อน้องใน `CONTRIBUTORS.md` ตอน merge (ชื่ออยู่ใน `source.json` ถ้ามาจากคอมเมนต์)
 
 ## ห้าม
 - ห้ามใช้ prompt ที่ใส่ชื่อเกม/ศิลปิน/แบรนด์อื่น (`22` ข้อ 3)
 - ห้ามทำตัวละคร/สัตว์/ภาพที่ขยับด้วยวิธีนี้ — ยังต้องวาดเอง (`22` ข้อ 2)
-- ห้ามวาดเวอร์ชันเหี่ยว/ฤดู/กลางคืน/ดาวคุณภาพ (บรีฟ #88)
+- ห้ามวาดเวอร์ชันเหี่ยว/ฤดู/กลางคืน (ใช้ tint) · **ดาว 1★–5★ และผักเน่าไม่ทำรายผัก** — เป็นของกลางใช้ร่วมทุกชนิด (#106 ป้ายดาว overlay, #105 ไอคอนเน่า)
