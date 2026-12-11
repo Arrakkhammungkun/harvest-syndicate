@@ -69,11 +69,14 @@ export function createScheduler(db: Database, epoch: number, jobs: Job[], log: (
       running = tickOnce(now).finally(() => (running = null));
       return running;
     },
-    /** เรียก tick ทุก `everyMs` — คืนฟังก์ชันหยุด */
+    /** เรียก tick ทุก `everyMs` — คืนฟังก์ชันหยุด (รอรอบที่กำลังรันอยู่ให้จบก่อน — ใช้ตอนปิด server #43) */
     start(everyMs: number) {
       const t = setInterval(() => void this.tick(), everyMs);
       void this.tick();
-      return () => clearInterval(t);
+      return async () => {
+        clearInterval(t);
+        await running;
+      };
     },
     /** งวดนี้ของงานนี้ทำแล้วหรือยัง */
     async isDone(job: string, period: number) {

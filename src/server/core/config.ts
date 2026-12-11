@@ -25,6 +25,10 @@ export const config = z.object({
   CMD_RATE_PER_SEC: z.coerce.number().positive().default(20),
   CMD_BURST: z.coerce.number().int().min(1).default(40),
   CMD_QUEUE_MAX: z.coerce.number().int().min(1).default(16),
+  /** รูปแบบ log (#43): json (production ค่าเริ่ม) / pretty (dev ค่าเริ่ม) — อ่านใน core/log.ts */
+  LOG_FORMAT: z.enum(["json", "pretty"]).optional(),
+  /** ปิด server: รอผู้เล่นออก + งานตามรอบจบได้นานสุดกี่วินาที แล้วบังคับปิด (ค่าเทคนิค) */
+  SHUTDOWN_TIMEOUT_SECONDS: z.coerce.number().positive().default(10),
 
   // ล็อกอิน (#37) — ค่าเทคนิค ไม่ใช่ค่าบาลานซ์เกม
   /** OAuth client จาก Google Cloud Console (ไม่ตั้ง = ปุ่ม Google Login ใช้ไม่ได้ ตอบ account.google_not_configured) */

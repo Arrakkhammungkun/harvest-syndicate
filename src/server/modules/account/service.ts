@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import express, { type Request, type Response, type Router } from "express";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { AccountCode, CharacterCreate } from "../../../shared/protocol.js";
+import { log } from "../../core/log.js";
 import { accounts, bills, characterArchive, players, sessions } from "../../db/schema/index.js";
 import { pgError, withTx } from "../../db/tx.js";
 import type { Database, Tx } from "../../db/types.js";
@@ -195,7 +196,7 @@ export function createAccounts(deps: AccountDeps) {
         setSessionCookie(res, p.origin, token, cfg.sessionTtlDays * 86_400);
         res.redirect(302, `${p.origin}/`);
       } catch (e) {
-        console.warn("[account] Google login ไม่สำเร็จ:", (e as Error).message);
+        log.warn("Google login ไม่สำเร็จ", { reason: (e as Error).message });
         res.redirect(302, `${p.origin}/?login_error=account.google_failed`);
       }
     });

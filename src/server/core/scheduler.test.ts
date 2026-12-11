@@ -97,4 +97,21 @@ describe("world", () => {
     expect(b).toEqual(a);
     expect(a).toHaveLength(6);
   });
+
+  it("หยุด scheduler (ตอนปิด server) → รองานที่กำลังรันให้จบก่อน แล้วไม่รันงวดใหม่ (#43)", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const seen: string[] = [];
+    const job: Job = { name: "test.slow", periodMs: REAL_DAY_MS, run: async () => { seen.push("start"); await gate; seen.push("end"); } };
+    const s = createScheduler(db, Date.now() - 1000, [job]);
+    const stop = s.start(60_000);
+    await new Promise((r) => setTimeout(r, 50));
+    let stopped = false;
+    const p = stop().then(() => void (stopped = true));
+    await new Promise((r) => setTimeout(r, 30));
+    expect([seen, stopped]).toEqual([["start"], false]); // ยังไม่จบ → ยังไม่ถือว่าหยุด
+    release();
+    await p;
+    expect(seen).toEqual(["start", "end"]);
+  });
 });

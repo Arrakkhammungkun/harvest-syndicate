@@ -1,3 +1,4 @@
+import { log as defaultLog } from "./log.js";
 import { z } from "zod";
 import { envelope, ReqId, type Ack } from "../../shared/protocol.js";
 import { GameError } from "./errors.js";
@@ -27,7 +28,7 @@ export const playerKey = (ctx: MessageContext) => (ctx.playerId != null ? `p${ct
 
 export function createDispatcher(defs: readonly MessageDef<any>[], deps: DispatcherDeps) {
   const now = deps.now ?? Date.now;
-  const log = deps.log ?? ((err, name) => console.error(`[${name}]`, err));
+  const log = deps.log ?? ((err, name) => defaultLog.error("handler พัง", { message: name, err }));
   const table = new Map(
     defs.map((d) => [
       d.name,
