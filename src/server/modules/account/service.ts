@@ -3,7 +3,7 @@ import express, { type Request, type Response, type Router } from "express";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { AccountCode, CharacterCreate } from "../../../shared/protocol.js";
 import { log } from "../../core/log.js";
-import { accounts, bills, characterArchive, players, sessions } from "../../db/schema/index.js";
+import { accounts, bills, characterArchive, farmPlots, inventoryItems, players, sessions } from "../../db/schema/index.js";
 import { pgError, withTx } from "../../db/tx.js";
 import type { Database, Tx } from "../../db/types.js";
 import { parseCookies, serializeCookie } from "./cookies.js";
@@ -54,6 +54,8 @@ export interface AccountDeps {
   fetch?: FetchLike;
   now?: () => number;
   guards?: DeleteGuards;
+  /** หลังสร้างตัวละคร ใน Tx เดียวกัน (ชุดเริ่มต้น #78) — โยน error = ไม่สร้างตัวละคร */
+  onCharacterCreated?: (tx: Tx, playerId: number, nowMs: number) => Promise<void>;
   /** แจ้งห้องเกมให้เตะตัวละครที่เพิ่งถูกลบ */
   onCharacterDeleted?: (playerId: number) => void;
 }
@@ -133,9 +135,9 @@ export function createAccounts(deps: AccountDeps) {
         const [acc] = await tx.select().from(accounts).where(eq(accounts.id, accountId)).for("update");
         if (!acc) return { ok: false as const, code: "account.unauthenticated" as const };
         if (acc.playerId != null) return { ok: false as const, code: "account.has_character" as const };
-        // ชุดเริ่มต้น/แจกแปลง ทำใน #78 — ที่นี่สร้างแค่ตัวละครเปล่า
         const [p] = await tx.insert(players).values({ name }).returning({ id: players.id });
         await tx.update(accounts).set({ playerId: p!.id }).where(eq(accounts.id, accountId));
+        await deps.onCharacterCreated?.(tx, p!.id, now());
         return { ok: true as const, playerId: p!.id };
       });
     } catch (e) {
@@ -226,6 +228,19 @@ export function createAccounts(deps: AccountDeps) {
       await deps.db().update(sessions).set({ revokedAt: new Date(now()) }).where(eq(sessions.tokenHash, hashToken(token)));
       setSessionCookie(res, publicOrigin(req), "", 0);
       res.json({ ok: true });
+    });
+
+    /** ข้อมูลส่วนตัวของตัวละครเรา (เงิน/แปลง/กระเป๋า) — คนอื่นในห้องไม่เห็น */
+    r.get("/character", async (req, res) => {
+      const a = await authReq(req);
+      if (!a.ok) return fail(res, 401, a.code);
+      if (a.playerId == null) return fail(res, 404, "account.no_character");
+      const db = deps.db();
+      const [p] = await db.select({ name: players.name, cash: players.cash }).from(players).where(eq(players.id, a.playerId));
+      const plots = await db.select({ zone: farmPlots.zone, plot: farmPlots.plot }).from(farmPlots).where(eq(farmPlots.ownerId, a.playerId));
+      const backpack = await db.select({ slot: inventoryItems.slot, itemId: inventoryItems.itemId, qty: inventoryItems.qty, star: inventoryItems.star })
+        .from(inventoryItems).where(and(eq(inventoryItems.playerId, a.playerId), eq(inventoryItems.container, "backpack"))).orderBy(inventoryItems.slot);
+      res.json({ ok: true, character: { ...p, plots, backpack } });
     });
 
     r.post("/character", json, async (req, res) => {

@@ -72,6 +72,7 @@ pnpm try:world           # ลองปฏิทิน/อากาศ/scheduler
 pnpm try:jobs            # ลองตัดรอบ Bin + บิล/ยึด + Absence Summary (จำลองออฟไลน์ 4 วัน) — DB ในหน่วยความจำ
 pnpm try:ops             # ลองงานดูแล server: /health, log JSON, ปิดแบบนุ่มนวล (SIGTERM), DB ฟังแค่ localhost — เปิด server ให้เอง
 pnpm try:auth            # ลองล็อกอิน (dev) / 1 บัญชี = 1 ตัวละคร / เตะแท็บเก่า / ลบตัวละคร — ต้องเปิด pnpm dev ก่อน
+pnpm try:starter         # ลองชุดเริ่มต้นตอนสร้างตัวละคร: เครื่องมือไม้/เมล็ดตามฤดู/เงิน/แปลง, แปลงเต็ม, แจกซ้ำ, ลบแล้วสร้างใหม่ — DB ในหน่วยความจำ
 pnpm try:farm            # ลอง Action ทำฟาร์ม: พรวน/รด/หว่าน/ปุ๋ย/เก็บเกี่ยว + ระยะ/สิทธิ์แปลง/คูลดาวน์/Stamina — DB ในหน่วยความจำ
 pnpm typecheck && pnpm verify-docs   # ก่อนเปิด PR
 ```

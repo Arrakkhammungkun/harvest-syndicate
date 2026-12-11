@@ -1,11 +1,23 @@
 import { config } from "../../core/config.js";
+import { log } from "../../core/log.js";
 import type { GameModule } from "../../core/module.js";
 import { runtime } from "../../core/runtime.js";
+import { getFarm } from "../farm/index.js";
+import { getMovement } from "../movement/index.js";
+import { calendar } from "../world/clock.js";
 import { createAccounts, type Accounts } from "./service.js";
+import { grantStarterKit, type StarterDeps } from "./starter.js";
 
 /** ห้องเกมลงทะเบียนตัวเตะผู้เล่นไว้ที่นี่ (ลบตัวละครระหว่างออนไลน์ → ตัดออกจากห้อง) */
 let kickHook: ((playerId: number) => void) | null = null;
 export const onCharacterDeleted = (fn: (playerId: number) => void) => void (kickHook = fn);
+
+/** ชุดเริ่มต้น (#78): ฤดูจากนาฬิกาโลก · แปลงในแมปเริ่มต้น */
+const starterDeps = (): StarterDeps => ({
+  seasonAt: (t) => calendar(t, runtime().world.epoch).season,
+  assignPlot: (tx, playerId, zone) => getFarm().assignPlotTx(tx, playerId, zone),
+  zone: getMovement().startZone,
+});
 
 let accounts: Accounts | null = null;
 export function getAccounts(): Accounts {
@@ -21,6 +33,10 @@ export function getAccounts(): Accounts {
       nameMin: config.CHARACTER_NAME_MIN,
       nameMax: config.CHARACTER_NAME_MAX,
       deleteCooldownHours: config.CHARACTER_DELETE_COOLDOWN_HOURS,
+    },
+    onCharacterCreated: async (tx, playerId, now) => {
+      const r = await grantStarterKit(tx, starterDeps(), playerId, now);
+      if (r.plot == null) log.warn("แปลงในแมปเริ่มต้นเต็ม — ตัวละครใหม่ยังไม่มีแปลง", { playerId, zone: getMovement().startZone });
     },
     onCharacterDeleted: (id) => kickHook?.(id),
   }));

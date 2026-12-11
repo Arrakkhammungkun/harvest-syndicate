@@ -23,6 +23,8 @@ export function createMovement(maps: Map<string, GameMap>, params: MoveParams, s
 
   return {
     maps,
+    /** แมปเริ่มต้น (แปลงฟาร์มของผู้เล่นใหม่ก็แจกในแมปนี้ — #78) */
+    startZone: start.zone,
     /** ผู้เล่นใหม่ — วางที่จุดเกิด (ตำแหน่งล่าสุดจาก DB รอ auth #37) */
     spawn(p: Mover, id?: string) { placeAt(p, start.zone, start.spawn); if (id) bodies.set(id, p); },
     /** ตำแหน่ง/ทิศปัจจุบัน (ของจริงจาก server) — null = ไม่อยู่ในโลก */

@@ -20,4 +20,4 @@ Vite เสิร์ฟโฟลเดอร์นี้ที่ `/game/...` �
 - การแบ่ง/ขยาย Farm District เคาะแล้วใน `Q3` (ดู `docs/game-design/15`) — เริ่มจาก `farm-district-01` แมปเดียว แล้วค่อยเพิ่มตามจำนวนผู้เล่น
 
 ## แมปทดสอบ (dev เท่านั้น)
-`maps/dev-sandbox.tmj` + `maps/dev-house.tmj` — แมปเปล่าไว้ลองเดิน/ชน/ประตู (`pnpm try:movement`) และแปลง `1`, `2` ไว้ลองทำฟาร์ม (`pnpm try:farm`) ไม่ใช่งานภาพจริง · มี property `devOnly = true` → server production ไม่โหลด · แมปจริงตั้งชื่อตามกติกาด้านบนแล้วตั้ง `START_ZONE`
+`maps/dev-sandbox.tmj` + `maps/dev-house.tmj` — แมปเปล่าไว้ลองเดิน/ชน/ประตู (`pnpm try:movement`) และแปลง `1`, `2` ไว้ลองทำฟาร์ม (`pnpm try:farm`) — ตัวละครใหม่ได้แปลงว่างแรกอัตโนมัติ (#78) มีแค่ 2 แปลง คนที่ 3 จะไม่มีแปลง · ไม่ใช่งานภาพจริง · มี property `devOnly = true` → server production ไม่โหลด · แมปจริงตั้งชื่อตามกติกาด้านบนแล้วตั้ง `START_ZONE`
