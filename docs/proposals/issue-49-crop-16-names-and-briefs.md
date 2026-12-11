@@ -1,7 +1,7 @@
 # ข้อเสนอ Issue #49 — คัดชื่อพืช 16 ชนิด (4 ฤดู × 4 ช่อง) + บรีฟภาพ 32px Hi-bit
 
-> **สถานะ:** 🟡 ข้อเสนอ (Proposal — รอทีมโหวตและเจ้าของงาน OK ใน Issue [#49](https://github.com/eakkaphop-242/harvest-syndicate/issues/49))  
-> **ไม่ใช่มติ และยังไม่แก้** [`docs/core/14-time-and-core-decisions.md`](../core/14-time-and-core-decisions.md) หรือ [`src/shared/balance-config.ts`](../../src/shared/balance-config.ts) จนกว่าทีมและเจ้าของงานจะยืนยันรายชื่อใน Issue #49 แล้วจึงเปิด PR แยกนำลงเอกสารหลักตามขั้นตอนข้อ 3 ของ Issue #49  
+> **สถานะ:** ✅ **เจ้าของงานอนุมัติรายชื่อ 16 ชนิดตามที่เสนอแล้ว (2026-12-11 · บลูเบอร์รีคงเดิม ไม่สลับเป็นพริก)** — นำลง [`docs/core/14-time-and-core-decisions.md`](../core/14-time-and-core-decisions.md) ข้อ 1.1 แล้ว · #54 ปลดบล็อก · เหลืองานภาพตามบรีฟ (เริ่มชุด Spring) · ไฟล์นี้เก็บเป็นบรีฟภาพและประวัติเหตุผลการคัด  
+> *(ข้อความเดิม: ข้อเสนอ รอทีมโหวตและเจ้าของงาน OK ใน Issue [#49](https://github.com/eakkaphop-242/harvest-syndicate/issues/49))*  
 > **อ้างอิงหลัก:** [`docs/core/14-time-and-core-decisions.md`](../core/14-time-and-core-decisions.md) ข้อ 1.1 · [`docs/references/27-crop-time-and-price-references.md`](../references/27-crop-time-and-price-references.md) · [`docs/references/23-gemini-asset-brief-pack.md`](../references/23-gemini-asset-brief-pack.md) · [`docs/references/22-ai-art-prompt-guide.md`](../references/22-ai-art-prompt-guide.md) · [`docs/05-art-controls-ui-spec.md`](../05-art-controls-ui-spec.md)
 
 ---
@@ -21,7 +21,7 @@
 | **S4 ยาว** | `2 วันจริง` | `200 → 600` | `480` | พืชใหญ่ ดูมีมูลค่าสูง เหมาะปลูกทิ้งข้ามวัน |
 
 - **ฤดูหนาว:** ต้องมีพืชทนหนาวครบทั้ง 4 ช่อง (ไม่ใช่ฤดูว่าง) ขายราคา **`×0.8`** (กำไรสุทธิ `~0.7×`)
-- **คุณภาพผลผลิต:** 3 ระดับ ปกติ / เงิน / ทอง (`×1 / ×1.25 / ×1.5`) ใช้ป้าย Overlay `32×32` ชุดกลางร่วมกันทุกชนิด
+- **คุณภาพผลผลิต:** 5 ดาว 1★–5★ (`×1 / ×1.15 / ×1.3 / ×1.5 / ×2` — มติ 2026-12-10 แทน 3 ระดับเดิม ปกติ/เงิน/ทอง) ใช้ไอคอนดาว Overlay `32×32` ชุดกลางร่วมกันทุกชนิด
 - **การเน่าหลังเก็บ:** กระเป๋า `24 ชม.` ลดดาว 1 ระดับ, `48 ชม.` เน่า (ขายไม่ได้ ใช้ทำปุ๋ยได้) · คลัง/กล่องชะลอ `×0.5` · ตู้เย็นหยุดเน่า → **ต้องมีไอคอนผักเน่า (`Spoiled Crop`) 1 แบบใช้ร่วมกันทุกชนิด (หรือ Overlay)** ตามมติเพิ่มเติมใน Issue #49
 - **งานภาพ (`32px Hi-bit`):** พืชเตี้ย `32×32 px`, พืชสูง `32×64 px` (ล้นขึ้นบนเท่านั้น ห้ามล้นด้านข้าง), พืชโตเต็มต้องสว่างกว่าดินแม้ตอนกลางคืน, **ไม่วาดภาพเหี่ยวจากการไม่รดน้ำ** (ดินแห้งแค่หยุดโต — ภาพเหี่ยวบนแปลงใช้เฉพาะพืชค้างแปลงตอนเปลี่ยนฤดู), ภาพจาก Gemini ใช้เป็น **reference เท่านั้น** และห้ามใส่ชื่อเกม/ศิลปิน/แบรนด์ใน prompt
 
@@ -177,7 +177,7 @@ Avoid: 3D render, realism, photo, blur, soft gradients, anti-aliasing, painterly
   2. *(เฉพาะช่อง S3 เก็บซ้ำ)* `regrowing_after_harvest` (ต้น/พุ่ม/ซุ้มหลังเก็บผลแล้ว เหลือใบ/ดอกรอออกผลรอบถัดไป — `MUST`)
   3. `harvested_item` (`32×32` ไอคอนผลผลิต) · `seed_packet` (`32×32` ซองเมล็ดมีรูปพืชย่อ)
 - **สถานะ `LATER`:** แอนิเมชันลมพัดโยก 2 เฟรม, ประกายวิบวับพร้อมเก็บ (ใช้ FX กลาง), เงาหยดน้ำรด
-- **ห้ามวาด:** ภาพเหี่ยวจากการไม่รดน้ำ (ไม่รดแค่หยุดโต), เวอร์ชันฤดู/กลางคืน (ใช้ tint shader + point light), ป้ายคุณภาพเงิน/ทองลงบนตัวไอเทม (ใช้ overlay กลาง)
+- **ห้ามวาด:** ภาพเหี่ยวจากการไม่รดน้ำ (ไม่รดแค่หยุดโต), เวอร์ชันฤดู/กลางคืน (ใช้ tint shader + point light), ป้ายคุณภาพ (ดาว) ลงบนตัวไอเทม (ใช้ overlay กลาง)
 - **เลเยอร์มาตรฐานใน `.aseprite`:** `soil_ref` *(guide ปิดตอน export)* → `contact_shadow` → `back_foliage_or_trellis` → `main_body_or_stem` → `fruit_or_head` → `top_left_highlights`
 
 ---
@@ -643,6 +643,6 @@ Icon sheet on a 32x32 grid: (1) generic spoiled rotten crop bundle (slumped oliv
 
 ## 9. ขั้นตอนถัดไปหลังทีมโหวตใน Issue #49
 
-1. ทีมและเจ้าของงานรีวิว/โหวตตาราง 16 ชนิด + ฤดู Demo (`Spring`) + ตัวเลือกสลับ (เช่น `Thai Chili` แทน `Blueberry` ใน Summer S3 หากต้องการ) ในคอมเมนต์ของ Issue [#49](https://github.com/eakkaphop-242/harvest-syndicate/issues/49)
-2. เมื่อเจ้าของงาน OK รายชื่อแล้ว เปิด PR แยกนำรายชื่อ 16 ชนิดลง [`docs/core/14-time-and-core-decisions.md`](../core/14-time-and-core-decisions.md) ข้อ 1.1 (`B1`), อัปเดต `README.md`, และอัปเดตสถานะแถวนี้ใน [`docs/proposals/README.md`](README.md) เป็น `✅`
+1. ~~ทีมและเจ้าของงานรีวิว/โหวตตาราง 16 ชนิด + ฤดู Demo (`Spring`) + ตัวเลือกสลับ (เช่น `Thai Chili` แทน `Blueberry` ใน Summer S3 หากต้องการ) ในคอมเมนต์ของ Issue [#49](https://github.com/eakkaphop-242/harvest-syndicate/issues/49)~~ → **เสร็จ 2026-12-11:** เจ้าของอนุมัติตามที่เสนอ (บลูเบอร์รีคงเดิม)
+2. ~~เมื่อเจ้าของงาน OK รายชื่อแล้ว เปิด PR แยกนำรายชื่อ 16 ชนิดลง [`docs/core/14-time-and-core-decisions.md`](../core/14-time-and-core-decisions.md) ข้อ 1.1 (`B1`), อัปเดต `README.md`, และอัปเดตสถานะแถวนี้ใน [`docs/proposals/README.md`](README.md) เป็น `✅`~~ → **เสร็จใน PR มติ 2026-12-11** (README ไม่ต้องเพิ่มรายชื่อ — เป็นหน้าภาพรวม)
 3. ทีม Art/UX เปิด Issue ด้วยเทมเพลต [**Art Asset**](../../.github/ISSUE_TEMPLATE/art_asset.md) เริ่มจากชุด **Spring (4 ชนิด + ไอคอนผักเน่า)** ก่อน → เจนภาพ ref ด่าน 2 → วาดจริงใน Aseprite → ตรวจ Checklist ด่าน 3–4 ใน [`docs/references/23-gemini-asset-brief-pack.md`](../references/23-gemini-asset-brief-pack.md)
