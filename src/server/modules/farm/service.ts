@@ -116,18 +116,8 @@ export function createFarm(deps: FarmDeps) {
     return deps.rules.mergeWetIntervals(wet);
   }
 
-  /**
-   * รดครบตลอดช่วงโต = โตเสร็จภายในช่วงชุ่มต่อเนื่องช่วงแรกที่ครอบเวลาเริ่มรอบ
-   * (ใช้ plotState ของ #51 ตัดสิน ไม่คิดเวลาโตซ้ำเอง)
-   */
-  function wateredWholeTime(input: PlotInput, now: number) {
-    const start = input.lastHarvestAtMs ?? input.plantedAtMs;
-    const run = input.wet.find((w) => w.fromMs <= start && start < w.toMs);
-    return !!run && deps.rules.plotState(input, Math.min(run.toMs, now)).ready;
-  }
-
   // ---------- Action ----------
-  async function act(db: Database, action: FarmAction, a: ActInput, now: number): Promise<{ harvested?: Stack }> {
+  async function act(db: Database, action: FarmAction, a: ActInput, now: number): Promise<{ harvested?: Stack[] }> {
     const last = lastAction.get(a.playerId);
     if (last != null && now - last < cooldownMs) fail("farm.cooldown");
 
@@ -192,13 +182,15 @@ export function createFarm(deps: FarmDeps) {
             wet: await wetIntervals(tx, tile, Math.min(start, ...tile.waterings), now),
             fertilizer: tile.fertilizer ?? undefined,
           };
-          if (!deps.rules.plotState(input, now).ready) fail("farm.not_ready");
-          const roll = deps.rules.rollHarvest(crop.slot, wateredWholeTime(input, now), tile.fertilizer ?? "none", star5(a.playerId), rng);
-          const stack: Stack = { itemId: tile.cropId!, star: roll.star, rotten: false, count: roll.count, agedHours: 0 };
-          await putInBackpack(tx, a.playerId, stack, now);
+          const state = deps.rules.plotState(input, now);
+          if (!state.ready) fail("farm.not_ready");
+          const { stars } = deps.rules.rollHarvest(crop.slot, state.wateredWholeTime, tile.fertilizer ?? "none", star5(a.playerId), rng);
+          // ดาวทีละผล → รวมเป็นกองละดาว (ดาวน้อยก่อน) แล้วใส่กระเป๋าทีละกอง — ล้นกองไหน = ยกเลิกทั้งหมด
+          const stacks: Stack[] = [...new Set(stars)].sort().map((star) => ({ itemId: tile.cropId!, star, rotten: false, count: stars.filter((s) => s === star).length, agedHours: 0 }));
+          for (const s of stacks) await putInBackpack(tx, a.playerId, s, now);
           if (crop.slot === "regrow") await set({ lastHarvestAt: new Date(now), harvestCount: tile.harvestCount + 1 });
           else await set({ cropId: null, plantedAt: null, lastHarvestAt: null, fertilizer: null, harvestCount: 0 });
-          return { harvested: stack };
+          return { harvested: stacks };
         }
       }
     });

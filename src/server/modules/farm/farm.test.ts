@@ -142,7 +142,7 @@ describe("หว่าน / ปุ๋ย / เก็บเกี่ยว", () =
     now += BALANCE.crops.slots.fast.growRealMinutes * MIN;
     expect(await code(act("harvest", 2, 6))).toBe("ok");
     expect(rules.calls.rollHarvest.at(-1)).toEqual(["fast", true, "none", 0]);
-    expect(await backpack()).toEqual([expect.objectContaining({ itemId: "crop.spring.fast", qty: 1, star: 3, slot: 0 })]);
+    expect(await backpack()).toEqual([expect.objectContaining({ itemId: "crop.spring.fast", qty: 1, star: 4, slot: 0 })]);
     expect(await tile(2, 6)).toMatchObject({ cropId: null, plantedAt: null, fertilizer: null });
   });
 
@@ -162,6 +162,7 @@ describe("หว่าน / ปุ๋ย / เก็บเกี่ยว", () =
   it("พืชเก็บซ้ำ: เก็บแล้วต้นยังอยู่ นับรอบใหม่จากเวลาเก็บ", async () => {
     await give("seed.spring.regrow", 1);
     await act("till", 2, 6);
+    await act("water", 2, 6); // รดก่อนหว่าน → ชุ่มตั้งแต่เริ่มรอบ (กติกาตัวแทนไม่มีผ่อนผันหว่าน→รด)
     await act("plant", 2, 6, { itemId: "seed.spring.regrow" });
     for (let i = 0; i < 3; i++) { await act("water", 2, 6); now += 23 * H; }
     expect(await code(act("harvest", 2, 6))).toBe("ok");
@@ -169,7 +170,9 @@ describe("หว่าน / ปุ๋ย / เก็บเกี่ยว", () =
     expect(t).toMatchObject({ cropId: "crop.spring.regrow", harvestCount: 1 });
     expect(t!.lastHarvestAt!.getTime()).toBe(now);
     expect(await code(act("harvest", 2, 6))).toBe("farm.not_ready");
-    expect((await backpack())[0]).toMatchObject({ qty: BALANCE.crops.slots.regrow.yieldPerHarvest });
+    // ดาวทีละผล: 1 ผล 4★ + ที่เหลือ 3★ → แยก 2 กองตามดาว
+    const bag = (await backpack()).sort((x, y) => x.slot! - y.slot!);
+    expect(bag.map((r) => [r.star, r.qty])).toEqual([[3, BALANCE.crops.slots.regrow.yieldPerHarvest - 1], [4, 1]]);
   });
 
   it("กระเป๋าเต็ม → farm.backpack_full และไม่มีอะไรเปลี่ยน (Tx ยกเลิกทั้งก้อน)", async () => {

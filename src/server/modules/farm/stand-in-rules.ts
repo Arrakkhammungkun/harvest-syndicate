@@ -6,7 +6,8 @@ import type { FarmRules, Stack, WetInterval } from "./rules.js";
  * ของจริงคือ PR ของทีมใน #75/#51/#52/#77/#79 · ที่นี่ทำแบบง่ายที่สุดพอให้ลองทางเดินของ server ได้:
  * - Stamina: ไม่ฟื้น แค่หักค่าแรงจาก BALANCE.stamina.cost
  * - การโต: นับเวลาที่ดินชุ่มตั้งแต่เริ่มรอบ ครบ growRealMinutes (รอบเก็บซ้ำใช้ regrowRealMinutes) = สุก · ไม่คิดปุ๋ย/เปลี่ยนฤดู
- * - เก็บเกี่ยว: ได้ 1 ผล (regrow ได้ yieldPerHarvest) · รดครบ = 3★ ไม่ครบ = 1★ (ไม่สุ่ม)
+ * - รดครบ: ดินชุ่มต่อเนื่องตั้งแต่เริ่มรอบจนสุก (ไม่มีผ่อนผันหว่าน→รด)
+ * - เก็บเกี่ยว: ได้ 1 ผล (regrow ได้ yieldPerHarvest) · รดครบ = ผลแรก 4★ ที่เหลือ 3★ · ไม่ครบ = 1★ ทุกผล (ไม่สุ่ม)
  * - กระเป๋า: รวมกองเดียวกันได้ถึง stackSize ไม่งั้นช่องว่างแรก
  */
 export function standInFarmRules(): FarmRules & { calls: { rollHarvest: unknown[][] } } {
@@ -33,13 +34,17 @@ export function standInFarmRules(): FarmRules & { calls: { rollHarvest: unknown[
       const needMs = (p.lastHarvestAtMs != null && "regrowRealMinutes" in slot ? slot.regrowRealMinutes : slot.growRealMinutes) * 60_000;
       let grownMs = 0;
       for (const w of merge(p.wet)) grownMs += Math.max(0, Math.min(w.toMs, nowMs) - Math.max(w.fromMs, start));
-      const dry = !p.wet.some((w) => w.fromMs <= nowMs && nowMs < w.toMs);
-      return { grownMs, progress: Math.min(1, grownMs / needMs), ready: grownMs >= needMs, dry };
+      const wet = merge(p.wet);
+      const dry = !wet.some((w) => w.fromMs <= nowMs && nowMs < w.toMs);
+      const run = wet.find((w) => w.fromMs <= start && start < w.toMs);
+      const wateredWholeTime = !!run && run.toMs - start >= needMs;
+      return { grownMs, progress: Math.min(1, grownMs / needMs), ready: grownMs >= needMs, dry, wateredWholeTime };
     },
     rollHarvest(slot, wateredWholeTime, ...rest) {
       calls.rollHarvest.push([slot, wateredWholeTime, ...rest.slice(0, 2)]);
       const s = BALANCE.crops.slots[slot];
-      return { count: "yieldPerHarvest" in s ? s.yieldPerHarvest : 1, star: wateredWholeTime ? 3 : 1 };
+      const count = "yieldPerHarvest" in s ? s.yieldPerHarvest : 1;
+      return { stars: Array.from({ length: count }, (_, i) => (wateredWholeTime ? (i === 0 ? 4 : 3) : 1)) };
     },
     backpackSlots: () => BALANCE.storage.backpack.startSlots,
     addToBackpack(slots, s: Stack) {

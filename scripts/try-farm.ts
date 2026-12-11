@@ -38,7 +38,7 @@ let pass = 0, fail = 0;
 async function step(label: string, expect: string, action: FarmAction, tx: number, ty: number, o: { itemId?: string; who?: number; body?: ReturnType<typeof standFacing>; dtMs?: number } = {}) {
   now += o.dtMs ?? 600;
   const got = await farm.act(db, action, { playerId: o.who ?? red, body: o.body ?? standFacing(tx, ty), tileX: tx, tileY: ty, itemId: o.itemId }, now)
-    .then((r) => (r.harvested ? `ok (ได้ ${r.harvested.itemId} ${r.harvested.star}★ ×${r.harvested.count})` : "ok"), (e) => e.code ?? String(e));
+    .then((r) => (r.harvested ? `ok (ได้ ${r.harvested.map((s) => `${s.itemId} ${s.star}★ ×${s.count}`).join(" + ")})` : "ok"), (e) => e.code ?? String(e));
   const ok = got.startsWith(expect);
   ok ? pass++ : fail++;
   console.log(`${ok ? "✅" : "❌"} ${label.padEnd(46)} → ${got}`);

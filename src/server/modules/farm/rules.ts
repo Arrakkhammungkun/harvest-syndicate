@@ -20,11 +20,16 @@ export interface PlotInput {
   wet: WetInterval[];
   fertilizer?: FertilizerKind;
 }
-export interface PlotState { grownMs: number; progress: number; ready: boolean; dry: boolean }
+/**
+ * `wateredWholeTime` เพิ่มตามมติ #117 ข้อ 1 (สัญญา #51 → #52): ไม่มีช่วงดินแห้งหลังรดครั้งแรก ·
+ * ผ่อนผันหว่าน→รดครั้งแรก · regrow นับแยกแต่ละรอบเก็บ — กติกานี้อยู่ใน #51 server ไม่คิดเอง
+ */
+export interface PlotState { grownMs: number; progress: number; ready: boolean; dry: boolean; wateredWholeTime: boolean }
 
 // ----- #52 เก็บเกี่ยว (src/shared/crop-harvest.ts) -----
 export type Star = 1 | 2 | 3 | 4 | 5;
-export interface HarvestRoll { count: number; star: Star }
+/** ดาวของแต่ละผล (ยาว = จำนวนผล) — มติ #117 ข้อ 2 สุ่มดาวทีละผล จึงไม่ใช่ `{count, star}` ก้อนเดียว */
+export interface HarvestRoll { stars: Star[] }
 
 // ----- #77 กระเป๋า (src/shared/inventory.ts) -----
 /** ⚠️ สัญญา #77 ให้ star เป็น 1–5 เสมอ แต่เมล็ด/ปุ๋ยไม่มีดาว → ช่องพวกนั้นส่ง star = null (ขอให้ #77 รองรับ null) */
