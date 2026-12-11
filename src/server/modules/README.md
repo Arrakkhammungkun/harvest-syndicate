@@ -1,12 +1,12 @@
 # src/server/modules/ — หนึ่ง Domain = หนึ่งโมดูล
 
-วิธีสร้างโมดูลดู [`docs/tech/19`](../../../docs/tech/19-tech-foundation.md) หัวข้อ 3 · มีแล้ว: `world/` (แม่แบบ), `market/`, `movement/`, `farm/`
+วิธีสร้างโมดูลดู [`docs/tech/19`](../../../docs/tech/19-tech-foundation.md) หัวข้อ 3 · มีแล้ว: `world/` (แม่แบบ), `account/`, `market/`, `movement/`, `farm/`
 ตารางนี้คือ **ชื่อโมดูลที่จองไว้** ตามเฟสใน README — สร้างเมื่อเฟสนั้นเริ่ม และเมื่อ Open Question ที่ติดอยู่ถูกเคาะแล้ว
 
 | โมดูล (id) | Domain | เฟส | ติดอะไรอยู่ |
 | :--- | :--- | :--- | :--- |
 | `world` ✅ | A เวลา/ฤดู | M1 | — |
-| `account` | G ตัวตน/เซสชัน | M1 | — (`Q4` ปิดแล้ว: `BALANCE.antiAlt`) |
+| `account` ✅ | G ตัวตน/เซสชัน (Google Login, 1 บัญชี = 1 ตัวละคร, ลบตัวละคร #37) | M1 | — (`Q4` ปิดแล้ว: `BALANCE.antiAlt`) |
 | `movement` | G เดิน/แมป/ประตูอาคาร | M1 | — |
 | `farm` ✅ | B ปลูก/รดน้ำ/เก็บเกี่ยว (Action ฝั่ง server #76) | M1 | กติกาล้วน #75/#51/#52/#77/#79 (ทีมทำ) — ตอนนี้ต่อเป็น `pendingFarmRules` |
 | `inventory` | B4 กระเป๋า/คลัง/ความสด | M1 | — |
